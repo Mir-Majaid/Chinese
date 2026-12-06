@@ -1641,8 +1641,8 @@ const gt=t=>`https://translate.google.com/?sl=zh-TW&tl=en&op=translate&text=${en
 function noVoice(t){toast(`No sound. Is your phone on silent? <a href="${gt(t)}" target="_blank" rel="noopener">Google Translate</a>`,7000)}
 /* haptics: Android vibrate; iOS 18+ switch-toggle trick */
 let HPL=null;
-function hapOnce(){try{if(navigator.vibrate&&navigator.vibrate(12))return}catch(e){}
-  try{if(!HPL){HPL=document.createElement('label');HPL.setAttribute('aria-hidden','true');HPL.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');HPL.appendChild(i);document.body.appendChild(HPL)}HPL.click()}catch(e){}}
+function hapOnce(){try{if(typeof navigator.vibrate=='function'){navigator.vibrate(15);return}}catch(e){}
+  try{const l=document.createElement('label');l.ariaHidden='true';l.style.display='none';const n=document.createElement('input');n.type='checkbox';n.setAttribute('switch','');l.appendChild(n);document.head.appendChild(l);l.click();document.head.removeChild(l)}catch(e){}}
 function hap(kind){if(ST.hap==='off')return;
   if(kind==='bad'){try{if(navigator.vibrate&&navigator.vibrate([40,60,40]))return}catch(e){}hapOnce();setTimeout(hapOnce,130)}
   else hapOnce()}
@@ -2086,7 +2086,7 @@ function syGo(kind){const em=(document.getElementById('syem')||{}).value||'',pw=
 const A={
   openl:d=>{if(S.book=='2'){setLesson(+d.v);ST.cl=CL;save()}S.view='lesson';S.part=null;scrollTo(0,0)},
   cl:d=>{hap();setLesson(+d.v);ST.cl=CL;save();S.sc='1';S.part=null;S.fc=null;},
-  part:d=>{S.part=+d.v;},
+  part:d=>{hap();S.part=+d.v;},
   wsheet:()=>{S.wsheet=S.part;},
   wclose:()=>{S.wsheet=null;S.gsheet=null},
   gsheet:()=>{S.gsheet=S.part;},
@@ -2108,7 +2108,7 @@ const A={
   syout:()=>{SY={draft:SY.em||''};sySave();SYm=''},
   pyt:()=>{ST.py=!ST.py;save();},
   ent:()=>{ST.en=!ST.en;save();},
-  node:d=>{S.wsheet=null;S.gsheet=null;const n=ALLN.find(x=>x.id==d.id);if(n.kind=='conv'){S.conv={d:n.d,cur:null,node:n.id,anim:1};if(!ST.done.includes(n.id)){ST.done.push(n.id);save()}return}startSession(makeNode(n),(n.p&&n.p.k=='3'?'Site Chinese':S.book=='2'?'Lesson '+CL:'')+(n.p&&n.p.top&&n.p.k!='3'?' · '+n.p.top:'')+(n.p&&n.p.k=='3'?' · ':' · ')+n.t,n.id)},
+  node:d=>{hap();S.wsheet=null;S.gsheet=null;const n=ALLN.find(x=>x.id==d.id);if(n.kind=='conv'){S.conv={d:n.d,cur:null,node:n.id,anim:1};if(!ST.done.includes(n.id)){ST.done.push(n.id);save()}return}startSession(makeNode(n),(n.p&&n.p.k=='3'?'Site Chinese':S.book=='2'?'Lesson '+CL:'')+(n.p&&n.p.top&&n.p.k!='3'?' · '+n.p.top:'')+(n.p&&n.p.k=='3'?' · ':' · ')+n.t,n.id)},
   scope:d=>{S.sc=d.v;S.fc=null},
   pr:d=>{const sc=S.sc,pool=P[sc];
     if(d.v=='cards'){S.deck={ids:pool.map(w=>w.id),i:0,flip:false,anim:1};return}
