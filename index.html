@@ -1639,7 +1639,24 @@ const toastEl=document.getElementById('toast');let tT;
 function toast(h,ms){toastEl.innerHTML=h;toastEl.hidden=false;clearTimeout(tT);tT=setTimeout(()=>toastEl.hidden=true,ms||6000)}
 const gt=t=>`https://translate.google.com/?sl=zh-TW&tl=en&op=translate&text=${encodeURIComponent(t)}`;
 function noVoice(t){toast(`No sound. Is your phone on silent? <a href="${gt(t)}" target="_blank" rel="noopener">Google Translate</a>`,7000)}
+/* haptics: Android vibrate; iOS 18+ switch-toggle trick */
+let HPL=null;
+function hapOnce(){try{if(navigator.vibrate&&navigator.vibrate(12))return}catch(e){}
+  try{if(!HPL){HPL=document.createElement('label');HPL.setAttribute('aria-hidden','true');HPL.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');HPL.appendChild(i);document.body.appendChild(HPL)}HPL.click()}catch(e){}}
+function hap(kind){if(ST.hap==='off')return;
+  if(kind==='bad'){try{if(navigator.vibrate&&navigator.vibrate([40,60,40]))return}catch(e){}hapOnce();setTimeout(hapOnce,130)}
+  else hapOnce()}
+/* book audio clips (aud/L<n>.json: hanzi-only key -> base64 mp3) */
+const AUD={},AUDL=[1];let AEL=null;
+const akey=t=>String(t).replace(/[^\u3400-\u9fff]/g,'');
+AUDL.forEach(n=>{try{fetch('aud/L'+n+'.json').then(r=>r.ok?r.json():{}).then(j=>Object.assign(AUD,j)).catch(()=>{})}catch(e){}});
+function stopClip(){try{if(AEL){AEL.onended=null;AEL.pause()}}catch(e){}}
+function sayClip(t,rate,onend){const b=AUD[akey(t)];if(!b)return false;
+  try{if(hasTTS())speechSynthesis.cancel()}catch(e){}stopClip();
+  AEL=new Audio('data:audio/mpeg;base64,'+b);const r=rate||ST.rate||.9;AEL.playbackRate=r<.7?.75:1;try{AEL.preservesPitch=true}catch(e){}
+  if(onend)AEL.onended=onend;const pr=AEL.play();if(pr&&pr.catch)pr.catch(()=>{});return true}
 function say(t,quiet,rate,onend,who){
+  stopClip();if(sayClip(t,rate,onend))return;
   if(quiet&&(!hasTTS()||(VREADY&&!VO)))return;
   if(!hasTTS()){noVoice(t);return}
   loadVoices();if(VREADY&&!VO){noVoice(t);return}
@@ -1679,7 +1696,7 @@ setTimeout(function(){
     if(r&&r.then)r.then(()=>{done=1;try{sessionStorage.setItem('l5w','1')}catch(e){}lastOpen=Date.now()}).catch(arm);else arm()}catch(e){arm()}
 },0);
 const SND={
-  tap(){try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}if(Date.now()-lastOpen<1200)return;if(ST.click==='off')return;fire('c'+(ST.click||'0'),1)},
+  tap(){if(Date.now()-lastOpen<1200)return;if(ST.click==='off')return;fire('c'+(ST.click||'0'),1)},
   open(){fire('open',.9)},ok(){fire('ok')},bad(){fire('bad')},pop(){fire('pop')},win(){fire('win')}
 };
 
@@ -1753,7 +1770,7 @@ function playAll(i){const C=S.conv;if(!C||!C.playing||X)return;const D=DIAL[C.d]
 function convView(){const C=S.conv,D=DIAL[C.d];
   if(C.pick)return `<div class="ses"><div class="wrap sh"><button class="x" data-act="cpick" aria-label="Back">${IC.cross}</button><span class="grow"></span></div><div class="sbody"><div class="wrap center"><p class="qh">Who do you want to be?</p><div class="who">${[0,1].map(k=>`<button class="b3" data-act="crole" data-v="${k}"><span class="av" style="background:${D.c[k]}">${D.n[k][0]}</span>${D.py[k]}</button>`).join('')}</div><p class="muted" style="margin-top:18px">The app speaks the other person. On your turn, choose your line and say it out loud.</p></div></div></div>`;
   return `<div class="ses"><div class="wrap sh"><button class="x" data-act="cclose" aria-label="Close">${IC.cross}</button><div class="pbar"><i style="width:${Math.max(3,100*((C.max==null?-1:C.max)+1)/D.l.length)}%"></i></div><span class="cnt2">${(C.max==null?-1:C.max)+1}/${D.l.length}</span>${timerPill()}${gearBtn()}</div><div class="sbody"><div class="wrap">${D.l.map((l,i)=>bubble(D,i,{en:ST.en,hl:C.cur===i})).join('')}<p class="muted center" style="margin-top:16px">Tap a line to hear it.</p></div></div><div class="foot"><div class="wrap" style="display:flex;gap:10px"><button class="go blue" data-act="cplay">${C.playing?'Stop':'Play all'}</button><button class="go" data-act="cpick">Role-play</button></div></div></div>`}
-function startSession(q,title,nodeId){try{speechSynthesis.cancel()}catch(e){}if(S.conv){S.conv.playing=false;S.conv.cur=null}X={anim:1,q:q.map(e=>({...e})),i:0,sel:null,fb:null,correct:0,tries:0,nodeId,title,m:null,tiles:[],streak:0};enter();renderSes()}
+function startSession(q,title,nodeId){try{speechSynthesis.cancel()}catch(e){}stopClip();if(S.conv){S.conv.playing=false;S.conv.cur=null}X={anim:1,q:q.map(e=>({...e})),i:0,sel:null,fb:null,correct:0,tries:0,nodeId,title,m:null,tiles:[],streak:0};enter();renderSes()}
 function enter(){
   const e=X.q[X.i];X.sel=null;X.fb=null;X.tiles=[];X.chance=0;X.mark=null;if(!e)return;
   if(e.type=='match')X.m={L:shuf(e.ws.map(w=>w.id)),R:shuf(e.ws.map(w=>w.id)),sl:null,sr:null,done:[],bad:null};
@@ -1771,7 +1788,7 @@ function check(){
   if(e.w&&e.type=='mc'){if(X.review){const r=ST.weak[e.w.id];if(r){if(ok){r.b++;if(r.b>=4)delete ST.weak[e.w.id];else r.d=addDays([1,2,4,7][r.b]);ST.stat.reviewed++;ev('review',1)}else{r.b=0;r.d=today()}}}else if(!ok)addWeak(e.w.id)}
   save();
   if(e.kind=='line')setTimeout(()=>say(DIAL[e.d].l[e.i][1],1,null,null,DIAL[e.d].l[e.i][0]),650);
-  if(ok)SND.ok();X.fb={ok,right,e};
+  if(ok)SND.ok();hap(ok?'ok':'bad');X.fb={ok,right,e};
   const spk=e.type=='build'?e.full:(e.type=='mc'&&e.w&&e.kind!='listen'?e.w.h:null);if(e.kind=='line')return;
   if(spk)setTimeout(()=>say(spk,1),700);
 }
@@ -2052,7 +2069,7 @@ function grammarView(){
 function soundView(){
   const st=!hasTTS()?'No speech in this window. Try Chrome or Safari.':!VREADY?'Loading voices…':VO?`Voice: ${esc(VO.name)} (${vlab(VO)})`:'No Chinese voice installed.';
   const vl=ZH.length?`<h3 style="margin:16px 0 6px">Voice</h3><div class="vlist">${ZH.map(v=>{const on=VO&&vid(v)==vid(VO);return `<button class="b3 ${on?'on':''}" data-act="voice" data-v="${esc(vid(v))}"><span>${esc(v.name)} · ${vlab(v)}${vq(v)==3?' ★':''}</span>${on?IC.check.replace('<svg','<svg width="22" height="22"'):''}</button>`}).join('')}</div>`:'';
-  return `<h1 class="pg">Sound</h1><p class="gh" style="margin:4px 4px 8px">Click sound</p><div class="clk"><button class="${(ST.click||'0')=='0'?'on':''}" data-act="clk" data-v="0">Scooter</button><button class="${(ST.click||'0')=='1'?'on':''}" data-act="clk" data-v="1">Pop</button><button class="${(ST.click||'0')=='2'?'on':''}" data-act="clk" data-v="2">Marimba</button><button class="${(ST.click||'0')=='3'?'on':''}" data-act="clk" data-v="3">Wood</button><button class="${(ST.click||'0')=='4'?'on':''}" data-act="clk" data-v="4">Glass</button><button class="${(ST.click||'0')=='5'?'on':''}" data-act="clk" data-v="5">Piano</button><button class="${(ST.click||'0')=='6'?'on':''}" data-act="clk" data-v="6">Ting</button><button class="${(ST.click||'0')=='off'?'on':''}" data-act="clk" data-v="off">Off</button></div><div class="pc center">${bao('happy')}<p class="muted">${st}</p><div style="display:flex;gap:12px;justify-content:center">${sayBtn('歡迎到我家來玩','big')}${sayBtn('歡迎到我家來玩','slow')}</div></div><details class="pc" style="font-weight:700;font-size:14px"><summary style="cursor:pointer">No sound?</summary><p style="margin:8px 0 0">Check the volume and the silent switch, or open the app in Safari or Chrome.</p></details><div class="seg" style="margin-top:4px"><button class="${(ST.rate||.9)<.8?'on':''}" data-act="rate" data-v=".7">Slower</button><button class="${(ST.rate||.9)>=.8&&(ST.rate||.9)<1?'on':''}" data-act="rate" data-v=".9">Normal</button><button class="${(ST.rate||.9)>=1?'on':''}" data-act="rate" data-v="1">Fast</button></div>${syView()}${vl}<button class="go ghost" data-act="tab" data-v="learn" style="margin-top:14px">Back</button>`;
+  return `<h1 class="pg">Sound</h1><p class="gh" style="margin:4px 4px 8px">Click sound</p><div class="clk"><button class="${(ST.click||'0')=='0'?'on':''}" data-act="clk" data-v="0">Scooter</button><button class="${(ST.click||'0')=='1'?'on':''}" data-act="clk" data-v="1">Pop</button><button class="${(ST.click||'0')=='2'?'on':''}" data-act="clk" data-v="2">Marimba</button><button class="${(ST.click||'0')=='3'?'on':''}" data-act="clk" data-v="3">Wood</button><button class="${(ST.click||'0')=='4'?'on':''}" data-act="clk" data-v="4">Glass</button><button class="${(ST.click||'0')=='5'?'on':''}" data-act="clk" data-v="5">Piano</button><button class="${(ST.click||'0')=='6'?'on':''}" data-act="clk" data-v="6">Ting</button><button class="${(ST.click||'0')=='off'?'on':''}" data-act="clk" data-v="off">Off</button></div><p class="gh" style="margin:12px 4px 8px">Vibration</p><div class="clk"><button class="${ST.hap!=='off'?'on':''}" data-act="hapset" data-v="on">On</button><button class="${ST.hap==='off'?'on':''}" data-act="hapset" data-v="off">Off</button></div><div class="pc center">${bao('happy')}<p class="muted">${st}</p><div style="display:flex;gap:12px;justify-content:center">${sayBtn('歡迎到我家來玩','big')}${sayBtn('歡迎到我家來玩','slow')}</div></div><details class="pc" style="font-weight:700;font-size:14px"><summary style="cursor:pointer">No sound?</summary><p style="margin:8px 0 0">Check the volume and the silent switch, or open the app in Safari or Chrome.</p></details><div class="seg" style="margin-top:4px"><button class="${(ST.rate||.9)<.8?'on':''}" data-act="rate" data-v=".7">Slower</button><button class="${(ST.rate||.9)>=.8&&(ST.rate||.9)<1?'on':''}" data-act="rate" data-v=".9">Normal</button><button class="${(ST.rate||.9)>=1?'on':''}" data-act="rate" data-v="1">Fast</button></div>${syView()}${vl}<button class="go ghost" data-act="tab" data-v="learn" style="margin-top:14px">Back</button>`;
 }
 function render(){
   document.body.classList.toggle('homev',S.tab=='learn'&&S.view=='course');
@@ -2068,7 +2085,7 @@ function syGo(kind){const em=(document.getElementById('syem')||{}).value||'',pw=
   SYm='Please wait…';syAuth(kind,SY.draft,pw).then(m=>{SYm=m;render()})}
 const A={
   openl:d=>{if(S.book=='2'){setLesson(+d.v);ST.cl=CL;save()}S.view='lesson';S.part=null;scrollTo(0,0)},
-  cl:d=>{setLesson(+d.v);ST.cl=CL;save();S.sc='1';S.part=null;S.fc=null;},
+  cl:d=>{hap();setLesson(+d.v);ST.cl=CL;save();S.sc='1';S.part=null;S.fc=null;},
   part:d=>{S.part=+d.v;},
   wsheet:()=>{S.wsheet=S.part;},
   wclose:()=>{S.wsheet=null;S.gsheet=null},
@@ -2083,6 +2100,7 @@ const A={
   lockl:d=>{toast(`Lesson ${d.v} isn't added yet. Send me that chapter and I'll build it.`,4000)},
   tab:d=>{if(d.v=='learn'&&S.tab=='learn')S.view='course';if(d.v=='learn'&&S.tab=='grammar')S.view='lesson';S.tab=d.v;try{history.replaceState(null,'','#'+d.v)}catch(e){}scrollTo(0,0);toastEl.hidden=true},
   say:d=>say(d.t),slow:d=>say(d.t,0,.55),
+  hapset:d=>{ST.hap=d.v;save();if(d.v=='on')hap()},
   clk:d=>{ST.click=d.v;save();if(d.v!='off')fire('c'+d.v,1)},
   gear:()=>{S.gear=!S.gear;},
   syin:()=>syGo('in'),syup:()=>syGo('up'),
@@ -2109,10 +2127,10 @@ const A={
   dclose:()=>{S.deck=null},
   cline:d=>{const l=DIAL[+d.d].l[+d.i];if(S.conv&&!X){S.conv.cur=+d.i;S.conv.max=Math.max(S.conv.max==null?-1:S.conv.max,+d.i);S.conv.playing=false}say(l[1],0,null,null,l[0])},
   cen:()=>{S.conv.en=!S.conv.en},
-  cplay:()=>{const C=S.conv;C.playing=!C.playing;if(C.playing)playAll(0);else{try{speechSynthesis.cancel()}catch(e){}C.cur=null}},
-  cpick:()=>{S.conv.pick=!S.conv.pick;S.conv.playing=false;try{speechSynthesis.cancel()}catch(e){}},
+  cplay:()=>{const C=S.conv;C.playing=!C.playing;if(C.playing)playAll(0);else{try{speechSynthesis.cancel()}catch(e){}stopClip();C.cur=null}},
+  cpick:()=>{S.conv.pick=!S.conv.pick;S.conv.playing=false;try{speechSynthesis.cancel()}catch(e){}stopClip();},
   crole:d=>{const dd=S.conv.d;S.conv=null;startSession(lessonChat(dd,+d.v),'Role-play: '+DIAL[dd].t,'rp'+dd)},
-  cclose:()=>{S.conv=null;try{speechSynthesis.cancel()}catch(e){}},
+  cclose:()=>{S.conv=null;try{speechSynthesis.cancel()}catch(e){}stopClip();},
   voice:d=>{ST.voice=d.v;save();loadVoices();say('歡迎到我家來玩')},
   rate:d=>{ST.rate=+d.v;save();say('歡迎到我家來玩')},
   sel:d=>{if(!X.fb){X.sel=+d.i;SND.tap();const e=X.q[X.i];if(e.kind=='listen'||e.kind=='e2h')say(e.opts[X.sel],1)}},
@@ -2165,7 +2183,7 @@ document.addEventListener('pointermove',ev=>{
   if(!DR)return;
   if(!DR.on){if(Math.hypot(ev.clientX-DR.x0,ev.clientY-DR.y0)<8)return;
     DR.on=true;const r=DR.el.getBoundingClientRect();DR.dx=ev.clientX-r.left;DR.dy=ev.clientY-r.top;
-    const c=DR.el.cloneNode(true);c.className='tile b3 float';c.style.width=r.width+'px';c.style.height=r.height+'px';c.removeAttribute('data-act');document.body.appendChild(c);DR.cl=c;DR.el.classList.add('lift');try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}}
+    const c=DR.el.cloneNode(true);c.className='tile b3 float';c.style.width=r.width+'px';c.style.height=r.height+'px';c.removeAttribute('data-act');document.body.appendChild(c);DR.cl=c;DR.el.classList.add('lift');try{ST.hap!=="off"&&navigator.vibrate&&navigator.vibrate(10)}catch(e){}}
   ev.preventDefault();
   DR.cl.style.left=(ev.clientX-DR.dx)+'px';DR.cl.style.top=(ev.clientY-DR.dy)+'px';
   const sibs=[...document.querySelectorAll('.ans .tile')].filter(e=>e!==DR.el);DR.to=dragIdx(ev.clientX,ev.clientY,sibs);
