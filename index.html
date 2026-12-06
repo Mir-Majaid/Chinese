@@ -478,6 +478,7 @@ main .go.calm{background:var(--tint);box-shadow:none;border-radius:14px;text-tra
 .wk2{position:relative}.nb2{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#ff5a5a;color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;padding:0 5px}
 .weakpill{display:flex;align-items:center;gap:10px;width:100%;margin-top:14px;border:0;background:var(--card);border-radius:14px;padding:12px 14px;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05)}
 .weakpill span{background:#ff5a5a;color:#fff;border-radius:10px;padding:2px 9px;font-weight:800}
+.syi{display:block;width:100%;box-sizing:border-box;padding:12px 14px;margin:6px 0;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:inherit;font-family:inherit;font-weight:700;font-size:16px;line-height:1.2;outline:0}.syi:focus{border-color:var(--g)}
 .vlist button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 14px;margin:8px 0;text-align:left;font-size:15px}
 .vlist button.on{border-color:var(--g);background:var(--okBg)}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:30}
@@ -1477,7 +1478,47 @@ const ALLN=[...[1,2,3,4,5,6,7,8,9].flatMap(n=>[...LES[n].PARTS,...LES[n].GPARTS]
 
 let ST={done:[],xp:0,days:[],py:true,en:false,voice:'',rate:.9,goal:30,minGoal:15,secDay:{},goalDay:{},bestStreak:0,xpDay:{},freezes:1,frozen:[],quests:null,badges:[],outfit:'auto',weak:{},stat:{lessons:0,perfect:0,bestCombo:0,reviewed:0}};
 try{ST=Object.assign(ST,JSON.parse(localStorage.getItem('l5sc')||'{}'))}catch(e){}
-const save=()=>{try{localStorage.setItem('l5sc',JSON.stringify(ST))}catch(e){}};
+const save=()=>{try{localStorage.setItem('l5sc',JSON.stringify(ST))}catch(e){}try{syLater()}catch(e){}};
+/* cloud sync (Supabase) */
+const SBU='https://nslbjomuacdllcgoaket.supabase.co',SBK='sb_publishable_LMRsJ8HHhfp5801Nf3ClUQ_dCoC5CGw';
+let SY={};try{SY=JSON.parse(localStorage.getItem('l5sb')||'{}')}catch(e){}
+let SYm='',SYtm=0,SYrun=null,SYref=null;
+const sySave=()=>{try{localStorage.setItem('l5sb',JSON.stringify(SY))}catch(e){}};
+const SYLOCAL=['voice','rate','click','book','cl','py','en'];
+function syReq(path,o){o=o||{};const h=Object.assign({apikey:SBK,'Content-Type':'application/json'},o.h||{});if(!o.noauth&&SY.at)h.Authorization='Bearer '+SY.at;return fetch(SBU+path,{method:o.m||'GET',headers:h,body:o.b?JSON.stringify(o.b):undefined})}
+function syTok(j){SY.at=j.access_token;SY.rt=j.refresh_token;if(j.user){SY.uid=j.user.id;SY.em=j.user.email||SY.em}sySave()}
+function syRefresh(){if(SYref)return SYref;SYref=(async()=>{try{const r=await syReq('/auth/v1/token?grant_type=refresh_token',{m:'POST',b:{refresh_token:SY.rt},noauth:1});if(!r.ok){if(r.status==400||r.status==401||r.status==403){SY.rt='';SY.at='';sySave()}return false}syTok(await r.json());return true}catch(e){return false}finally{SYref=null}})();return SYref}
+async function syApi(path,o){let r=await syReq(path,o);if(r.status==401&&SY.rt&&await syRefresh())r=await syReq(path,o);return r}
+function syMg(a,b,k){if(a===undefined||a===null)return b;if(b===undefined||b===null)return a;
+  if(Array.isArray(a)&&Array.isArray(b)){if(a.concat(b).every(x=>x===null||typeof x!='object')){const u=[...new Set([...a,...b])];return k=='days'||k=='frozen'?u.sort():u}return a}
+  if(typeof a=='number'&&typeof b=='number')return Math.max(a,b);
+  if(typeof a=='object'&&typeof b=='object'&&!Array.isArray(a)&&!Array.isArray(b)){const r={};for(const q of new Set([...Object.keys(a),...Object.keys(b)]))r[q]=syMg(a[q],b[q],q);return r}
+  return a}
+async function syNow(){
+  if(!SY.rt||!SY.uid)return;
+  if(SYrun)return SYrun;
+  SYrun=(async()=>{try{
+    const r=await syApi('/rest/v1/progress?select=data&user_id=eq.'+SY.uid);
+    if(!r.ok){SYm=r.status==401?'Signed out. Please sign in again.':'Sync problem ('+r.status+')';return}
+    const rows=await r.json();const rem=rows[0]&&rows[0].data;
+    if(rem&&typeof rem=='object'&&Object.keys(rem).length){const m=syMg(ST,rem);SYLOCAL.forEach(q=>{if(ST[q]!==undefined)m[q]=ST[q]});const ch=JSON.stringify(m)!=JSON.stringify(ST);ST=m;if(ch){try{localStorage.setItem('l5sc',JSON.stringify(ST))}catch(e){}}if(ch&&!X&&!S.conv&&!S.deck)render()}
+    const w=await syApi('/rest/v1/progress',{m:'POST',h:{Prefer:'resolution=merge-duplicates,return=minimal'},b:{user_id:SY.uid,data:ST,updated_at:new Date().toISOString()}});
+    if(w.ok){SY.last=Date.now();sySave();SYm=''}else SYm='Sync problem ('+w.status+')';
+  }catch(e){SYm='Offline. Will sync later.'}finally{SYrun=null}})();
+  return SYrun}
+function syLater(){if(!SY.rt)return;clearTimeout(SYtm);SYtm=setTimeout(syNow,4000)}
+async function syAuth(kind,em,pw){
+  try{const r=await syReq(kind=='up'?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{m:'POST',b:{email:em,password:pw},noauth:1});const j=await r.json();
+    if(!r.ok)return /invalid login/i.test(j.msg||j.error_description||'')?'Wrong email or password. New here? Tap Create account.':(j.msg||j.error_description||j.message||'Failed');
+    if(!j.access_token)return 'Check your email to confirm your account, then sign in.';
+    syTok(j);await syNow();return SYm||''}catch(e){return 'No internet connection.'}}
+let SYvis=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&SY.rt&&Date.now()-SYvis>20000){SYvis=Date.now();syNow()}});
+setTimeout(()=>{if(SY.rt)syNow()},1500);
+function syView(){
+  const ago=SY.last?new Date(SY.last).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';
+  if(SY.rt)return `<h3 style="margin:16px 0 6px">Sync</h3><div class="pc"><p style="margin:0 0 4px;font-weight:800">Signed in as ${esc(SY.em||'')}</p><p class="muted" style="margin:0 0 10px">${SYm?esc(SYm):(ago?'Last synced '+ago:'Syncing…')}</p><div style="display:flex;gap:8px"><button class="go" data-act="synow">Sync now</button><button class="go ghost" data-act="syout">Sign out</button></div></div>`;
+  return `<h3 style="margin:16px 0 6px">Sync</h3><div class="pc"><p class="muted" style="margin:0 0 8px">Use the same email on your phone and PC to keep your progress together.</p><input id="syem" class="syi" type="email" autocomplete="email" placeholder="Email" value="${esc(SY.draft||'')}"><input id="sypw" class="syi" type="password" autocomplete="current-password" placeholder="Password (6+ characters)"><div style="display:flex;gap:8px;margin-top:6px"><button class="go" data-act="syin">Sign in</button><button class="go ghost" data-act="syup">Create account</button></div>${SYm?`<p class="muted" style="margin:10px 0 0">${esc(SYm)}</p>`:''}</div>`}
+
 if(!ST.mg15){ST.minGoal=15;ST.mg15=1;save()}
 const ds=d=>d.toLocaleDateString('en-CA');const today=()=>ds(new Date());const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ds(d)};
 function streak(){const s=new Set([...ST.days,...ST.frozen]);let n=0,d=new Date();if(!s.has(today()))d.setDate(d.getDate()-1);while(s.has(ds(d))){n++;d.setDate(d.getDate()-1)}return n}
@@ -1918,7 +1959,7 @@ function grammarView(){
 function soundView(){
   const st=!hasTTS()?'No speech in this window. Try Chrome or Safari.':!VREADY?'Loading voices…':VO?`Voice: ${esc(VO.name)} (${vlab(VO)})`:'No Chinese voice installed.';
   const vl=ZH.length?`<h3 style="margin:16px 0 6px">Voice</h3><div class="vlist">${ZH.map(v=>{const on=VO&&vid(v)==vid(VO);return `<button class="b3 ${on?'on':''}" data-act="voice" data-v="${esc(vid(v))}"><span>${esc(v.name)} · ${vlab(v)}${vq(v)==3?' ★':''}</span>${on?IC.check.replace('<svg','<svg width="22" height="22"'):''}</button>`}).join('')}</div>`:'';
-  return `<h1 class="pg">Sound</h1><p class="gh" style="margin:4px 4px 8px">Click sound</p><div class="clk"><button class="${(ST.click||'0')=='0'?'on':''}" data-act="clk" data-v="0">Scooter</button><button class="${(ST.click||'0')=='1'?'on':''}" data-act="clk" data-v="1">Pop</button><button class="${(ST.click||'0')=='2'?'on':''}" data-act="clk" data-v="2">Marimba</button><button class="${(ST.click||'0')=='3'?'on':''}" data-act="clk" data-v="3">Wood</button><button class="${(ST.click||'0')=='4'?'on':''}" data-act="clk" data-v="4">Glass</button><button class="${(ST.click||'0')=='5'?'on':''}" data-act="clk" data-v="5">Piano</button><button class="${(ST.click||'0')=='6'?'on':''}" data-act="clk" data-v="6">Ting</button><button class="${(ST.click||'0')=='off'?'on':''}" data-act="clk" data-v="off">Off</button></div><div class="pc center">${bao('happy')}<p class="muted">${st}</p><div style="display:flex;gap:12px;justify-content:center">${sayBtn('歡迎到我家來玩','big')}${sayBtn('歡迎到我家來玩','slow')}</div></div><details class="pc" style="font-weight:700;font-size:14px"><summary style="cursor:pointer">No sound?</summary><p style="margin:8px 0 0">Check the volume and the silent switch, or open the app in Safari or Chrome.</p></details><div class="seg" style="margin-top:4px"><button class="${(ST.rate||.9)<.8?'on':''}" data-act="rate" data-v=".7">Slower</button><button class="${(ST.rate||.9)>=.8&&(ST.rate||.9)<1?'on':''}" data-act="rate" data-v=".9">Normal</button><button class="${(ST.rate||.9)>=1?'on':''}" data-act="rate" data-v="1">Fast</button></div>${vl}<button class="go ghost" data-act="tab" data-v="learn" style="margin-top:14px">Back</button>`;
+  return `<h1 class="pg">Sound</h1><p class="gh" style="margin:4px 4px 8px">Click sound</p><div class="clk"><button class="${(ST.click||'0')=='0'?'on':''}" data-act="clk" data-v="0">Scooter</button><button class="${(ST.click||'0')=='1'?'on':''}" data-act="clk" data-v="1">Pop</button><button class="${(ST.click||'0')=='2'?'on':''}" data-act="clk" data-v="2">Marimba</button><button class="${(ST.click||'0')=='3'?'on':''}" data-act="clk" data-v="3">Wood</button><button class="${(ST.click||'0')=='4'?'on':''}" data-act="clk" data-v="4">Glass</button><button class="${(ST.click||'0')=='5'?'on':''}" data-act="clk" data-v="5">Piano</button><button class="${(ST.click||'0')=='6'?'on':''}" data-act="clk" data-v="6">Ting</button><button class="${(ST.click||'0')=='off'?'on':''}" data-act="clk" data-v="off">Off</button></div><div class="pc center">${bao('happy')}<p class="muted">${st}</p><div style="display:flex;gap:12px;justify-content:center">${sayBtn('歡迎到我家來玩','big')}${sayBtn('歡迎到我家來玩','slow')}</div></div><details class="pc" style="font-weight:700;font-size:14px"><summary style="cursor:pointer">No sound?</summary><p style="margin:8px 0 0">Check the volume and the silent switch, or open the app in Safari or Chrome.</p></details><div class="seg" style="margin-top:4px"><button class="${(ST.rate||.9)<.8?'on':''}" data-act="rate" data-v=".7">Slower</button><button class="${(ST.rate||.9)>=.8&&(ST.rate||.9)<1?'on':''}" data-act="rate" data-v=".9">Normal</button><button class="${(ST.rate||.9)>=1?'on':''}" data-act="rate" data-v="1">Fast</button></div>${syView()}${vl}<button class="go ghost" data-act="tab" data-v="learn" style="margin-top:14px">Back</button>`;
 }
 function render(){
   document.body.classList.toggle('homev',S.tab=='learn'&&S.view=='course');
@@ -1929,6 +1970,9 @@ function render(){
   document.getElementById('tpw').innerHTML=timerPill();document.getElementById('gr').innerHTML=goalRing(26);document.getElementById('sk').textContent=streak();
   renderSes();
 }
+function syGo(kind){const em=(document.getElementById('syem')||{}).value||'',pw=(document.getElementById('sypw')||{}).value||'';SY.draft=em.trim();sySave();
+  if(!/.+@.+\..+/.test(SY.draft)){SYm='Enter a valid email.';return}if(pw.length<6){SYm='Password needs 6+ characters.';return}
+  SYm='Please wait…';syAuth(kind,SY.draft,pw).then(m=>{SYm=m;render()})}
 const A={
   openl:d=>{if(S.book=='2'){setLesson(+d.v);ST.cl=CL;save()}S.view='lesson';S.part=null;scrollTo(0,0)},
   cl:d=>{setLesson(+d.v);ST.cl=CL;save();S.sc='1';S.part=null;S.fc=null;},
@@ -1948,6 +1992,9 @@ const A={
   say:d=>say(d.t),slow:d=>say(d.t,0,.55),
   clk:d=>{ST.click=d.v;save();if(d.v!='off')fire('c'+d.v,1)},
   gear:()=>{S.gear=!S.gear;},
+  syin:()=>syGo('in'),syup:()=>syGo('up'),
+  synow:()=>{SYm='Syncing…';syNow().then(()=>{if(!SYm)SYm='';render()})},
+  syout:()=>{SY={draft:SY.em||''};sySave();SYm=''},
   pyt:()=>{ST.py=!ST.py;save();},
   ent:()=>{ST.en=!ST.en;save();},
   node:d=>{S.wsheet=null;S.gsheet=null;const n=ALLN.find(x=>x.id==d.id);if(n.kind=='conv'){S.conv={d:n.d,cur:null,node:n.id,anim:1};if(!ST.done.includes(n.id)){ST.done.push(n.id);save()}return}startSession(makeNode(n),(n.p&&n.p.k=='3'?'Site Chinese':S.book=='2'?'Lesson '+CL:'')+(n.p&&n.p.top&&n.p.k!='3'?' · '+n.p.top:'')+(n.p&&n.p.k=='3'?' · ':' · ')+n.t,n.id)},
