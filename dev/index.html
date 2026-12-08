@@ -1848,7 +1848,7 @@ migrateDone();
 const save=()=>{try{localStorage.setItem('l5sc',JSON.stringify(ST))}catch(e){}try{syLater()}catch(e){}};
 /* cloud sync (Supabase) */
 const SBU='https://nslbjomuacdllcgoaket.supabase.co',SBK='sb_publishable_LMRsJ8HHhfp5801Nf3ClUQ_dCoC5CGw';
-let SY={};try{SY=JSON.parse(localStorage.getItem('l5sb')||'{}')}catch(e){}
+let SY={};try{SY=JSON.parse(localStorage.getItem('l5sb')||'{}')}catch(e){}delete SY.noem;try{if(SY.at&&!SY.em)SY.em=JSON.parse(atob(SY.at.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email||''}catch(e){}
 /* a link from a confirmation or password-reset email lands here with tokens in the address */
 const AUTHLINK=(()=>{try{const h=new URLSearchParams(location.hash.replace(/^#/,''));if(h.get('access_token')){const o={at:h.get('access_token'),rt:h.get('refresh_token'),type:h.get('type')||''};history.replaceState(null,'',location.pathname+location.search);return o}if(h.get('error_description')){const o={err:h.get('error_description')};history.replaceState(null,'',location.pathname+location.search);return o}}catch(e){}return null})();
 if(AUTHLINK&&AUTHLINK.at){SY.at=AUTHLINK.at;SY.rt=AUTHLINK.rt;try{const p=JSON.parse(atob(AUTHLINK.at.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));SY.uid=p.sub;SY.em=p.email||SY.em}catch(e){}try{localStorage.setItem('l5sb',JSON.stringify(SY))}catch(e){}}
@@ -1873,7 +1873,7 @@ async function syNow(){
     const rows=await r.json();const rem=rows[0]&&rows[0].data;
     if(rem&&typeof rem=='object'&&Object.keys(rem).length){const m=syMg(ST,rem);SYLOCAL.forEach(q=>{if(ST[q]!==undefined)m[q]=ST[q]});const ch=JSON.stringify(m)!=JSON.stringify(ST);ST=m;migrateDone();if(ch){try{localStorage.setItem('l5sc',JSON.stringify(ST))}catch(e){}}if(ch&&!X&&!S.conv&&!S.deck)render()}
     const w=await syApi('/rest/v1/progress',{m:'POST',h:{Prefer:'resolution=merge-duplicates,return=minimal'},b:Object.assign({user_id:SY.uid,data:ST,updated_at:new Date().toISOString()},SY.noem?{}:{email:SY.em||null})});
-    if(!w.ok&&w.status==400&&!SY.noem){SY.noem=1;sySave()}
+    if(!w.ok&&w.status==400&&!SY.noem){SY.noem=1}
     if(w.ok){SY.last=Date.now();sySave();SYm=''}else SYm='Sync problem ('+w.status+')';
   }catch(e){SYm='Offline. Will sync later.'}finally{SYrun=null}})();
   return SYrun}
