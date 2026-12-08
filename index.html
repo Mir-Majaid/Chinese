@@ -305,6 +305,20 @@ h1.pg{font-size:34px;margin:6px 0 14px;font-weight:800;letter-spacing:-.01em}
 @keyframes fixin{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
 .pmk{display:flex;align-items:center;gap:8px;margin:2px 0 10px;color:#ff9600;font-weight:900;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
 .pmk span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#ff9600;color:#fff;font-size:17px;letter-spacing:0;line-height:1}
+.top .hb{position:relative}.top .hb[data-n]::after{content:attr(data-n);position:absolute;top:2px;right:-2px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:#ff4b4b;color:#fff;font:900 11px/18px Nunito,system-ui,sans-serif;text-align:center;border:2px solid var(--bg)}
+.admn{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:#ff4b4b;color:#fff;font-size:12px;font-weight:900;vertical-align:2px}
+.admsec{margin:18px 4px 8px;font-size:16px}
+.pendc{border:2px solid #ffcf8a}
+.aced{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}
+.acrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--soft)}
+.acrow.off .acn{opacity:.55}
+.acn{flex:1;display:flex;flex-direction:column}.acn small{color:var(--mute);font-weight:700}
+.acsw{flex:none;width:44px;height:26px;border-radius:13px;border:0;padding:0;background:#d7d2ca;position:relative;cursor:pointer;transition:background .2s}
+.acsw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s}
+.acsw.on{background:#58cc02}.acsw.on i{left:21px}
+.acst{display:flex;gap:6px}.acst button{width:34px;height:34px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-size:20px;font-weight:900;color:var(--ink);cursor:pointer}
+.acbtn{display:flex;gap:8px}.acbtn .go{flex:1}.go.red{color:#e03b3b!important;border-color:#f2b8b5!important}
+.acbtn1{margin-top:10px;width:100%}.acwrap{margin-top:10px}
 .ses .sh .pbar{order:9;flex:1 1 100%;margin:2px 0 6px}
 .ses .sh .cnt2{margin-right:auto}
 .ses .sh .pbar{height:12px}
@@ -2023,7 +2037,7 @@ async function syAuth(kind,em,pw){
 async function syRecover(em){try{const r=await syReq('/auth/v1/recover?redirect_to='+encodeURIComponent(HOME_URL()),{m:'POST',b:{email:em},noauth:1});if(r.ok)return '';const j=await r.json().catch(()=>({}));return /rate limit|too many/i.test(j.msg||j.error_description||j.message||'')||r.status==429?syErr('rate limit'):'Could not send the email ('+r.status+').'}catch(e){return NETMSG()}}
 async function syNewPw(pw){try{const r=await syApi('/auth/v1/user',{m:'PUT',b:{password:pw}});if(!r.ok){const j=await r.json().catch(()=>({}));return j.msg||j.error_description||'Could not change the password ('+r.status+').'}return ''}catch(e){return NETMSG()}}
 let SYvis=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&SY.rt&&Date.now()-SYvis>20000){SYvis=Date.now();syNow()}});
-setTimeout(()=>{if(SY.rt){ST.openAt=Date.now();if(!ST.joinedAt)ST.joinedAt=Date.now();save();syNow()}},1500);
+setTimeout(()=>{if(SY.rt){ST.openAt=Date.now();if(!ST.joinedAt)ST.joinedAt=Date.now();save();syNow();if(SY.acs=='approved'&&!isAdminEm())accFetch().then(st=>{if(st=='pending'){GT.m='wait';gateShow()}else if(st=='declined'){GT.m='declined';gateShow()}});if(isDev())admPend()}},1500);
 /* ---------- login gate, developer login, admin page ---------- */
 const ADMIN='majidhussain616@gmail.com';
 const ONDEV=/\/dev\//.test(location.pathname);
@@ -2032,6 +2046,33 @@ const PREV=!/github\.io$/.test(location.hostname)&&location.protocol!='file:';
 if(PREV&&!SY.em)SY.em=ADMIN;
 const isDev=()=>PREV||!!SY.rt&&(SY.em||'').toLowerCase()==ADMIN&&(ONDEV||localStorage.getItem('mcdev')=='1');
 let GT={m:'in',dev:false,err:'',ok:'',busy:false,em:'',pw:'',show:false};
+/* ---------- account approval and per-user book access ---------- */
+const isAdminEm=()=>(SY.em||'').toLowerCase()==ADMIN;
+const BMAX={'1':16,'2':10,'3':2};
+const DEFBOOKS=()=>({'1':{show:true,open:0},'2':{show:true,open:0},'3':{show:false,open:0}});
+/* what this user may see: show = book visible, open = first N lessons opened by the developer (0 = one by one) */
+const ACCB=b=>{if(PREV||isDev()||isAdminEm())return {show:true,open:0};const B=SY.books;if(!B)return {show:true,open:0};const o=B[b];return o?{show:o.show!==false,open:+o.open||0}:{show:false,open:0}};
+const bookShown=b=>ACCB(b).show;
+async function accFetch(){
+  if(PREV||isAdminEm()){SY.acs='approved';return 'approved'}
+  try{const r=await syApi('/rest/v1/access?select=status,books&user_id=eq.'+SY.uid);
+    if(r.status==404||r.status==400){SY.acs='approved';sySave();return 'approved'} /* approval table not set up yet: do not lock anyone out */
+    if(!r.ok)return null;
+    const j=await r.json();if(!Array.isArray(j))return null;
+    if(!j.length){await syApi('/rest/v1/access',{m:'POST',b:{user_id:SY.uid,email:SY.em,status:'pending'},h:{Prefer:'return=minimal'}});SY.acs='pending';SY.books=null;sySave();return 'pending'}
+    const was=JSON.stringify([SY.acs,SY.books]);SY.acs=j[0].status;SY.books=j[0].books||null;sySave();
+    if(was!==JSON.stringify([SY.acs,SY.books])&&SY.acs=='approved'){try{if(!bookShown(S.book)){const f=BOOKS.find(b=>bookShown(b.id));if(f){S.book=f.id;ST.book=f.id;save()}}render()}catch(e){}}
+    return SY.acs}catch(e){return null}}
+/* after login or activation: open the app only when approved */
+async function accGate(after){
+  if(PREV||isAdminEm()||!SY.rt){after&&after();return}
+  if(SY.acs!='approved'){GT.m='check';gateShow()}
+  const st=await accFetch();
+  if(st=='approved'){if(document.getElementById('gate')&&GT.m=='check'||GT.m=='wait'||GT.m=='declined'){GT.m='in';gateHide()}after&&after();return}
+  if(st=='pending'){GT.m='wait';GT.err='';gateShow();return}
+  if(st=='declined'){GT.m='declined';gateShow();return}
+  if(SY.acs=='approved'||SY.last||(ST.done||[]).length){after&&after();return} /* offline: let people with progress in */
+  GT.m='wait';GT.err='Could not check right now. Check your internet and tap "Check again".';gateShow()}
 if(ONDEV)document.documentElement.classList.add('devsite');
 const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYEX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c6.5 0 10.5 7 10.5 7a17 17 0 0 1-3.2 4M6.6 6.6C3.4 8.6 1.5 12 1.5 12s4 7 10.5 7a10 10 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
 function gkeep(){const e=document.getElementById('gem'),p=document.getElementById('gpw');if(e)GT.em=e.value;if(p)GT.pw=p.value}
@@ -2039,7 +2080,10 @@ function gateHTML(){const d=GT.dev,m=GT.m;
   const pwbox=(ph,ac)=>`<div class="pwrap"><input id="gpw" class="syi" autocapitalize="none" autocorrect="off" spellcheck="false" type="${GT.show?'text':'password'}" autocomplete="${ac}" placeholder="${ph}" value="${esc(GT.pw)}"><button class="eye" data-act="geye" aria-label="${GT.show?'Hide password':'Show password'}">${GT.show?EYEX:EYE}</button></div>`;
   const msg=(GT.err?`<p class="gerr">${esc(GT.err)}</p>`:'')+(GT.ok?`<p class="gok">${esc(GT.ok)}</p>`:'');
   let body;
-  if(m=='sent')body=`<h2>Check your email</h2><p class="muted">We sent a link to <b>${esc(GT.em)}</b>. Open it on this device to ${GT.why=='reset'?'set a new password':'activate your account'} — the app will open and log you in.</p><button class="go ghost" data-act="gtab" data-v="in">Back to log in</button>`;
+  if(m=='check')body=`<h2>One moment…</h2><p class="muted">Checking your account.</p>`;
+  else if(m=='wait')body=`<h2>Waiting for approval</h2><p class="muted">Thanks, <b>${esc(SY.em||'')}</b>! Your account is activated. The developer needs to approve it before you can start. You can close the app and come back later.</p>${msg}<button class="go" data-act="gwait">Check again</button><button class="glink" data-act="syout">Log out</button>`;
+  else if(m=='declined')body=`<h2>Account not approved</h2><p class="muted">Sorry, <b>${esc(SY.em||'')}</b> was not approved for this app.</p><button class="glink" data-act="syout">Log out</button>`;
+  else if(m=='sent')body=`<h2>Check your email</h2><p class="muted">We sent a link to <b>${esc(GT.em)}</b>. Open it on this device to ${GT.why=='reset'?'set a new password':'activate your account'} — the app will open and log you in.</p><button class="go ghost" data-act="gtab" data-v="in">Back to log in</button>`;
   else if(m=='forgot')body=`<h2>Forgot password</h2><p class="muted">Enter your email and we'll send you a link to set a new password.</p><input id="gem" class="syi" type="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email" placeholder="Email" value="${esc(GT.em||SY.draft||'')}">${msg}<button class="go" data-act="gforgot" ${GT.busy?'disabled':''}>${GT.busy?'Please wait…':'Send reset link'}</button><button class="glink" data-act="gtab" data-v="in">← Back to log in</button>`;
   else if(m=='newpw')body=`<h2>Set a new password</h2><p class="muted">For ${esc(SY.em||'')}</p>${pwbox('New password (6+ characters)','new-password')}${msg}<button class="go" data-act="gnewpw" ${GT.busy?'disabled':''}>${GT.busy?'Please wait…':'Save password'}</button>`;
   else body=`<h2>${d?'Developer login':'Welcome!'}</h2><p class="muted">${d?'Use the same email and password as your normal account.':'Log in to keep your progress on every device.'}</p>
@@ -2048,7 +2092,7 @@ function gateHTML(){const d=GT.dev,m=GT.m;
   ${msg}<button class="go" data-act="gsub" ${GT.busy?'disabled':''}>${GT.busy?'Please wait…':d?'Log in as developer':m=='up'?'Create account':'Log in'}</button>
   ${m=='in'||d?`<button class="glink" data-act="gtab" data-v="forgot">Forgot password?</button>`:''}
   <br><button class="gdevl" data-act="${d?'gback':'gdev'}">${d?'← Back to user login':'Developer'}</button>`;
-  return `<div class="gbox">${bao(d?'think':'happy')}${body}</div>`}
+  return `<div class="gbox">${bao(d?'think':m=='declined'?'sad':m=='wait'?'think':'happy')}${body}</div>`}
 function gateShow(){if(window.__noSplash)return;let g=document.getElementById('gate');if(!g){g=document.createElement('div');g.id='gate';document.body.appendChild(g)}g.innerHTML=gateHTML()}
 function gateHide(){const g=document.getElementById('gate');if(g)g.remove()}
 async function gateSubmit(){gkeep();const em=GT.em.trim(),pw=GT.pw;SY.draft=em;sySave();GT.ok='';
@@ -2057,7 +2101,7 @@ async function gateSubmit(){gkeep();const em=GT.em.trim(),pw=GT.pw;SY.draft=em;s
   GT.busy=true;GT.err='';gateShow();const kind=GT.dev?'in':GT.m;const r=await syAuth(kind,em,pw);GT.busy=false;
   if(r=='CONFIRM'){GT.m='sent';GT.why='confirm';GT.pw='';gateShow();return}
   if(!SY.rt){GT.err=r||'Could not log in.';gateShow();return}
-  GT.pw='';gateDone()}
+  GT.pw='';if(GT.dev){gateDone();return}accGate(gateDone)}
 function gateDone(){
   if(GT.dev){localStorage.setItem('mcdev','1');if(!ONDEV&&/github\.io$/.test(location.hostname)){location.href=location.pathname.replace(/[^/]*$/,'')+'dev/';return}S.tab='admin'}
   else localStorage.removeItem('mcdev');
@@ -2065,8 +2109,16 @@ function gateDone(){
   gateHide();render();scrollTo(0,0)}
 async function gateForgot(){gkeep();const em=GT.em.trim();if(!em){GT.err='Enter your email.';gateShow();return}GT.busy=true;GT.err='';gateShow();const r=await syRecover(em);GT.busy=false;if(r){GT.err=r;gateShow();return}GT.m='sent';GT.why='reset';gateShow()}
 async function gateNewPw(){gkeep();if(GT.pw.length<6){GT.err='Use at least 6 characters.';gateShow();return}GT.busy=true;GT.err='';gateShow();const r=await syNewPw(GT.pw);GT.busy=false;if(r){GT.err=r;gateShow();return}GT.pw='';toast('Password changed ✓');gateDone()}
-let ADM={rows:null,err:'',busy:false};
-async function admLoad(){ADM.busy=true;ADM.err='';render();try{const r=await syApi('/rest/v1/progress?select=user_id,email,updated_at,data&order=updated_at.desc');if(!r.ok){ADM.err='Could not load users ('+r.status+'). Has the admin SQL been run in Supabase?';ADM.rows=null}else ADM.rows=await r.json()}catch(e){ADM.err='No internet connection.'}ADM.busy=false;render()}
+let ADM={rows:null,acc:null,err:'',busy:false,pend:0,ed:{},open:{}};
+async function admLoad(){ADM.busy=true;ADM.err='';render();try{const r=await syApi('/rest/v1/progress?select=user_id,email,updated_at,data&order=updated_at.desc');if(!r.ok){ADM.err='Could not load users ('+r.status+'). Has the admin SQL been run in Supabase?';ADM.rows=null}else ADM.rows=await r.json();
+  const a=await syApi('/rest/v1/access?select=*&order=created_at.desc');if(a.ok){ADM.acc=await a.json();if(!Array.isArray(ADM.acc))ADM.acc=[];ADM.pend=ADM.acc.filter(x=>x.status=='pending').length}else{ADM.acc=null;if(!ADM.err)ADM.err='Approvals are not set up yet ('+a.status+'). Run the approval SQL in Supabase.'}}catch(e){ADM.err='No internet connection.'}ADM.busy=false;render()}
+/* red count for the developer: how many users wait for approval */
+async function admPend(){if(!isDev()||PREV)return;try{const r=await syApi('/rest/v1/access?select=user_id&status=eq.pending');if(r.ok){const j=await r.json();ADM.pend=Array.isArray(j)?j.length:0;render()}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&SY.rt&&isDev())admPend()});
+async function admSet(id,patch,msg){ADM.busy=true;render();try{const r=await syApi('/rest/v1/access?user_id=eq.'+id,{m:'PATCH',b:Object.assign({decided_at:new Date().toISOString()},patch),h:{Prefer:'return=minimal'}});if(!r.ok){ADM.busy=false;ADM.err='Could not save ('+r.status+').';render();return}toast(msg)}catch(e){ADM.busy=false;ADM.err='No internet connection.';render();return}delete ADM.ed[id];ADM.open[id]=false;admLoad()}
+const admBooks=a=>ADM.ed[a.user_id]||(ADM.ed[a.user_id]=JSON.parse(JSON.stringify(a.books||(a.status=='pending'?DEFBOOKS():{'1':{show:true,open:0},'2':{show:true,open:0},'3':{show:true,open:0}}))));
+function admEditor(a){const B=admBooks(a);return `<div class="aced">${BOOKS.map(b=>{const o=B[b.id]||(B[b.id]={show:false,open:0}),mx=BMAX[b.id],lab=!o.show?'Hidden':o.open>=mx?'All lessons open':o.open>0?`Lessons 1–${o.open} open`:'One by one';
+  return `<div class="acrow ${o.show?'':'off'}"><button class="acsw ${o.show?'on':''}" data-act="acshow" data-v="${a.user_id}|${b.id}" aria-label="Show ${esc(b.n)}"><i></i></button><span class="acn"><b>${esc(b.n)}</b><small>${lab}</small></span>${o.show?`<span class="acst"><button data-act="acopen" data-v="${a.user_id}|${b.id}|-1" aria-label="Fewer">−</button><button data-act="acopen" data-v="${a.user_id}|${b.id}|1" aria-label="More">+</button></span>`:''}</div>`}).join('')}</div>`}
 async function admDel(id){ADM.busy=true;render();try{const r=await syApi('/rest/v1/rpc/admin_delete_user',{m:'POST',b:{uid:id}});if(!r.ok){ADM.busy=false;ADM.err='Could not delete ('+r.status+'). Has the delete SQL been run in Supabase?';render();return}toast('User deleted')}catch(e){ADM.busy=false;ADM.err='No internet connection.';render();return}admLoad()}
 function adminView(){if(!isDev())return `<h1 class="pg">Admin</h1><p class="muted">Developer login required.</p>`;
   if(PREV)return `<h1 class="pg">Admin <span class="devtag">DEV</span></h1><p class="muted">Preview inside Claude: the user list only loads on the real site (Test link).</p>`;
@@ -2075,10 +2127,15 @@ function adminView(){if(!isDev())return `<h1 class="pg">Admin</h1><p class="mute
   const lessons=d=>{const D=new Set(d.done||[]);return Object.keys(LES).filter(k=>LES[k].PATH.length&&LES[k].PATH.every(x=>D.has(x.id))).length};
   const ago=t=>{if(!t)return '—';const m=(Date.now()-new Date(t))/6e4;return m<2?'just now':m<60?Math.round(m)+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'};
   const dt=t=>t?new Date(t).toLocaleString([],{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
-  const rows=(ADM.rows||[]).map(r=>{const d=r.data||{};return `<div class="pc adm"><div class="admh"><b>${esc(r.email||'(email not saved yet)')}</b><small>active ${ago(r.updated_at)}</small></div><div class="admd"><span>Joined <b>${dt(d.joinedAt)}</b></span><span>Last login <b>${dt(d.loginAt)}</b></span><span>Last opened app <b>${dt(d.openAt)}</b></span><span>Logins <b>${d.logins||0}</b> · Best streak <b>${d.bestStreak||0}</b></span></div><div class="admg"><span><b>${stk(d)}</b>day streak</span><span><b>${Math.round(((d.secDay||{})[tdy]||0)/60)}</b>min today</span><span><b>${d.xp||0}</b>XP</span><span><b>${lessons(d)}</b>lessons done</span><span><b>${(d.days||[]).length}</b>days studied</span><span><b>${Object.keys(d.rv||{}).length}</b>review words</span></div>${r.user_id==SY.uid?'':`<button class="admx ${ADM.del==r.user_id?'on':''}" data-act="admdel" data-v="${r.user_id}">${ADM.del==r.user_id?'Tap again to delete for good':'Delete user'}</button>`}</div>`}).join('');
+  const AC={};(ADM.acc||[]).forEach(a=>AC[a.user_id]=a);
+  const pend=(ADM.acc||[]).filter(a=>a.status=='pending'),decl=(ADM.acc||[]).filter(a=>a.status=='declined');
+  const pendH=pend.length?`<h3 class="admsec">Waiting for approval <span class="admn">${pend.length}</span></h3>`+pend.map(a=>`<div class="pc adm pendc"><div class="admh"><b>${esc(a.email||'(no email)')}</b><small>signed up ${ago(a.created_at)}</small></div><p class="muted" style="margin:2px 0 8px">Choose what this user can see, then approve.</p>${admEditor(a)}<div class="acbtn"><button class="go" data-act="acok" data-v="${a.user_id}">Approve</button><button class="go ghost red" data-act="acno" data-v="${a.user_id}">Decline</button></div></div>`).join(''):'';
+  const declH=decl.length?`<h3 class="admsec">Declined</h3>`+decl.map(a=>`<div class="pc adm"><div class="admh"><b>${esc(a.email||'(no email)')}</b><small>${ago(a.decided_at)}</small></div><div class="acbtn"><button class="go ghost" data-act="acre" data-v="${a.user_id}">Approve instead</button></div></div>`).join(''):'';
+  const accBox=r=>{const a=AC[r.user_id];if(!a||a.status!='approved')return '';return ADM.open[r.user_id]?`<div class="acwrap">${admEditor(a)}<div class="acbtn"><button class="go" data-act="acsave" data-v="${r.user_id}">Save access</button><button class="go ghost" data-act="actog" data-v="${r.user_id}">Cancel</button></div></div>`:`<button class="go ghost acbtn1" data-act="actog" data-v="${r.user_id}">Books and lessons…</button>`};
+  const rows=(ADM.rows||[]).filter(r=>!AC[r.user_id]||AC[r.user_id].status=='approved').map(r=>{const d=r.data||{};return `<div class="pc adm"><div class="admh"><b>${esc(r.email||'(email not saved yet)')}</b><small>active ${ago(r.updated_at)}</small></div><div class="admd"><span>Joined <b>${dt(d.joinedAt)}</b></span><span>Last login <b>${dt(d.loginAt)}</b></span><span>Last opened app <b>${dt(d.openAt)}</b></span><span>Logins <b>${d.logins||0}</b> · Best streak <b>${d.bestStreak||0}</b></span></div><div class="admg"><span><b>${stk(d)}</b>day streak</span><span><b>${Math.round(((d.secDay||{})[tdy]||0)/60)}</b>min today</span><span><b>${d.xp||0}</b>XP</span><span><b>${lessons(d)}</b>lessons done</span><span><b>${(d.days||[]).length}</b>days studied</span><span><b>${Object.keys(d.rv||{}).length}</b>review words</span></div>${r.user_id==SY.uid?'':accBox(r)}${r.user_id==SY.uid?'':`<button class="admx ${ADM.del==r.user_id?'on':''}" data-act="admdel" data-v="${r.user_id}">${ADM.del==r.user_id?'Tap again to delete for good':'Delete user'}</button>`}</div>`}).join('');
   return `<h1 class="pg">Admin <span class="devtag">DEV</span></h1><p class="muted" style="margin:0 0 10px">Signed in as ${esc(SY.em)} · ${ONDEV?'test version':'user version'}</p>
    <div style="display:flex;gap:8px;margin-bottom:12px"><button class="go" data-act="admload">${ADM.busy?'Loading…':'Refresh users'}</button>${ONDEV?`<a class="go ghost" href="../" style="text-align:center;text-decoration:none">Open user version</a>`:''}</div>
-   ${ADM.err?`<p class="gerr">${esc(ADM.err)}</p>`:''}${ADM.rows?`<p style="font-weight:800;margin:4px 4px 8px">${ADM.rows.length} user${ADM.rows.length==1?'':'s'}</p>`:''}${rows}`}
+   ${ADM.err?`<p class="gerr">${esc(ADM.err)}</p>`:''}${pendH}${ADM.rows?`<h3 class="admsec">Users · ${ADM.rows.filter(r=>!AC[r.user_id]||AC[r.user_id].status=='approved').length}</h3>`:''}${rows}${declH}`}
 function syView(){
   const ago=SY.last?new Date(SY.last).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';
   if(SY.rt)return `<h3 style="margin:16px 0 6px">Sync</h3><div class="pc"><p style="margin:0 0 4px;font-weight:800">Signed in as ${esc(SY.em||'')}</p><p class="muted" style="margin:0 0 10px">${SYm?esc(SYm):(ago?'Last synced '+ago:'Syncing…')}</p><div style="display:flex;gap:8px"><button class="go" data-act="synow">Sync now</button><button class="go ghost" data-act="syout">Sign out</button></div></div>`;
@@ -2199,8 +2256,9 @@ function welcome(){if(opened)return;opened=1;lastOpen=Date.now();fire('open',.9)
 setTimeout(function(){if(window.__noSplash)return;
   if(AUTHLINK&&AUTHLINK.type=='recovery'&&SY.rt){GT.m='newpw';gateShow();return}
   if(AUTHLINK&&AUTHLINK.err&&!SY.rt){GT.err='That email link has expired or was already used. Please log in, or ask for a new link.';gateShow();return}
-  if(AUTHLINK&&AUTHLINK.at&&!ONDEV){setTimeout(()=>{syNow();try{toast('Account activated ✓ Welcome!')}catch(e){}},300);return}
+  if(AUTHLINK&&AUTHLINK.at&&!ONDEV){accGate(()=>{setTimeout(()=>{syNow();try{toast('Account activated ✓ Welcome!')}catch(e){}},300)});return}
   if(!PREV&&(!SY.rt||(ONDEV&&!isDev()))){GT.dev=ONDEV;gateShow();return}
+  if(!PREV&&!isAdminEm()&&SY.acs!='approved'){accGate(()=>{try{wake();welcome()}catch(e){}S.tab='learn';S.view='course';render()});return}
   const d=document.createElement('div');d.id='splash';
   const bub=Array.from({length:14},(_,k)=>`<i class="bb" style="left:${(k*7.3+Math.random()*6)%100}%;width:${10+Math.random()*26}px;animation-delay:${(-Math.random()*8).toFixed(1)}s;animation-duration:${(6+Math.random()*5).toFixed(1)}s"></i>`).join('');
   d.innerHTML=`${bub}<div class="spin"><div class="sprays"></div><div class="spbao">${bao('cheer')}</div><h1>Let's learn Chinese!</h1><p>Modern Chinese · Site Chinese</p><button id="spgo" type="button">Let's go!</button></div>`;
@@ -2285,7 +2343,7 @@ setLesson(ST.book=='1'?(ST.cl1||101):(ST.cl||5));
 const S={tab:'learn',sc:(ST.book=='3'?'3':'1'),gv:'path',conv:null,view:'course',book:ST.book||'2'};
 let X=null;
 /* auto update: if the site has a newer build, reload to it (not during a lesson or on the login screen) */
-const BUILD='mxeusxo1';let VCt=0;
+const BUILD='mxevt70m';let VCt=0;
 function vcheck(){if(!/github\.io$/.test(location.hostname)||Date.now()-VCt<60000)return;VCt=Date.now();
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b==BUILD)return;
     let tried='';try{tried=sessionStorage.getItem('vcb')||''}catch(e){}if(tried==j.b)return;
@@ -2408,8 +2466,8 @@ function ovView(){const d=new Set(ST.done||[]),t=ALLN.length,n=ALLN.filter(x=>d.
 const BCOV={'1':['時代華語','一'],'2':['時代華語','二'],'3':['工地','中文']};
 function ringSvg(pc,sz){const r=(sz-8)/2,c=2*Math.PI*r;return `<svg class="rg" width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="6"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pc/100)}" transform="rotate(-90 ${sz/2} ${sz/2})"/></svg>`}
 function menuView(){
-  return `<div class="dim" data-act="menu"></div><aside class="drawer"><div class="dh" style="justify-content:flex-end;margin-bottom:4px"><button class="x" data-act="menu" aria-label="Close">${IC.cross}</button></div><div class="bks">${BOOKS.map(b=>{const soon=false,on=S.book==b.id,pc=bookPct(b.id)||0,ic={1:'一',2:'二',3:'工'}[b.id];
-    return `<button class="bk3 ${on?'on':''} ${soon?'soon':''}" data-act="book" data-v="${b.id}" style="--g1:${{1:"#7cc8f6",2:"#ffc35c",3:"#8fd1a5"}[b.id]};--g2:${{1:"#3a9fd8",2:"#e8941a",3:"#4fa06b"}[b.id]}"><span class="bi">${ic}</span><span class="bt"><b>${b.n}</b><small>${(()=>{const v=vocabStat(b.id);return v?`<em class="vw">${v[0]}</em>/${v[1]} words studied`:"16 lessons · coming soon"})()}</small>${soon?``:`<span class="bb"><span class="bar"><i style="width:${pc}%"></i></span><em>${pc}%</em></span>`}</span>${on?`<span class="ok">${IC.check}</span>`:''}</button>`}).join('')}</div>${isDev()?`<div style="margin-top:16px;display:flex;flex-direction:column;gap:8px"><button class="go" data-act="admin">Admin · users</button><button class="go ghost" data-act="devout">Leave developer mode</button></div>`:''}${PREV?`<div class="macct"><small>Claude preview · no login</small><b>${ADMIN}</b></div>`:''}${SY.rt?`<div class="macct"><small>Logged in as</small><b>${esc(SY.em||'')}</b><button class="go ghost" data-act="syout">Log out</button></div>`:''}</aside>`;
+  return `<div class="dim" data-act="menu"></div><aside class="drawer"><div class="dh" style="justify-content:flex-end;margin-bottom:4px"><button class="x" data-act="menu" aria-label="Close">${IC.cross}</button></div><div class="bks">${BOOKS.filter(b=>bookShown(b.id)).map(b=>{const soon=false,on=S.book==b.id,pc=bookPct(b.id)||0,ic={1:'一',2:'二',3:'工'}[b.id];
+    return `<button class="bk3 ${on?'on':''} ${soon?'soon':''}" data-act="book" data-v="${b.id}" style="--g1:${{1:"#7cc8f6",2:"#ffc35c",3:"#8fd1a5"}[b.id]};--g2:${{1:"#3a9fd8",2:"#e8941a",3:"#4fa06b"}[b.id]}"><span class="bi">${ic}</span><span class="bt"><b>${b.n}</b><small>${(()=>{const v=vocabStat(b.id);return v?`<em class="vw">${v[0]}</em>/${v[1]} words studied`:"16 lessons · coming soon"})()}</small>${soon?``:`<span class="bb"><span class="bar"><i style="width:${pc}%"></i></span><em>${pc}%</em></span>`}</span>${on?`<span class="ok">${IC.check}</span>`:''}</button>`}).join('')}</div>${isDev()?`<div style="margin-top:16px;display:flex;flex-direction:column;gap:8px"><button class="go" data-act="admin">Admin · users${ADM.pend>0?` <span class="admn">${ADM.pend}</span>`:''}</button><button class="go ghost" data-act="devout">Leave developer mode</button></div>`:''}${PREV?`<div class="macct"><small>Claude preview · no login</small><b>${ADMIN}</b></div>`:''}${SY.rt?`<div class="macct"><small>Logged in as</small><b>${esc(SY.em||'')}</b><button class="go ghost" data-act="syout">Log out</button></div>`:''}</aside>`;
 }
 
 const ckWords=k=>W.filter(w=>w.ls>=4*k-3&&w.ls<=4*k&&LES[w.ls]);
@@ -2778,12 +2836,13 @@ function learnView(){
 }
 const ckReady=k=>{const a=4*k-3,b=Math.min(4*k,10);if(a>10)return false;for(let n=a;n<=b;n++)if(!lesDone(n))return false;return true};
 const lesDone=n=>!!(LES[n]&&LES[n].PATH.length&&LES[n].PATH.every(x=>(ST.done||[]).includes(x.id)));
-const unl2=n=>n>=1&&n<=10&&(isDev()||n==1||lesDone(n-1)||!!(LES[n]&&LES[n].PATH.some(x=>(ST.done||[]).includes(x.id))));
+const unl2=n=>n>=1&&n<=10&&(isDev()||n<=ACCB('2').open||n==1||lesDone(n-1)||!!(LES[n]&&LES[n].PATH.some(x=>(ST.done||[]).includes(x.id))));
 function seqOf(n){const h=x=>x.id==n.id;for(const k in LES){const L=LES[k];if(L.PARTS.some(P=>P.steps.some(h)))return L.PARTS.flatMap(P=>P.steps)}const P3=PARTS3.find(P=>P.steps.some(h));return P3?P3.steps:null}
-function stepOpen(n){if(!n||isDev())return true;const D=ST.done||[];if(D.includes(n.id)||n.kind=='final')return true;const sq=seqOf(n);if(!sq)return true;const i=sq.findIndex(x=>x.id==n.id);return sq.slice(0,i).every(x=>x.opt||x.kind=='final'||D.includes(x.id))}
-const unl1=n=>!!LES[100+n]&&(isDev()||n==1||lesDone(100+n-1)||LES[100+n].PATH.some(x=>(ST.done||[]).includes(x.id)));
+function lesBookOf(n){const h=x=>x.id==n.id;for(const k in LES){if(LES[k].PARTS.some(P=>P.steps.some(h)))return +k>100?['1',+k-100]:['2',+k]}const i=PARTS3.findIndex(P=>P.steps.some(h));return i>=0?['3',i+1]:null}
+function stepOpen(n){if(!n||isDev())return true;{const bl=lesBookOf(n);if(bl&&bl[1]<=ACCB(bl[0]).open)return true}const D=ST.done||[];if(D.includes(n.id)||n.kind=='final')return true;const sq=seqOf(n);if(!sq)return true;const i=sq.findIndex(x=>x.id==n.id);return sq.slice(0,i).every(x=>x.opt||x.kind=='final'||D.includes(x.id))}
+const unl1=n=>!!LES[100+n]&&(isDev()||n<=ACCB('1').open||n==1||lesDone(100+n-1)||LES[100+n].PATH.some(x=>(ST.done||[]).includes(x.id)));
 const saveCL=()=>{if(CL>100)ST.cl1=CL;else ST.cl=CL};
-const unl3=n=>isDev()||n==1||(n==2&&PARTS3[0].steps.filter(x=>!x.opt).every(x=>(ST.done||[]).includes(x.id)));
+const unl3=n=>isDev()||n<=ACCB('3').open||n==1||(n==2&&PARTS3[0].steps.filter(x=>!x.opt).every(x=>(ST.done||[]).includes(x.id)));
 try{if(CL<100&&!unl2(CL))setLesson(1)}catch(e){}
 function dbarView(){const m=minT(),g=ST.minGoal||10,pc=Math.min(100,Math.round(100*m/g));
   const due=rvDue().length;return `<div class="dbar"><button class="drev" data-act="rvstart" aria-label="Review"><span class="drvi">${IC.cards||IC.words}</span><span class="drvt">Review</span>${due?`<i class="dbadge">${Math.min(due,99)}</i>`:''}</button><button class="dgoal" data-act="today"><span class="dmas">${bao(m>=g?'cheer':'happy')}</span><span class="dtx"><span><b>${m}</b>/${g} min</span><i class="dpb"><i style="width:${pc}%"></i></i></span><span class="dchev">›</span></button></div>`}
@@ -2817,6 +2876,8 @@ function soundView(){
   return `<div class="lhd"><div class="lhr"><button class="back" data-act="tab" data-v="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button><b class="lhn">Sound</b></div></div><p class="gh" style="margin:4px 4px 8px">Click sound</p><div class="clk"><button class="${(ST.click||'0')=='0'?'on':''}" data-act="clk" data-v="0">Scooter</button><button class="${(ST.click||'0')=='1'?'on':''}" data-act="clk" data-v="1">Pop</button><button class="${(ST.click||'0')=='3'?'on':''}" data-act="clk" data-v="3">Wood</button><button class="${(ST.click||'0')=='4'?'on':''}" data-act="clk" data-v="4">Glass</button><button class="${(ST.click||'0')=='6'?'on':''}" data-act="clk" data-v="6">Ting</button><button class="${(ST.click||'0')=='off'?'on':''}" data-act="clk" data-v="off">Off</button></div><p class="gh" style="margin:12px 4px 8px">Vibration</p><div class="clk"><button class="${ST.hap!=='off'?'on':''}" data-act="hapset" data-v="on">On</button><button class="${ST.hap==='off'?'on':''}" data-act="hapset" data-v="off">Off</button></div><div class="pc center">${bao('happy')}<p class="muted">${st}</p><div style="display:flex;gap:12px;justify-content:center">${sayBtn('歡迎到我家來玩','big')}${sayBtn('歡迎到我家來玩','slow')}</div></div><details class="pc" style="font-weight:700;font-size:14px"><summary style="cursor:pointer">No sound?</summary><p style="margin:8px 0 0">Check the volume and the silent switch, or open the app in Safari or Chrome.</p></details><div class="seg" style="margin-top:4px"><button class="${(ST.rate||.9)<.8?'on':''}" data-act="rate" data-v=".7">Slower</button><button class="${(ST.rate||.9)>=.8&&(ST.rate||.9)<1?'on':''}" data-act="rate" data-v=".9">Normal</button><button class="${(ST.rate||.9)>=1?'on':''}" data-act="rate" data-v="1">Fast</button></div>${vl}`;
 }
 function render(){
+  if(!bookShown(S.book)){const f=BOOKS.find(b=>bookShown(b.id));if(f){S.book=f.id;if(f.id=='1')setLesson(ST.cl1||101);else if(f.id=='2'&&CL>100)setLesson(ST.cl||1)}}
+  {const hb=document.querySelector('.top .hb');if(hb){if(isDev()&&ADM.pend>0)hb.setAttribute('data-n',ADM.pend);else hb.removeAttribute('data-n')}}
   document.body.classList.toggle('homev',S.tab=='learn'&&S.view=='course');
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v==S.tab));
   [['pysw','py'],['ensw','en']].forEach(([id,k])=>{const sw=document.getElementById(id);sw.classList.toggle('on',ST[k]);sw.setAttribute('aria-pressed',ST[k])});
@@ -2851,9 +2912,16 @@ const A={
   clk:d=>{ST.click=d.v;save();if(d.v!='off')fire('c'+d.v,1)},
   gear:()=>{S.gear=!S.gear;},
   syin:()=>syGo('in'),syup:()=>syGo('up'),
-  gtab:d=>{gkeep();GT.m=d.v;GT.err='';GT.ok='';gateShow()},gdev:()=>{gkeep();GT.dev=true;GT.m='in';GT.err='';gateShow()},gback:()=>{gkeep();GT.dev=false;GT.err='';gateShow()},gsub:()=>{gateSubmit()},
+  gwait:()=>{GT.err='';accGate(()=>{try{wake();welcome()}catch(e){}S.tab='learn';S.view='course';S.menu=false;render()})},gtab:d=>{gkeep();GT.m=d.v;GT.err='';GT.ok='';gateShow()},gdev:()=>{gkeep();GT.dev=true;GT.m='in';GT.err='';gateShow()},gback:()=>{gkeep();GT.dev=false;GT.err='';gateShow()},gsub:()=>{gateSubmit()},
   geye:()=>{gkeep();GT.show=!GT.show;gateShow();const p=document.getElementById('gpw');if(p){p.focus();p.setSelectionRange(p.value.length,p.value.length)}},gforgot:()=>{gateForgot()},gnewpw:()=>{gateNewPw()},
-  admload:()=>{admLoad()},admdel:d=>{if(ADM.del!=d.v){ADM.del=d.v;return}ADM.del=null;admDel(d.v)},admin:()=>{S.tab='admin';S.menu=false;scrollTo(0,0)},devout:()=>{localStorage.removeItem('mcdev');S.tab='learn';S.menu=false},
+  admload:()=>{admLoad()},
+  acshow:d=>{const [id,b]=d.v.split('|'),a=(ADM.acc||[]).find(x=>x.user_id==id);if(!a)return;const B=admBooks(a);B[b].show=!B[b].show},
+  acopen:d=>{const [id,b,k]=d.v.split('|'),a=(ADM.acc||[]).find(x=>x.user_id==id);if(!a)return;const o=admBooks(a)[b];o.open=Math.max(0,Math.min(BMAX[b],(+o.open||0)+(+k)))},
+  acok:d=>{const a=(ADM.acc||[]).find(x=>x.user_id==d.v);if(!a)return;admSet(d.v,{status:'approved',books:admBooks(a)},'Approved ✓')},
+  acno:d=>{if(ADM.del!='no'+d.v){ADM.del='no'+d.v;toast('Tap Decline again to confirm.',2500);return}ADM.del=null;admSet(d.v,{status:'declined'},'Declined')},
+  acre:d=>{admSet(d.v,{status:'approved',books:DEFBOOKS()},'Approved ✓')},
+  actog:d=>{ADM.open[d.v]=!ADM.open[d.v];if(!ADM.open[d.v])delete ADM.ed[d.v]},
+  acsave:d=>{admSet(d.v,{books:ADM.ed[d.v]},'Access saved ✓')},admdel:d=>{if(ADM.del!=d.v){ADM.del=d.v;return}ADM.del=null;admDel(d.v)},admin:()=>{S.tab='admin';S.menu=false;scrollTo(0,0)},devout:()=>{localStorage.removeItem('mcdev');S.tab='learn';S.menu=false},
   synow:()=>{SYm='Syncing…';syNow().then(()=>{if(!SYm)SYm='';render()})},
   syout:()=>{S.menu=false;SY={draft:SY.em||''};sySave();SYm='';localStorage.removeItem('mcdev');S.tab='learn';setTimeout(gateShow,50)},
   pyt:()=>{ST.py=!ST.py;save();},
