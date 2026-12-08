@@ -429,7 +429,7 @@ svg.bao.boing{animation:boing .6s cubic-bezier(.3,1.6,.5,1)!important}
 .ub{position:relative}.ub .uck{position:absolute;right:-6px;bottom:-4px;width:20px;height:20px;border-radius:50%;background:#58cc02;color:#fff;display:grid;place-items:center;border:2px solid #fff}.ub .uck svg{width:12px;height:12px}
 .ub svg{width:26px!important;height:26px!important}.ub .uck svg{width:12px!important;height:12px!important}
 .un.op .ub{width:42px;height:42px;border-style:dashed;border-width:2.5px;box-shadow:none;background:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.12))}.un.op .ub svg{width:20px;height:20px}.un.op .ul{opacity:.75;font-weight:700}
-.un.lk .ub{background:light-dark(#efe3cf,#4a3d30);border-color:light-dark(#e3d3b8,#5a4a38);color:light-dark(#b8a284,#8a7560);box-shadow:none}
+.step.lk{opacity:.5;filter:grayscale(.8)}.un.lk .ub{background:light-dark(#efe3cf,#4a3d30);border-color:light-dark(#e3d3b8,#5a4a38);color:light-dark(#b8a284,#8a7560);box-shadow:none}
 .ul{position:absolute;top:50%;transform:translateY(-50%);width:128px;font-size:12px;white-space:normal;font-weight:800;line-height:1.25;color:light-dark(#3d2a18,#fff3e0);text-shadow:0 1px 0 rgba(255,255,255,.6),0 0 10px rgba(255,255,255,.5)}
 .ul em{font-style:normal;font-weight:700;opacity:.75}
 .ul.rt{left:60px;text-align:left}.ul.lf{right:60px;text-align:right}
@@ -2546,10 +2546,10 @@ function courseView(){
 }
 function siteView(){
   const p=PARTS3[SITE()],dn=n=>ST.done.includes(n.id),req=p.steps.filter(n=>!n.opt),pn=req.find(n=>!dn(n)),d=req.filter(dn).length;
-  const rows=p.steps.map(n=>({id:n.id,ic:n.ic,t:n.t,done:dn(n),cur:pn&&pn.id==n.id}));
+  const rows=p.steps.map(n=>({id:n.id,ic:n.ic,t:n.t,done:dn(n),cur:pn&&pn.id==n.id,lk:!stepOpen(n)}));
   return `<div class="lhd"><div class="lhr"><button class="back" data-act="course"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>All lessons</button><b class="lhn">${COURSE3[SITE()][1]}</b></div></div>
   <section class="part calm" style="--c:${p.c};--cd:${p.cd};margin-top:14px"><div class="art soft">${ART['3']}<div class="lab"><small>${p.top}</small><b>${p.name}</b></div>${ring(d/req.length)}</div><div class="steps">`+
-  rows.map(r=>`<button class="step ${r.done?'done':''} ${r.cur?'cur':''}" data-act="node" data-id="${r.id}"><span class="dot">${r.done?IC.check:IC[r.ic]}</span><b>${r.t}</b><em>${r.done?'Done':r.cur?'Start':''}</em>${CHEV}</button>`).join('')+`</div></section>`+
+  rows.map(r=>`<button class="step ${r.done?'done':''} ${r.cur?'cur':''} ${r.lk?'lk':''}" data-act="node" data-id="${r.id}"><span class="dot">${r.done?IC.check:IC[r.ic]}</span><b>${r.t}</b><em>${r.done?'Done':r.cur?'Start':''}</em>${CHEV}</button>`).join('')+`</div></section>`+
   (dueWeak().length?`<button class="weakpill" data-act="weak"><span>${dueWeak().length}</span>weak word${dueWeak().length>1?'s':''} to review</button>`:'')+(pn?`<button class="go calm" style="margin-top:18px" data-act="node" data-id="${pn.id}">${d?'Continue':'Start'} · ${pn.kind=='gram'?'Grammar':pn.t}</button><p class="muted" style="text-align:center;margin:8px 0 0;font-weight:700">Step ${d+1} of ${req.length}</p>`:(PARTS3[SITE()+1]?`<button class="go calm" style="margin-top:18px" data-act="openl" data-v="${SITE()+2}">Next lesson</button>`:''));
 }
 const DOOD={
@@ -2590,7 +2590,7 @@ function unitView(){
   const H=y+60,pts=IT.map(it=>[it.x*4,it.y+32]);let d=`M${pts[0][0].toFixed(1)} ${pts[0][1]}`;for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i],m=y0+(y1-y0)*.55,dx=x1-x0,sg=Math.sign(dx)||1,r=Math.min(22,Math.abs(dx)/2);if(Math.abs(dx)<2){d+=` L${x1} ${y1}`;continue}d+=` L${x0.toFixed(1)} ${m-r} Q${x0.toFixed(1)} ${m} ${(x0+sg*r).toFixed(1)} ${m} L${(x1-sg*r).toFixed(1)} ${m} Q${x1.toFixed(1)} ${m} ${x1.toFixed(1)} ${m+r} L${x1.toFixed(1)} ${y1}`}
   const nodes=IT.map(it=>{const nd=it.nd,done=dn(nd.id),cur=!done&&!nd.opt&&!curSet;if(cur)curSet=true;const [c1,c2]=SC[it.si%3];
     const lab=nd.kind=='unit'?nd.t.split(' + ')[0]:nd.kind=='story'?(()=>{const k=String(nd.s).split('#')[0],T=STORY[k],nm=T&&/^reading/i.test(T.t||'')?'Reading':'Dialogue',m=nd.t.match(/ (\d)\/\d/);return nm+(m?' '+m[1]:'')})():nd.kind=='parttest'?'Test':nd.kind=='final'?'Final test':nd.kind=='conv'?'Talk'+(nd.t.match(/ (\d)\//)?' '+nd.t.match(/ (\d)\//)[1]:''):nd.t;
-    return `<div class="un ${done?'dn':''} ${cur?'cu':''} ${nd.opt?'op':''}" style="left:${it.x}%;top:${it.y}px;--uc:${c1};--ud:${c2}" ${cur?'id="ucur"':''}>${cur?`<span class="sb" style="color:${c1}">START</span>`:''}<button class="ub" data-act="node" data-id="${nd.id}" aria-label="${esc(nd.t)}">${uico(nd)}${done?`<i class="uck">${IC.check}</i>`:''}</button><span class="ul ${it.x>50?'lf':'rt'}">${lab}</span></div>`}).join('');
+    return `<div class="un ${done?'dn':''} ${cur?'cu':''} ${nd.opt?'op':''} ${stepOpen(nd)?'':'lk'}" style="left:${it.x}%;top:${it.y}px;--uc:${c1};--ud:${c2}" ${cur?'id="ucur"':''}>${cur?`<span class="sb" style="color:${c1}">START</span>`:''}<button class="ub" data-act="node" data-id="${nd.id}" aria-label="${esc(nd.t)}">${uico(nd)}${done?`<i class="uck">${IC.check}</i>`:''}</button><span class="ul ${it.x>50?'lf':'rt'}">${lab}</span></div>`}).join('');
   const bands=PL.map((q,i)=>{const t0=i?q.y-46:0,t1=PL[i+1]?PL[i+1].y-46:H;return `<div class="uband ub${i%3}" style="top:${t0}px;height:${t1-t0}px"></div>`+doodles(i,t0,t1)}).join('');
   const heads=PL.map(q=>{const [c1,c2]=SC[q.si%3];return `<div class="uban" style="top:${q.y}px;--uc:${c1};--ud:${c2}"><small>${q.top}</small><b>${q.name.en}</b></div>`}).join('');
   const req=L.PATH,dc=req.filter(x=>dn(x.id)).length;
@@ -2606,19 +2606,21 @@ function learnView(){
   const p=PARTS[S.part],ws=p.steps.filter(n=>n.kind=='words'),gs=p.steps.filter(n=>n.kind=='gram'),rest=p.steps.filter(n=>n.kind!='words'&&n.kind!='gram');
   const dn=n=>ST.done.includes(n.id),req=p.steps.filter(n=>!n.opt),pn=req.find(n=>!dn(n));
   const rows=[];
-  if(ws.length){const d=ws.filter(dn).length,nx=ws.find(n=>!dn(n))||ws[0];rows.push({id:nx.id,act:'wsheet',ic:'words',t:'Words',em:`${d}/${ws.length}`,done:d==ws.length,cur:pn&&ws.includes(pn)})}
-  if(gs.length){const d=gs.filter(dn).length,nx=gs.find(n=>!dn(n))||gs[0];rows.push({id:nx.id,act:'gsheet',ic:'gram',t:'Grammar',em:`${d}/${gs.length}`,done:d==gs.length,cur:pn&&gs.includes(pn)})}
-  rest.forEach(n=>rows.push({id:n.id,act:null,ic:n.ic,t:n.t.replace(/^Part \d test$/,'Mini test'),em:dn(n)?'Done':n.opt?'Extra':'',done:dn(n),cur:pn&&pn.id==n.id}));
+  if(ws.length){const d=ws.filter(dn).length,nx=ws.find(n=>!dn(n))||ws[0];rows.push({id:nx.id,act:'wsheet',ic:'words',t:'Words',em:`${d}/${ws.length}`,done:d==ws.length,lk:!stepOpen(nx),cur:pn&&ws.includes(pn)})}
+  if(gs.length){const d=gs.filter(dn).length,nx=gs.find(n=>!dn(n))||gs[0];rows.push({id:nx.id,act:'gsheet',ic:'gram',t:'Grammar',em:`${d}/${gs.length}`,done:d==gs.length,lk:!stepOpen(nx),cur:pn&&gs.includes(pn)})}
+  rest.forEach(n=>rows.push({id:n.id,act:null,ic:n.ic,t:n.t.replace(/^Part \d test$/,'Mini test'),em:dn(n)?'Done':n.opt?'Extra':'',done:dn(n),cur:pn&&pn.id==n.id,lk:!stepOpen(n)}));
   const d=req.filter(dn).length;
   return `<div class="lhd"><div class="lhr"><button class="back" data-act="course"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>All lessons</button><b class="lhn">Lesson ${CL}</b></div>
   <div class="seg">${PARTS.map((q,i)=>`<button class="${S.part==i?'on':''}" data-act="part" data-v="${i}">${i==2?'Review':q.top}</button>`).join('')}</div></div><p class="ls lsub">${COURSE[CL-1][1]} · <span class="zh">${COURSE[CL-1][0]}</span></p>
   <section class="part calm" style="--c:${p.c};--cd:${p.cd};margin-top:0"><div class="art soft">${ART[p.k]}<div class="lab"><small>${p.top}</small><b>${p.name}</b></div>${ring(d/p.steps.length)}</div><div class="steps">`+
-  rows.map(r=>`<button class="step ${r.done?'done':''} ${r.cur?'cur':''}" data-act="${r.act||'node'}" data-id="${r.id}"><span class="dot">${r.done?IC.check:IC[r.ic]}</span><b>${r.t}</b><em>${r.cur&&!r.em.includes('/')?'Start':r.em}</em>${CHEV}</button>`).join('')+`</div></section>`+
+  rows.map(r=>`<button class="step ${r.done?'done':''} ${r.cur?'cur':''} ${r.lk?'lk':''}" data-act="${r.lk?'node':r.act||'node'}" data-id="${r.id}"><span class="dot">${r.done?IC.check:IC[r.ic]}</span><b>${r.t}</b><em>${r.cur&&!r.em.includes('/')?'Start':r.em}</em>${CHEV}</button>`).join('')+`</div></section>`+
   (dueWeak().length?`<button class="weakpill" data-act="weak"><span>${dueWeak().length}</span>weak word${dueWeak().length>1?'s':''} to review</button>`:'')+(pn?`<button class="go calm" style="margin-top:18px" data-act="node" data-id="${pn.id}">${d?'Continue':'Start'} · ${pn.t}</button>`:`<div class="next" style="margin-top:18px">${bao('cheer')}<div class="bub"><b>${p.top} complete!</b></div></div>`);
 }
 const ckReady=k=>{const a=4*k-3,b=Math.min(4*k,10);if(a>10)return false;for(let n=a;n<=b;n++)if(!lesDone(n))return false;return true};
 const lesDone=n=>!!(LES[n]&&LES[n].PATH.length&&LES[n].PATH.every(x=>(ST.done||[]).includes(x.id)));
-const unl2=n=>n>=1&&n<=10&&(n<=5||lesDone(n-1));
+const unl2=n=>n>=1&&n<=10&&(n==1||lesDone(n-1)||!!(LES[n]&&LES[n].PATH.some(x=>(ST.done||[]).includes(x.id))));
+function seqOf(n){const h=x=>x.id==n.id;for(const k in LES){const L=LES[k];if(L.PARTS.some(P=>P.steps.some(h)))return L.PARTS.flatMap(P=>P.steps)}const P3=PARTS3.find(P=>P.steps.some(h));return P3?P3.steps:null}
+function stepOpen(n){if(!n)return true;const D=ST.done||[];if(D.includes(n.id)||n.kind=='final')return true;const sq=seqOf(n);if(!sq)return true;const i=sq.findIndex(x=>x.id==n.id);return sq.slice(0,i).every(x=>x.opt||x.kind=='final'||D.includes(x.id))}
 const unl3=n=>n==1||(n==2&&PARTS3[0].steps.filter(x=>!x.opt).every(x=>(ST.done||[]).includes(x.id)));
 try{if(!unl2(CL))setLesson(5)}catch(e){}
 function dbarView(){const m=minT(),g=ST.minGoal||10,pc=Math.min(100,Math.round(100*m/g));
@@ -2694,7 +2696,7 @@ const A={
   syout:()=>{S.menu=false;SY={draft:SY.em||''};sySave();SYm='';localStorage.removeItem('mcdev');S.tab='learn';setTimeout(gateShow,50)},
   pyt:()=>{ST.py=!ST.py;save();},
   ent:()=>{ST.en=!ST.en;save();},
-  node:d=>{hap();S.wsheet=null;S.gsheet=null;const n=ALLN.find(x=>x.id==d.id);if(n&&n.p&&S.book=='2'){const k=Object.keys(LES).find(k=>LES[k].PARTS.includes(n.p));if(k&&+k!=CL){setLesson(+k);ST.cl=CL;save()}}if(n.kind=='conv'){S.conv={d:n.d,cur:null,node:n.id,anim:1};if(!ST.done.includes(n.id)){ST.done.push(n.id);save()}return}startSession(makeNode(n),(n.p&&n.p.k=='3'?'Site Chinese':S.book=='2'?'Lesson '+CL:'')+(n.p&&n.p.top&&n.p.k!='3'?' · '+n.p.top:'')+(n.p&&n.p.k=='3'?' · ':' · ')+(n.kind=='gram'?'Grammar: ':'')+n.t+(()=>{const r=n.p&&n.p.steps?n.p.steps.filter(x=>!x.opt):[],k=r.findIndex(x=>x.id==n.id);return k>=0?` · Step ${k+1}/${r.length}`:''})(),n.id)},
+  node:d=>{hap();const n=ALLN.find(x=>x.id==d.id);if(n&&!stepOpen(n)){toast('Finish the step before this one first.',3000);return}S.wsheet=null;S.gsheet=null;if(n&&n.p&&S.book=='2'){const k=Object.keys(LES).find(k=>LES[k].PARTS.includes(n.p));if(k&&+k!=CL){setLesson(+k);ST.cl=CL;save()}}if(n.kind=='conv'){S.conv={d:n.d,cur:null,node:n.id,anim:1};if(!ST.done.includes(n.id)){ST.done.push(n.id);save()}return}startSession(makeNode(n),(n.p&&n.p.k=='3'?'Site Chinese':S.book=='2'?'Lesson '+CL:'')+(n.p&&n.p.top&&n.p.k!='3'?' · '+n.p.top:'')+(n.p&&n.p.k=='3'?' · ':' · ')+(n.kind=='gram'?'Grammar: ':'')+n.t+(()=>{const r=n.p&&n.p.steps?n.p.steps.filter(x=>!x.opt):[],k=r.findIndex(x=>x.id==n.id);return k>=0?` · Step ${k+1}/${r.length}`:''})(),n.id)},
   scope:d=>{S.sc=d.v;S.fc=null},
   pr:d=>{const sc=S.sc,pool=P[sc];
     if(d.v=='cards'){S.deck={ids:pool.map(w=>w.id),i:0,flip:false,anim:1};return}
