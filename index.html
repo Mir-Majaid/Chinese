@@ -1880,12 +1880,13 @@ async function syNow(){
 function syLater(){if(!SY.rt)return;clearTimeout(SYtm);SYtm=setTimeout(syNow,4000)}
 const HOME_URL=()=>location.origin+location.pathname;
 const NETMSG=()=>/github\.io$/.test(location.hostname)?'Cannot reach the server. Check your internet and try again.':'Login only works on your app site (mir-majaid.github.io/Chinese), not inside the Claude preview.';
+function syErr(m){m=String(m||'');return /invalid login/i.test(m)?'Wrong email or password. New here? Tap Create account.':/rate limit|too many/i.test(m)?'Too many emails were sent. Please wait an hour and try again.':/not confirmed/i.test(m)?'Please open the confirmation link in your email first.':/already registered|already exists/i.test(m)?'This email already has an account. Tap Log in.':m}
 async function syAuth(kind,em,pw){
   try{const r=await syReq(kind=='up'?'/auth/v1/signup?redirect_to='+encodeURIComponent(HOME_URL()):'/auth/v1/token?grant_type=password',{m:'POST',b:{email:em,password:pw},noauth:1});const j=await r.json();
-    if(!r.ok)return /invalid login/i.test(j.msg||j.error_description||'')?'Wrong email or password. New here? Tap Create account.':(j.msg||j.error_description||j.message||'Failed');
+    if(!r.ok)return syErr(j.msg||j.error_description||j.message||'Failed');
     if(!j.access_token)return 'CONFIRM';
     syTok(j);const now=Date.now();ST.joinedAt=ST.joinedAt||now;ST.loginAt=now;ST.logins=(ST.logins||0)+1;save();await syNow();return SYm||''}catch(e){return NETMSG()}}
-async function syRecover(em){try{const r=await syReq('/auth/v1/recover?redirect_to='+encodeURIComponent(HOME_URL()),{m:'POST',b:{email:em},noauth:1});return r.ok?'':'Could not send the email ('+r.status+').'}catch(e){return NETMSG()}}
+async function syRecover(em){try{const r=await syReq('/auth/v1/recover?redirect_to='+encodeURIComponent(HOME_URL()),{m:'POST',b:{email:em},noauth:1});if(r.ok)return '';const j=await r.json().catch(()=>({}));return /rate limit|too many/i.test(j.msg||j.error_description||j.message||'')||r.status==429?syErr('rate limit'):'Could not send the email ('+r.status+').'}catch(e){return NETMSG()}}
 async function syNewPw(pw){try{const r=await syApi('/auth/v1/user',{m:'PUT',b:{password:pw}});if(!r.ok){const j=await r.json().catch(()=>({}));return j.msg||j.error_description||'Could not change the password ('+r.status+').'}return ''}catch(e){return NETMSG()}}
 let SYvis=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&SY.rt&&Date.now()-SYvis>20000){SYvis=Date.now();syNow()}});
 setTimeout(()=>{if(SY.rt){ST.openAt=Date.now();if(!ST.joinedAt)ST.joinedAt=Date.now();save();syNow()}},1500);
