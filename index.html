@@ -2236,6 +2236,15 @@ function makeNode(n){
 setLesson(ST.book=='1'?(ST.cl1||101):(ST.cl||5));
 const S={tab:'learn',sc:(ST.book=='3'?'3':'1'),gv:'path',conv:null,view:'course',book:ST.book||'2'};
 let X=null;
+/* auto update: if the site has a newer build, reload to it (not during a lesson or on the login screen) */
+const BUILD='mxegkaiq';let VCt=0;
+function vcheck(){if(!/github\.io$/.test(location.hostname)||Date.now()-VCt<60000)return;VCt=Date.now();
+  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b==BUILD)return;
+    let tried='';try{tried=sessionStorage.getItem('vcb')||''}catch(e){}if(tried==j.b)return;
+    const go=()=>{try{sessionStorage.setItem('vcb',j.b);save()}catch(e){}location.replace(location.pathname+'?v='+j.b)};
+    const busy=()=>X||S.conv||document.getElementById('gate');
+    if(busy()){const t=setInterval(()=>{if(!busy()){clearInterval(t);go()}},3000)}else go()}).catch(()=>{})}
+setTimeout(vcheck,2500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')vcheck()});
 const app=document.getElementById('app'),sesEl=document.getElementById('ses');
 
 function bubble(D,i,o){const l=D.l[i],r=l[0]==1;return `<div class="msg ${r?'r':''} ${o.old?'old':''}"><span class="av" style="background:${D.c[l[0]]}">${D.n[l[0]][0]}</span><button class="bub2 ${o.hl?'hl':''}" data-act="cline" data-d="${DIAL.indexOf(D)}" data-i="${i}"><span class="zh">${rb(l[1])}</span>${o.en?`<small>${esc(l[2])}</small>`:''}</button></div>`}
