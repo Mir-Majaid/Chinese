@@ -408,10 +408,10 @@ svg.bao.boing{animation:boing .6s cubic-bezier(.3,1.6,.5,1)!important}
 .chn{display:flex;flex-direction:column;line-height:1.15}.chn small{font-size:11.5px;font-weight:700;color:var(--mute)}.chn small em{font-style:normal;color:#f5a524;font-weight:900}
 .chip b{width:28px;height:28px;border-radius:50%;background:linear-gradient(150deg,#ffc35c,#f5a524);color:#fff;display:grid;place-items:center;font-size:13px}
 .ln{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;z-index:1;width:150px}
-.lb{position:relative;width:62px;height:62px;border-radius:50%;border:3px solid var(--r,#f5a524);padding:0;background:#fff;cursor:pointer;box-shadow:0 8px 20px rgba(150,90,20,.18);display:grid;place-items:center;transition:transform .15s}
+.lb{position:relative;width:76px;height:76px;border-radius:50%;border:3px solid var(--r,#f5a524);padding:0;background:#fff;cursor:pointer;box-shadow:0 8px 20px rgba(150,90,20,.18);display:grid;place-items:center;transition:transform .15s}
 .lb:active{transform:scale(.94)}
-.lb .in{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;overflow:hidden}.lb .in.il svg{width:100%;height:100%;filter:none}
-.lb .in svg{width:46px;height:46px;filter:drop-shadow(0 2px 1px rgba(0,0,0,.15))}
+.lb .in{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;overflow:hidden}.lb .in.il svg{width:100%;height:100%;filter:none}
+.lb .in svg{width:56px;height:56px;filter:drop-shadow(0 2px 1px rgba(0,0,0,.15))}
 .ln.lock .lb{background:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.12));border-color:light-dark(#e3d3b8,#5a4a38)}
 .ln.lock .in{background:light-dark(#e6d6bd,#4a3d30)!important;filter:grayscale(1) opacity(.55)}
 .ln.lock .in svg{opacity:.55}
@@ -419,7 +419,7 @@ svg.bao.boing{animation:boing .6s cubic-bezier(.3,1.6,.5,1)!important}
 .lkb svg{width:12px;height:12px}
 .ln.on .lb::before{content:"";position:absolute;inset:-10px;border-radius:50%;border:4px solid rgba(255,255,255,.75);animation:pulse 2s ease-out infinite}
 @keyframes pulse{0%{transform:scale(.92);opacity:1}100%{transform:scale(1.18);opacity:0}}
-.ln.on svg.pr{position:absolute;inset:-8px;width:72px;height:72px;transform:rotate(-90deg)}
+.ln.on svg.pr{position:absolute;inset:-9px;width:88px;height:88px;transform:rotate(-90deg)}
 .un{position:absolute;transform:translateX(-50%);z-index:1;display:flex;align-items:center;justify-content:center;width:50px}
 .ub{width:50px;height:50px;border-radius:50%;border:3px solid var(--uc,#f5a524);background:#fff;color:var(--ud,#d9861a);display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 5px 0 #e6c9a0,0 8px 16px rgba(150,90,20,.15);transition:transform .12s}
 .ub:active{transform:translateY(3px);box-shadow:0 2px 0 #e6c9a0}
@@ -2237,7 +2237,7 @@ setLesson(ST.book=='1'?(ST.cl1||101):(ST.cl||5));
 const S={tab:'learn',sc:(ST.book=='3'?'3':'1'),gv:'path',conv:null,view:'course',book:ST.book||'2'};
 let X=null;
 /* auto update: if the site has a newer build, reload to it (not during a lesson or on the login screen) */
-const BUILD='mxegp8vy';let VCt=0;
+const BUILD='mxelcpij';let VCt=0;
 function vcheck(){if(!/github\.io$/.test(location.hostname)||Date.now()-VCt<60000)return;VCt=Date.now();
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b==BUILD)return;
     let tried='';try{tried=sessionStorage.getItem('vcb')||''}catch(e){}if(tried==j.b)return;
@@ -2641,8 +2641,8 @@ function courseView(){
     for(let i=1;i<P.length;i++){const [x0,y0]=P[i-1],[x1,y1]=P[i],m=y0+(y1-y0)*0.55,dx=x1-x0,sg=Math.sign(dx)||1,r=Math.min(28,Math.abs(dx)/2);
       if(Math.abs(dx)<2){d+=` L${x1.toFixed(1)} ${y1}`;continue}
       d+=` L${x0.toFixed(1)} ${m-r} Q${x0.toFixed(1)} ${m} ${(x0+sg*r).toFixed(1)} ${m} L${(x1-sg*r).toFixed(1)} ${m} Q${x1.toFixed(1)} ${m} ${x1.toFixed(1)} ${m+r} L${x1.toFixed(1)} ${y1}`}
-    return `<svg class="trail" viewBox="0 0 400 ${H}" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="light-dark(rgba(255,255,255,.08),rgba(255,255,255,.025))" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="${d}" fill="none" stroke="light-dark(rgba(255,255,255,.22),rgba(255,255,255,.055))" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`})();
-  return `<div class="map map${B}" style="height:${H}px">${B=="1"?sceneSky(H):B=="3"?sceneHills(H):scenery(H)}${trail}<div class="chip"><b>${B=='3'?'工':B}</b><span class="chn">${B=='1'?'Modern Chinese 1':B=='3'?'Site Chinese':'Modern Chinese 2'}</span></div>${nodes}</div>
+    return `<svg class="trail" style="height:${H}px;bottom:auto" viewBox="0 0 400 ${H}" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="light-dark(rgba(255,255,255,.08),rgba(255,255,255,.025))" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="${d}" fill="none" stroke="light-dark(rgba(255,255,255,.22),rgba(255,255,255,.055))" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`})();
+  return `<div class="map map${B}" style="height:max(${H}px,calc(100dvh - 60px - env(safe-area-inset-top)))">${B=="1"?sceneSky(H):B=="3"?sceneHills(H):scenery(H)}${trail}<div class="chip"><b>${B=='3'?'工':B}</b><span class="chn">${B=='1'?'Modern Chinese 1':B=='3'?'Site Chinese':'Modern Chinese 2'}</span></div>${nodes}</div>
   ${S.book!="1"?dbarView():""}<button id="jumpc" data-act="jumpcur" aria-label="Back to my lesson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>`;
 }
 function siteView(){
@@ -2696,7 +2696,7 @@ function unitView(){
   const heads=PL.map(q=>{const [c1,c2]=SC[q.si%3];return `<div class="uban" style="top:${q.y}px;--uc:${c1};--ud:${c2}"><small>${q.top}</small><b>${q.name.en}</b></div>`}).join('');
   const req=L.PATH,dc=req.filter(x=>dn(x.id)).length;
   return `<div class="lhd"><div class="lhr"><button class="back" data-act="course"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>All lessons</button><b class="lhn">Lesson ${CL%100} <small style="opacity:.6;font-size:13px">${dc}/${req.length}</small></b></div></div>
-  <div class="map map2 umap L${CL}" style="height:${H}px">${bands}<svg class="trail" viewBox="0 0 400 ${H}" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="light-dark(rgba(255,255,255,.08),rgba(255,255,255,.025))" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="${d}" fill="none" stroke="light-dark(rgba(255,255,255,.35),rgba(255,255,255,.07))" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>${heads}${nodes}</div>`;
+  <div class="map map2 umap L${CL}" style="height:${H}px">${bands}<svg class="trail" style="height:${H}px;bottom:auto" viewBox="0 0 400 ${H}" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="light-dark(rgba(255,255,255,.08),rgba(255,255,255,.025))" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="${d}" fill="none" stroke="light-dark(rgba(255,255,255,.35),rgba(255,255,255,.07))" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>${heads}${nodes}</div>`;
 }
 function learnView(){
   if(S.view=='course')return courseView();
