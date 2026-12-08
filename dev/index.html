@@ -2237,7 +2237,7 @@ setLesson(ST.book=='1'?(ST.cl1||101):(ST.cl||5));
 const S={tab:'learn',sc:(ST.book=='3'?'3':'1'),gv:'path',conv:null,view:'course',book:ST.book||'2'};
 let X=null;
 /* auto update: if the site has a newer build, reload to it (not during a lesson or on the login screen) */
-const BUILD='mxegkaiq';let VCt=0;
+const BUILD='mxegp8vy';let VCt=0;
 function vcheck(){if(!/github\.io$/.test(location.hostname)||Date.now()-VCt<60000)return;VCt=Date.now();
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b==BUILD)return;
     let tried='';try{tried=sessionStorage.getItem('vcb')||''}catch(e){}if(tried==j.b)return;
@@ -2730,7 +2730,7 @@ function dbarView(){const m=minT(),g=ST.minGoal||10,pc=Math.min(100,Math.round(1
   const due=rvDue().length;return `<div class="dbar"><button class="drev" data-act="rvstart" aria-label="Review"><span class="drvi">${IC.cards||IC.words}</span><span class="drvt">Review</span>${due?`<i class="dbadge">${Math.min(due,99)}</i>`:''}</button><button class="dgoal" data-act="today"><span class="dmas">${bao(m>=g?'cheer':'happy')}</span><span class="dtx"><span><b>${m}</b>/${g} min</span><i class="dpb"><i style="width:${pc}%"></i></i></span><span class="dchev">›</span></button></div>`}
 const LSW=()=>S.book=='1'?`<div class="seg lsw">${B1N.map(n=>`<button class="${CL==n?'on':''}" data-act="cl" data-v="${n}">L${n-100}</button>`).join('')}</div>`:S.book=='2'?`<div class="seg lsw">${[1,2,3,4,5,6,7,8,9,10].map(i=>unl2(i)?`<button class="${CL==i?'on':''}" data-act="cl" data-v="${i}">L${i}</button>`:`<button class="lk" data-act="lockl" data-v="${i}" style="opacity:.45">L${i}</button>`).join('')}</div>`:'';
 const SCOPE=()=>`<div class="seg">${(S.book=='3'?[['3','Lesson 1'],['3b','Lesson 2'],['3all','All']]:[['1','Part 1'],['2','Part 2'],['all','Both']]).map(o=>`<button class="${S.sc==o[0]?'on':''}" data-act="scope" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`;
-const NOBOOK=n=>`<h1 class="pg">${n}</h1><div class="pc center">${bao('think')}<p class="muted">Modern Chinese 1 has no lessons yet.<br>Send me a chapter and I will build it.</p></div>`;
+const NOBOOK=n=>`<h1 class="pg">${n}</h1><div class="pc center">${bao('think')}<p class="muted">Coming soon.</p></div>`;
 function practiceView(){
   const A_=[['quiz','test','Quiz','#ffc800','#e5a800'],['listen','listen','Listen','#1cb0f6','#1899d6'],['match','match','Match','#ce82ff','#a568cc'],['build','build','Sentences','#f5a524','#d9861a'],['cards','cards','Flashcards','#ff4b4b','#ea2b2b'],['conv','chat','Conversation','#ffc800','#e5a800'],['weak','match','Weak words · '+dueWeak().length,'#ff5a5a','#e03b3b']];
   return `<h1 class="pg">Practice</h1>${LSW()}${SCOPE()}<div class="acts">${A_.map(([v,ic,t,c,cd])=>`<button class="act b3" data-act="pr" data-v="${v}" style="--c:${c};--cd:${cd}"><span class="dot">${IC[ic]}</span>${t}</button>`).join('')}</div>`;
@@ -2784,7 +2784,7 @@ const A={
   fabconv:()=>{S.conv={d:S.book=='3'?(SITE()?DIALS.s2:2):LES[CL].dl[0],cur:null,anim:1}},
   fablisten:()=>{startSession(lessonListen(S.book=='3'?(SITE()?'3b':'3'):'all',10),'Listening',null)},
   fabcards:()=>{S.deck={ids:(S.book=='3'?(SITE()?V3B:V3):P.all).map(w=>w.id),i:0,flip:false,anim:1}},
-  lockl:d=>{const n=+d.v,have=S.book=='3'?n<=2:S.book=='1'?!!LES[100+n]:S.book=='2'&&n<=10;toast(have?`Finish Lesson ${n-1} first to unlock Lesson ${n}.`:`Lesson ${n} isn't added yet. Send me that chapter and I'll build it.`,3500)},
+  lockl:d=>{const n=+d.v,have=S.book=='3'?n<=2:S.book=='1'?!!LES[100+n]:S.book=='2'&&n<=10;toast(have?`Finish Lesson ${n-1} first to unlock Lesson ${n}.`:`Lesson ${n} is coming soon.`,3500)},
   tab:d=>{if(d.v=='learn'&&S.tab=='learn')S.view='course';if(d.v=='learn'&&S.tab=='grammar')S.view='lesson';S.tab=d.v;window.__tabbed=1;try{history.replaceState(null,'','#'+d.v)}catch(e){}scrollTo(0,0);toastEl.hidden=true},
   say:d=>say(d.t),slow:d=>say(d.t,0,.55),rplay:()=>readAll(Math.max(.85,ST.rate||.9)),rslow:()=>readAll(.5),
   hapset:d=>{ST.hap=d.v;save();if(d.v=='on')hap();setTimeout(hzFill,50)},
