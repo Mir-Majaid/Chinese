@@ -2217,7 +2217,7 @@ function lessonPartGram(sc){return [{type:'start',t:GP[sc].length+' grammar patt
 function lessonStory(k){const S=STORY[k];return [{type:'read',k},...S.q.map(([zh,en,o])=>{const opts=shuf(o);return {type:'mc',kind:'story',s:zh,en,opts,ans:opts.indexOf(o[0])}})]}
 function lessonReview(sc,n){const pool=P[sc];return [...pick(pool,n-3).map(w=>anyMC(w,pool)),match(pick(pool,5)),...pick(pool,2).map(w=>buildW(w,pool))]}
 function lessonPartTest(sc){const pool=P[sc];const qs=shuf([...pick(pool,6).map(w=>anyMC(w,pool)),match(pick(pool,5)),...pick(pool,GP[sc].length?1:3).map(w=>buildW(w,pool)),...pick(GP[sc],2).map(g=>Math.random()<.5?fillG(g,0):fillG(g,1))]);return [{type:'start',t:'Mini test',pts:[qs.length+' questions on this part',(GP[sc].length?'Words, listening and grammar':'Words, listening and sentences'),'Mistakes come back at the end']},...qs]}
-function lessonListen(sc,n){const pool=P[sc];return pick(pool,n).map(w=>mcW(w,pool,'listen'))}
+function lessonListen(sc,n,pool=P[sc]){return pick(pool,n).map(w=>mcW(w,pool,'listen'))}
 function lessonGramRev(sc){return shuf(GP[sc].flatMap(g=>[fillG(g,Math.floor(Math.random()*2)),buildG(g,Math.floor(Math.random()*2))]))}
 function lessonGramTest(){return shuf(GP.all.flatMap(g=>[fillG(g,0),fillG(g,1),buildG(g,0),buildG(g,1)]))}
 function lessonFinal(){
@@ -2237,7 +2237,7 @@ setLesson(ST.book=='1'?(ST.cl1||101):(ST.cl||5));
 const S={tab:'learn',sc:(ST.book=='3'?'3':'1'),gv:'path',conv:null,view:'course',book:ST.book||'2'};
 let X=null;
 /* auto update: if the site has a newer build, reload to it (not during a lesson or on the login screen) */
-const BUILD='mxelcpij';let VCt=0;
+const BUILD='mxelh9vo';let VCt=0;
 function vcheck(){if(!/github\.io$/.test(location.hostname)||Date.now()-VCt<60000)return;VCt=Date.now();
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b==BUILD)return;
     let tried='';try{tried=sessionStorage.getItem('vcb')||''}catch(e){}if(tried==j.b)return;
@@ -2610,6 +2610,8 @@ addEventListener('scroll',()=>{requestAnimationFrame(jumpUpd)},{passive:true});
 function parallax(){if(PXCSS)return;const sc=document.querySelector('.map>svg.scn');if(!sc)return;const m=sc.parentElement,top=m.getBoundingClientRect().top+scrollY;const y=Math.max(0,scrollY-top);sc.style.transform=`translate3d(0,${(y*0.55).toFixed(1)}px,0)`}
 addEventListener('scroll',()=>{if(PXR)return;PXR=requestAnimationFrame(()=>{PXR=0;parallax();upx()})},{passive:true});
 function upx(){const a=document.querySelectorAll('.umap .bigart');if(!a.length)return;const m=document.querySelector('.umap'),top=m.getBoundingClientRect().top;a.forEach(e=>{const t0=+e.dataset.t0||0,c=top+t0+300-innerHeight/2;e.style.transform=`translate3d(0,${(-c*0.12).toFixed(1)}px,0)`})}
+function studiedIds(){const done=new Set(ST.done||[]),seen=new Set();ALLN.forEach(n=>{if((n.kind=='words'||n.kind=='unit')&&done.has(n.id)&&n.ids)n.ids.forEach(i=>seen.add(i))});Object.keys(ST.mast||{}).forEach(k=>seen.add(+k));return seen}
+const studied=sc=>{const S_=studiedIds();return P[sc].filter(w=>S_.has(w.id))};
 function vocabStat(B){const pool=W.filter(w=>B=='3'?w.ls==0:B=='1'?w.ls>100:w.ls>0&&w.ls<100);if(!pool.length)return null;const ids=new Set(pool.map(w=>w.id)),done=new Set(ST.done||[]),seen=new Set();
   ALLN.forEach(n=>{if((n.kind=='words'||n.kind=='unit')&&done.has(n.id)&&n.ids)n.ids.forEach(i=>{if(ids.has(i))seen.add(i)})});
   Object.keys(ST.mast||{}).forEach(k=>{if(ids.has(+k))seen.add(+k)});return [seen.size,ids.size]}
@@ -2733,7 +2735,8 @@ const SCOPE=()=>`<div class="seg">${(S.book=='3'?[['3','Lesson 1'],['3b','Lesson
 const NOBOOK=n=>`<h1 class="pg">${n}</h1><div class="pc center">${bao('think')}<p class="muted">Coming soon.</p></div>`;
 function practiceView(){
   const A_=[['quiz','test','Quiz','#ffc800','#e5a800'],['listen','listen','Listen','#1cb0f6','#1899d6'],['match','match','Match','#ce82ff','#a568cc'],['build','build','Sentences','#f5a524','#d9861a'],['cards','cards','Flashcards','#ff4b4b','#ea2b2b'],['conv','chat','Conversation','#ffc800','#e5a800'],['weak','match','Weak words · '+dueWeak().length,'#ff5a5a','#e03b3b']];
-  return `<h1 class="pg">Practice</h1>${LSW()}${SCOPE()}<div class="acts">${A_.map(([v,ic,t,c,cd])=>`<button class="act b3" data-act="pr" data-v="${v}" style="--c:${c};--cd:${cd}"><span class="dot">${IC[ic]}</span>${t}</button>`).join('')}</div>`;
+  const ns=studied(S.sc).length,tot=P[S.sc].length;
+  return `<h1 class="pg">Practice</h1>${LSW()}${SCOPE()}<p class="muted" style="margin:2px 4px 12px;font-weight:700">${ns<4?`Study at least 4 words in this lesson first. You have studied ${ns} of ${tot}.`:`Practising the ${ns} word${ns>1?'s':''} you have studied${ns<tot?` (of ${tot})`:''}.`}</p><div class="acts">${A_.map(([v,ic,t,c,cd])=>`<button class="act b3" data-act="pr" data-v="${v}" style="--c:${c};--cd:${cd}"><span class="dot">${IC[ic]}</span>${t}</button>`).join('')}</div>`;
 }
 function dueLab(d){const n=Math.round((new Date(d)-new Date(today()))/864e5);return n<=0?'Due today':n==1?'Tomorrow':n<30?'In '+n+' days':'In '+Math.round(n/30)+' month'+(n>=45?'s':'')}
 function wordsView(){
@@ -2800,11 +2803,11 @@ const A={
   ent:()=>{ST.en=!ST.en;save();},
   node:d=>{hap();const n=ALLN.find(x=>x.id==d.id);if(n&&!stepOpen(n)){toast('Finish the step before this one first.',3000);return}S.wsheet=null;S.gsheet=null;if(n&&n.p&&S.book!='3'){const k=Object.keys(LES).find(k=>LES[k].PARTS.includes(n.p));if(k&&+k!=CL){setLesson(+k);saveCL();save()}}if(n.kind=='conv'){S.conv={d:n.d,cur:null,node:n.id,anim:1};if(!ST.done.includes(n.id)){ST.done.push(n.id);save()}return}startSession(makeNode(n),(n.p&&n.p.k=='3'?'Site Chinese':S.book=='2'?'Lesson '+CL:'')+(n.p&&n.p.top&&n.p.k!='3'?' · '+n.p.top:'')+(n.p&&n.p.k=='3'?' · ':' · ')+(n.kind=='gram'?'Grammar: ':'')+n.t+(()=>{const r=n.p&&n.p.steps?n.p.steps.filter(x=>!x.opt):[],k=r.findIndex(x=>x.id==n.id);return k>=0?` · Step ${k+1}/${r.length}`:''})(),n.id)},
   scope:d=>{S.sc=d.v;S.fc=null},
-  pr:d=>{const sc=S.sc,pool=P[sc];
+  pr:d=>{const sc=S.sc;if(d.v=='weak'){A.weak();return}const pool=studied(sc);if(d.v!='conv'&&pool.length<4){toast('Study at least 4 words in this lesson first.',3000);return}
     if(d.v=='cards'){S.deck={ids:pool.map(w=>w.id),i:0,flip:false,anim:1};return}
     if(d.v=='conv'){S.conv={d:sc=='3b'?DIALS.s2:sc=='3'||sc=='3all'?2:sc=='2'&&LES[CL].dl[1]!=null?LES[CL].dl[1]:LES[CL].dl[0],cur:null,anim:1};return}
     if(d.v=='weak'){A.weak();return}
-    const q=d.v=='quiz'?pick(pool,12).map(w=>anyMC(w,pool)):d.v=='listen'?lessonListen(sc,10):d.v=='match'?[0,1,2].map(()=>match(pick(pool,5))):pick(pool,8).map(w=>buildW(w,pool));
+    const q=d.v=='quiz'?pick(pool,12).map(w=>anyMC(w,pool)):d.v=='listen'?lessonListen(sc,10,pool):d.v=='match'?[0,1,2].map(()=>match(pick(pool,5))):pick(pool,8).map(w=>buildW(w,pool));
     startSession(q,{quiz:'Quiz',listen:'Listening',match:'Match',build:'Sentences'}[d.v],null)},
   gv:d=>{S.gv=d.v;scrollTo(0,0)},
   fcflip:()=>{X.flip=!X.flip;SND.tap();if(X.flip)say(X.q[X.i].w.h,1)},
