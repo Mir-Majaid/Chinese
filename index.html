@@ -2920,6 +2920,7 @@ function fxs(k){try{wake();if(!TC)return;const t0=TC.currentTime+.02,out=TC.crea
   else if(k=='tones'){tone(262,null,0,.6,'triangle',.9);tone(196,294,.8,.6,'triangle',.9);tone(220,[175,175,294],1.6,.7,'triangle',.9);tone(330,175,2.4,.5,'triangle',.9)}
 }catch(e){}}
 function wake(){try{if(TC&&TC.state!='running')TC.resume()}catch(e){}}
+['touchstart','touchend','pointerdown'].forEach(ev=>document.addEventListener(ev,wake,{passive:true,capture:true}));document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});addEventListener('pageshow',wake);
 function fire(k,v){
   try{if(TC&&BUF[k]&&TC.state=='running'){const s=TC.createBufferSource(),g=TC.createGain();g.gain.value=v==null?1:v;s.buffer=BUF[k];s.connect(g).connect(TC.destination);s.start(0);return}}catch(e){}
   wake();playS(k,v)}
@@ -3074,7 +3075,7 @@ setLesson(ST.book=='0'?(ST.cl0||201):(ST.book||'1')=='1'?(ST.cl1||101):(ST.cl||5
 const S={tab:'learn',sc:(ST.book=='3'?'3':'1'),gv:'path',conv:null,view:'course',book:ST.book||'1'};
 let X=null;
 /* auto update: if the site has a newer build, reload to it (not during a lesson or on the login screen) */
-const BUILD='mxlrfdnb';let VCt=0;
+const BUILD='mxltsg04';let VCt=0;
 function vcheck(){if(!/github\.io$/.test(location.hostname)||Date.now()-VCt<60000)return;VCt=Date.now();
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b==BUILD)return;
     let tried='';try{tried=sessionStorage.getItem('vcb')||''}catch(e){}if(tried==j.b)return;
