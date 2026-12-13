@@ -2956,7 +2956,7 @@ const SND={
 /* Bao reacts: tap him for a giggle, and he hops when you tap an answer */
 function boing(el,heart){if(!el)return;el.classList.remove('boing');void el.getBoundingClientRect();el.classList.add('boing');setTimeout(()=>el.classList.remove('boing'),650);
   if(heart){const r=el.getBoundingClientRect();['💛','🧡','💚'].forEach((h,i)=>{const d=document.createElement('div');d.className='heart';d.textContent=h;d.style.left=(r.left+r.width/2-10+(i-1)*22)+'px';d.style.top=(r.top+4)+'px';d.style.animationDelay=(i*.08)+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),1300)})}}
-document.addEventListener('pointerdown',ev=>{const b=ev.target.closest&&ev.target.closest('.opts [data-act=sel]');if(!b||b.disabled||X&&X.fb)return;b.parentNode.querySelectorAll('.sel').forEach(o=>o.classList.remove('sel'));b.classList.add('sel')},true);
+document.addEventListener('pointerdown',ev=>{const b=ev.target.closest&&ev.target.closest('.opts [data-act=sel]');if(!b||b.disabled||X&&X.fb)return;b.parentNode.querySelectorAll('.sel').forEach(o=>o.classList.remove('sel'));b.classList.add('sel');},true);
 document.addEventListener('click',ev=>{
   const sv=ev.target.closest&&ev.target.closest('.sbody svg.bao, .speak svg.bao');
   if(sv){SND.pop();boing(sv,true);return}
@@ -3075,7 +3075,7 @@ setLesson(ST.book=='0'?(ST.cl0||201):(ST.book||'1')=='1'?(ST.cl1||101):(ST.cl||5
 const S={tab:'learn',sc:(ST.book=='3'?'3':'1'),gv:'path',conv:null,view:'course',book:ST.book||'1'};
 let X=null;
 /* auto update: if the site has a newer build, reload to it (not during a lesson or on the login screen) */
-const BUILD='mxlvb0k8';let VCt=0;
+const BUILD='mxmdhxv4';let VCt=0;
 function vcheck(){if(!/github\.io$/.test(location.hostname)||Date.now()-VCt<60000)return;VCt=Date.now();
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b==BUILD)return;
     let tried='';try{tried=sessionStorage.getItem('vcb')||''}catch(e){}if(tried==j.b)return;
@@ -3769,7 +3769,7 @@ const A={
   cclose:()=>{S.conv=null;try{speechSynthesis.cancel()}catch(e){}stopClip();},
   voice:d=>{ST.voice=d.v;save();loadVoices();say('歡迎到我家來玩')},
   rate:d=>{ST.rate=+d.v;save();say('歡迎到我家來玩')},
-  sel:d=>{if(!X.fb){X.sel=+d.i;SND.tap();const e=X.q[X.i];if(e.kind=='listen'||e.kind=='e2h')say(e.opts[X.sel],1)}},
+  sel:d=>{if(!X.fb){X.sel=+d.i;SND.tap();const e=X.q[X.i];if(e.kind=='listen'||e.kind=='e2h'){const t=e.opts[X.sel];setTimeout(()=>say(t,1),60)}}},
   tile:d=>{if(!X.fb&&!X.tiles.includes(+d.i)){X.mark=null;X.tiles.push(+d.i);SND.tap();sayTile(X.q[X.i].tiles[+d.i],X.q[X.i].full)}},
   untile:d=>{if(!X.fb&&Date.now()-(window.dragT||0)>400){X.mark=null;X.tiles=X.tiles.filter(i=>i!=+d.i);SND.tap()}},
   check:()=>check(),
