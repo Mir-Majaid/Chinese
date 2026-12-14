@@ -3791,7 +3791,7 @@ LG(109,[
 STORY['1091']={t:'Dialogue 1: 這課真的不好學',lab:'Dialogue 1',pg:'Book 1 p.202–203 (audio 09-1-1)',text:[
 ['國安：友美，這幾個句子的意思我不太懂，妳可以教我嗎？','Guoan: Youmei, I don\'t really understand what these sentences mean. Can you teach me?'],
 ['友美：我覺得有點兒難，我也不太懂。','Youmei: I think they\'re a bit hard. I don\'t really understand them either.'],
-['國安：這課真的不好學。','Guoan: This lesson is really hard to learn.'],
+['國安：這些句子真的不好學。','Guoan: These sentences are really hard to learn.'],
 ['友美：我們可以去問家樂，他非常聰明，我想他懂。','Youmei: We can go and ask Jiale. He\'s very smart; I think he understands it.'],
 ['國安：那麼我們現在去找他。','Guoan: Then let\'s go find him now.'],
 ['友美：現在他在上書法課，我們四點去吧。','Youmei: He\'s in calligraphy class now. Let\'s go at four.'],
@@ -3817,7 +3817,7 @@ q:[['他每天幾點到幾點上華語課？','When does he have Chinese class e
 LD(109,{t:'Asking Jiale for help',n:['國安','友美'],py:['Guó\'ān','Yǒuměi'],c:['#1cb0f6','#ff9600'],l:[
 [0,'友美，這幾個句子的意思我不太懂，妳可以教我嗎？','Youmei, I don\'t really understand what these sentences mean. Can you teach me?'],
 [1,'我覺得有點兒難，我也不太懂。','I think they\'re a bit hard. I don\'t really understand them either.'],
-[0,'這課真的不好學。','This lesson is really hard to learn.'],
+[0,'這些句子真的不好學。','These sentences are really hard to learn.'],
 [1,'我們可以去問家樂，他非常聰明，我想他懂。','We can go and ask Jiale. He\'s very smart; I think he understands it.'],
 [0,'那麼我們現在去找他。','Then let\'s go find him now.'],
 [1,'現在他在上書法課，我們四點去吧。','He\'s in calligraphy class now. Let\'s go at four.'],
@@ -5217,7 +5217,7 @@ setLesson(ST.book=='0'?(ST.cl0||201):(ST.book||'1')=='1'?(ST.cl1||101):(ST.cl||5
 const S={tab:'learn',sc:(ST.book=='3'?'3':'1'),gv:'path',conv:null,view:'course',book:ST.book||'1'};
 let X=null;
 /* auto update: if the site has a newer build, reload to it (not during a lesson or on the login screen) */
-const BUILD='mxn8w8u5';let VCt=0;
+const BUILD='mxnd562b';let VCt=0;
 function vcheck(){if(!/github\.io$/.test(location.hostname)||Date.now()-VCt<60000)return;VCt=Date.now();
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b==BUILD)return;
     let tried='';try{tried=sessionStorage.getItem('vcb')||''}catch(e){}if(tried==j.b)return;
@@ -5701,17 +5701,17 @@ const BIGART2=[
  '<rect x="30" y="30" width="100" height="170"/><g fill="var(--hole)"><rect x="44" y="46" width="18" height="18" rx="2"/><rect x="71" y="46" width="18" height="18" rx="2"/><rect x="98" y="46" width="18" height="18" rx="2"/><rect x="44" y="80" width="18" height="18" rx="2"/><rect x="71" y="80" width="18" height="18" rx="2"/><rect x="98" y="80" width="18" height="18" rx="2"/><rect x="44" y="114" width="18" height="18" rx="2"/><rect x="98" y="114" width="18" height="18" rx="2"/><rect x="68" y="150" width="24" height="50" rx="3"/></g><path d="M146 150h42M150 150l4 50h26l4-50"/><rect x="144" y="142" width="46" height="9" rx="4"/>'];
 const BIGARTB={
  /* Book 2 L16 parts */
- 16:['<circle cx="105" cy="100" r="72"/><path d="M33 100h144M105 28c-30 30-30 114 0 144M105 28c30 30 30 114 0 144" fill="none" stroke="var(--hole)" stroke-width="7"/>','<g class="ba-swing" style="transform-origin:105px 30px"><path d="M105 30v20" stroke="currentColor" stroke-width="6"/><path d="M20 50h170l-20 30H40z"/></g><g class="ba-rise"><circle cx="60" cy="130" r="18"/><circle cx="105" cy="122" r="18"/><circle cx="150" cy="130" r="18"/><path d="M36 190c0-30 48-30 48 0zM81 190c0-36 48-36 48 0zM126 190c0-30 48-30 48 0z"/></g>'],
+ 16:['<g class="ba-spin" style="transform-origin:105px 100px"><circle cx="105" cy="100" r="72"/><path d="M33 100h144M105 28c-30 30-30 114 0 144M105 28c30 30 30 114 0 144" fill="none" stroke="var(--hole)" stroke-width="7"/></g>','<g class="ba-peek"><circle cx="60" cy="118" r="18"/><circle cx="105" cy="108" r="18"/><circle cx="150" cy="118" r="18"/><path d="M36 182c0-30 48-30 48 0zM81 182c0-36 48-36 48 0zM126 182c0-30 48-30 48 0z"/></g><g class="ba-rise"><circle cx="40" cy="50" r="5"/><circle cx="105" cy="40" r="6"/><circle cx="170" cy="52" r="5"/></g>'],
  /* Book 2 L15 parts */
- 15:['<g class="ba-swing" style="transform-origin:105px 150px"><path d="M30 130h150l-20 40H50z"/><path d="M105 40v90M105 44l50 70h-50z"/></g><path d="M10 186c30-10 50 10 80 0s60-10 110 0" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>','<g class="ba-rise"><path d="M20 80l85-50 85 50z"/><rect x="40" y="80" width="130" height="14"/><rect x="50" y="94" width="14" height="80"/><rect x="146" y="94" width="14" height="80"/><rect x="90" y="110" width="30" height="64"/></g><rect x="20" y="174" width="170" height="12" rx="4"/>'],
+ 15:['<g class="ba-swing" style="transform-origin:105px 150px"><path d="M30 130h150l-20 40H50z"/><path d="M105 40v90M105 44l50 70h-50z"/></g><path d="M10 186c30-10 50 10 80 0s60-10 110 0" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>','<path d="M20 96l85-46 85 46z"/><rect x="40" y="96" width="130" height="12"/><rect x="52" y="108" width="14" height="66"/><rect x="144" y="108" width="14" height="66"/><rect x="90" y="122" width="30" height="52"/><rect x="20" y="174" width="170" height="12" rx="4"/><g class="ba-rise"><circle cx="105" cy="34" r="6"/><circle cx="96" cy="20" r="5"/><circle cx="114" cy="10" r="4"/></g>'],
  /* Book 2 L14 parts */
- 14:['<g class="ba-swing" style="transform-origin:105px 110px"><path d="M30 110c30-40 90-50 130-10 10 10 10 10 0 20-40 40-100 30-130-10z"/><path d="M160 110l30-26v52z"/><circle cx="62" cy="104" r="7" fill="var(--hole)"/></g><rect x="20" y="170" width="170" height="12" rx="6"/>','<g class="ba-rise"><rect x="40" y="30" width="36" height="150" rx="6"/><rect x="134" y="30" width="36" height="150" rx="6"/></g><path d="M58 60v90M152 60v90" stroke="var(--hole)" stroke-width="6" stroke-dasharray="14 10"/><circle cx="105" cy="60" r="14"/>'],
+ 14:['<g class="ba-wave" style="transform-origin:105px 110px"><path d="M30 110c30-40 90-50 130-10 10 10 10 10 0 20-40 40-100 30-130-10z"/><path d="M160 110l30-26v52z"/><circle cx="62" cy="104" r="7" fill="var(--hole)"/></g><rect x="20" y="172" width="170" height="12" rx="6"/>','<rect x="20" y="22" width="170" height="10" rx="5"/><g class="ba-bob"><rect x="42" y="40" width="36" height="140" rx="6"/></g><g class="ba-bob"><rect x="132" y="40" width="36" height="140" rx="6"/></g><circle cx="105" cy="74" r="18"/>'],
  /* Book 2 L13 parts */
- 13:['<rect x="30" y="40" width="150" height="100" rx="10"/><rect x="42" y="52" width="126" height="76" rx="4" fill="var(--hole)"/><path d="M14 150h182l-14 22H28z"/>','<g class="ba-rise"><path d="M60 70h90l16 120H44z"/><path d="M80 70v-14a25 25 0 0 1 50 0v14" fill="none" stroke="currentColor" stroke-width="10"/></g><path d="M78 120h54" stroke="var(--hole)" stroke-width="10" stroke-linecap="round"/>'],
+ 13:['<g class="ba-bow" style="transform-origin:105px 92px"><rect x="32" y="40" width="146" height="100" rx="10"/><rect x="44" y="52" width="122" height="76" rx="4" fill="var(--hole)"/></g><path d="M14 152h182l-14 22H28z"/>','<g class="ba-swing" style="transform-origin:105px 40px"><path d="M58 76h94l16 116H42z"/><path d="M80 76V60a25 25 0 0 1 50 0v16" fill="none" stroke="currentColor" stroke-width="10"/><path d="M78 124h54" stroke="var(--hole)" stroke-width="10" stroke-linecap="round"/></g>'],
  /* Book 2 L12 parts */
- 12:['<rect x="40" y="40" width="130" height="150" rx="10"/><rect x="62" y="22" width="86" height="34" rx="8"/><path d="M66 90h78M66 118h78M66 146h50" stroke="var(--hole)" stroke-width="10" stroke-linecap="round"/>','<g class="ba-rise"><path d="M30 60h150v100H30z"/><path d="M30 60l75 60 75-60" fill="none" stroke="var(--hole)" stroke-width="10" stroke-linejoin="round"/></g><path d="M140 170l14-14 26 26-14 14z"/>'],
+ 12:['<g class="ba-bob"><rect x="44" y="40" width="122" height="146" rx="10"/><rect x="72" y="26" width="66" height="30" rx="8"/><path d="M66 90h78M66 116h78M66 142h50" stroke="var(--hole)" stroke-width="10" stroke-linecap="round"/></g>','<g class="ba-peek"><rect x="58" y="38" width="94" height="90" rx="6"/><path d="M74 62h62M74 82h62M74 102h40" stroke="var(--hole)" stroke-width="8" stroke-linecap="round"/></g><path d="M30 96l75 56 75-56v94H30z"/>'],
  /* Book 2 L11 parts */
- 11:['<g class="ba-swing" style="transform-origin:105px 120px"><path d="M60 150c-30 0-40-40-12-56 10-6 22-4 30 2l52-52 14 14-52 52c6 8 8 20 2 30-16 28-56 18-56-12z"/><circle cx="78" cy="124" r="10" fill="var(--hole)"/><path d="M138 30l20-10 12 12-10 20z"/></g>','<g class="ba-rise"><path d="M105 180c-60-40-80-70-80-100 0-24 20-40 40-40 18 0 32 10 40 24 8-14 22-24 40-24 20 0 40 16 40 40 0 30-20 60-80 100z"/></g><path d="M80 96h50M105 72v50" stroke="var(--hole)" stroke-width="10" stroke-linecap="round"/>'],
+ 11:['<g class="ba-swing" style="transform-origin:105px 110px"><path d="M60 150c-30 0-40-40-12-56 10-6 22-4 30 2l52-52 14 14-52 52c6 8 8 20 2 30-16 28-56 18-56-12z"/><circle cx="78" cy="124" r="10" fill="var(--hole)"/><path d="M138 30l20-10 12 12-10 20z"/></g>','<g class="ba-beat"><path d="M105 176c-58-38-78-68-78-96 0-24 20-40 40-40 18 0 30 10 38 24 8-14 20-24 38-24 20 0 40 16 40 40 0 28-20 58-78 96z"/><path d="M82 96h46M105 73v46" stroke="var(--hole)" stroke-width="10" stroke-linecap="round"/></g>'],
  /* L1 part 1: name badge on a lanyard */
  101:['<path d="M70 4h14l21 60 21-60h14l-28 78h-14z"/><rect x="38" y="72" width="134" height="112" rx="16"/><g fill="var(--hole)"><rect x="92" y="62" width="26" height="18" rx="5"/><rect x="54" y="92" width="102" height="22" rx="6"/><rect x="54" y="126" width="102" height="42" rx="8"/></g><g class="ba-wave"><circle cx="78" cy="147" r="10"/><rect x="96" y="139" width="48" height="6" rx="3"/><rect x="96" y="151" width="34" height="6" rx="3"/></g>',
   /* L1 part 2: island of Taiwan with a heart */
