@@ -3684,6 +3684,15 @@ STORY['1152']={t:'Dialogue 2: 元宵節',lab:'Dialogue 2',pg:'Book 1 p.350–351
 ['宜文：那我這個週末一定要去看看。','Yiwen: Then I must go and see it this weekend.'],
 ['中明：我週末還要工作，打算一下班就去看燈會。我們可以約友美一起去。','Zhongming: I have to work this weekend, but I plan to go right after work. We can ask Youmei to come along.']],
 q:[['燈籠上的小老虎代表什麼？','What does the little tiger on the lantern stand for?',['中明的朋友屬虎','中明屬虎','今年是虎年']],['中明什麼時候會去看燈會？','When will Zhongming go to the Lantern Carnival?',['一下班就去','星期六早上','下個星期']]]};
+STORY['1153']={t:'Reading: 十二生肖',lab:'Reading',pg:'Book 1 reading (audio 15-3-1)',text:[
+['今天一進教室，就看到桌上放著幾隻用紙做的動物，黑板上也有很多張動物的圖片，我覺得很有趣。','As soon as I walked into the classroom today, I saw several paper animals on the desk and lots of animal pictures on the blackboard. I thought it was really interesting.'],
+['老師告訴我們，很久以前，有十二種動物一起參加了一個過河比賽，看誰游得最快。','The teacher told us that long ago twelve animals took part in a river-crossing race to see who could swim fastest.'],
+['開始比賽以後，每隻動物都游得很快、很辛苦，老鼠先過了河，第二個到的是牛，最後到的是豬。','Once the race began, every animal swam fast and hard. The rat crossed the river first, the ox arrived second, and the pig arrived last.'],
+['老鼠贏了，排第一，其他動物排後面。','The rat won and came first; the other animals came after it.'],
+['這次比賽以後，華人就用鼠、牛、虎、兔、龍、蛇、馬、羊、猴、雞、狗和豬代表每一年，而且叫這十二種動物「十二生肖」。','After this race, Chinese people used the rat, ox, tiger, rabbit, dragon, snake, horse, goat, monkey, rooster, dog and pig to represent each year, and called these twelve animals the zodiac.'],
+['華人聊天的時候會問別人：「你屬什麼？」','When chatting, Chinese people ask each other, "What\'s your zodiac sign?"'],
+['每年到了元宵節，代表那年的動物燈籠也會最受歡迎。','Every year at the Lantern Festival, lanterns of that year\'s animal are the most popular.']],
+q:[['哪一隻動物先過了河？','Which animal crossed the river first?',['老鼠','牛','豬']],['元宵節的時候，什麼燈籠最受歡迎？','Which lanterns are most popular at the Lantern Festival?',['代表那年的動物燈籠','老虎燈籠','龍燈籠']]]};
 LD(115,{t:'The twelve zodiac animals',n:['宜文','友美','國安'],py:['Yíwén','Yǒuměi','Guó\'ān'],c:['#ce82ff','#ff9600','#1cb0f6'],l:[
 [0,'我們下個星期要學第十五課，我剛才先看了一點兒，書上有很多種動物，我覺得很有意思。','We\'re studying Lesson 15 next week. I just had a quick look; there are lots of animals in the book. I think it\'s really interesting.'],
 [1,'有哪些動物？','Which animals?'],
@@ -4284,7 +4293,7 @@ setLesson(ST.book=='0'?(ST.cl0||201):(ST.book||'1')=='1'?(ST.cl1||101):(ST.cl||5
 const S={tab:'learn',sc:(ST.book=='3'?'3':'1'),gv:'path',conv:null,view:'course',book:ST.book||'1'};
 let X=null;
 /* auto update: if the site has a newer build, reload to it (not during a lesson or on the login screen) */
-const BUILD='mxn6lr6t';let VCt=0;
+const BUILD='mxn6qrs2';let VCt=0;
 function vcheck(){if(!/github\.io$/.test(location.hostname)||Date.now()-VCt<60000)return;VCt=Date.now();
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b==BUILD)return;
     let tried='';try{tried=sessionStorage.getItem('vcb')||''}catch(e){}if(tried==j.b)return;
