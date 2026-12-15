@@ -5644,6 +5644,8 @@ function fireLoop(){
     g.fillStyle=h;g.beginPath();g.arc(0,0,11*fl,0,7);g.fill();g.restore();g.globalCompositeOperation='source-over'}
   requestAnimationFrame(fireLoop)}
 new MutationObserver(()=>fireOn()).observe(document.body,{childList:true,subtree:true});
+function flmKick(){try{document.querySelectorAll('.stat svg.flm').forEach(s=>{const c=s.cloneNode(true);s.replaceWith(c);try{c.unpauseAnimations&&c.unpauseAnimations()}catch(e){}})}catch(e){}}
+['pageshow','load'].forEach(e=>addEventListener(e,()=>setTimeout(flmKick,300)));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(flmKick,300)});setTimeout(flmKick,1200);
 function fireOn(){if(!FIRE.on&&document.querySelector('canvas.fire')){FIRE.on=true;requestAnimationFrame(fireLoop)}}
 function renderSes(){
   if(!X&&S.menu){document.body.style.overflow='hidden';sesEl.innerHTML=menuView();return}
