@@ -5387,7 +5387,7 @@ const match=ws=>({type:'match',ws:ws.slice(0,5)});
 function lessonWords(ids,pts,own){
   const ws=ids.map(i=>W[i]),pool=own?ws:PL(ws[0]),K=['h2e','listen','e2h']; /* own: questions, choices and tiles use only this step's words */
   return [{type:'start',t:`${ws.length} new words`,pts:pts||['Meet each word: listen, read it and see an example','One quick question after each word',own?'Finish by matching the words':'Finish by matching and building a sentence']},
-    ...ws.flatMap((w,k)=>{const r=[{type:'intro',w},(PIC[w.h]&&picQ(w,pool))||mcW(w,pool,K[k%3])];if((k+1)%5==0){const pw=ws.slice(0,k+1).filter(x=>PIC[x.h]);if(pw.length>=3)r.push({type:'match',ws:pick(pw,Math.min(5,pw.length)),pic:1})}return r}),match(ws),...(own?[]:[buildW(pick(ws,1)[0],pool)])];
+    ...ws.flatMap((w,k)=>{const r=[{type:'intro',w},(PIC[w.h]&&picQ(w,pool))||mcW(w,pool,K[k%3])];if((k+1)%5==0){const seen=new Set(),pw=shuf(ws.slice(0,k+1).filter(x=>PIC[x.h])).filter(x=>!seen.has(PIC[x.h])&&seen.add(PIC[x.h])); /* one word per picture, so every pair can be told apart */if(pw.length>=3)r.push({type:'match',ws:pick(pw,Math.min(5,pw.length)),pic:1})}return r}),match(ws),...(own?[]:[buildW(pick(ws,1)[0],pool)])];
 }
 function lessonSent(ids){const ws=ids.map(i=>W[i]).filter(w=>w.seg&&w.seg.includes('/'));return [{type:'start',t:'Sentences',pts:['Build one sentence for each word of this lesson','Tap the word tiles in the right order','Only this lesson\'s words are used']},...shuf(ws).map(w=>buildW(w,ws))]}
 function lessonGram(g){return [{type:'tip',g},fillG(g,0),buildG(g,0),fillG(g,1),buildG(g,1)]}
@@ -5463,7 +5463,7 @@ setLesson(ST.book=='0'?(ST.cl0||201):(ST.book||'1')=='1'?(ST.cl1||101):(ST.cl||5
 const S={tab:'learn',sc:(ST.book=='3'?'3':'1'),gv:'path',conv:null,view:'course',book:ST.book||'1'};
 let X=null;
 /* auto update: if the site has a newer build, reload to it (not during a lesson or on the login screen) */
-const BUILD='mxoaegjr';let VCt=0;
+const BUILD='mxoapwqs';let VCt=0;
 function vcheck(){if(!/github\.io$/.test(location.hostname)||Date.now()-VCt<60000)return;VCt=Date.now();
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b==BUILD)return;
     let tried='';try{tried=sessionStorage.getItem('vcb')||''}catch(e){}if(tried==j.b)return;
