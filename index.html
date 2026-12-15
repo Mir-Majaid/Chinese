@@ -808,6 +808,17 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var
 .sheet .go.ghost{margin-top:14px!important;border:0;box-shadow:none;background:none;color:var(--mute);min-height:44px}
 @supports (color:light-dark(#000,#fff)){:root{--bg:light-dark(#fff,#2c2116)}:root{--soft:light-dark(#fdf0d8,#33261a)}:root{--line:light-dark(#f1dfbd,#4a3826)}:root{--ink:light-dark(#4a3726,#fbefdf)}:root{--mute:light-dark(#a08566,#c4a888)}:root{--sys:light-dark(#fdf3e2,#1a120a)}:root{--card:light-dark(#fff,#2c2116)}:root{--sep:light-dark(rgba(90,60,30,.12),rgba(200,170,130,.18))}:root{--okBg:light-dark(#dcf7ea,#173b2f)}:root{--okInk:light-dark(#1f9a6e,#6fe0b3)}:root{--noBg:light-dark(#ffe3e1,#3d1e1d)}:root{--noInk:light-dark(#e03b3b,#ff8f8a)}:root{--sel:light-dark(#fff1d6,#3a2a14)}.ses:not(.light){--ink:light-dark(#3c3c3c,#eef2f4)}.ses:not(.light){--line:light-dark(#e5e5e5,#37464f)}.ses:not(.light){--mute:light-dark(#afafaf,#8a9aa3)}.ses:not(.light){--bg:light-dark(#fff,#131f24)}.ud0 .bigart{--hole:light-dark(#fbd3ca,#33201e)}.ud1 .bigart{--hole:light-dark(#b4e2da,#183230)}.umap.L101 .ud0 .bigart{--hole:light-dark(#d6f0dc,#1c2e22)}.umap.L101 .ud1 .bigart{--hole:light-dark(#f6e4bd,#2e2516)}.umap.L2 .ud0 .bigart{--hole:light-dark(#cfe5fa,#1d2a3a)}.umap.L2 .ud1 .bigart{--hole:light-dark(#e0d3f6,#251f38)}.umap.LS .ud0 .bigart{--hole:light-dark(#fde9c8,#33271a)}.umap.LB0 .ud0 .bigart{--hole:light-dark(#ffe3ec,#3a1f2a)}}
 @supports not (color:light-dark(#000,#fff)){:root,html,body{color-scheme:light!important}}
+/* lesson-path circles: idle float, current step wiggles and pulses */
+.ub .upe,.ub>svg{display:grid;place-items:center;will-change:transform}
+@keyframes ubob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes uwig{0%,55%,100%{transform:rotate(0) scale(1)}10%{transform:rotate(-10deg) scale(1.12)}20%{transform:rotate(8deg) scale(1.12)}30%{transform:rotate(-5deg) scale(1.06)}40%{transform:rotate(3deg) scale(1.03)}}
+@keyframes uring{0%{box-shadow:0 5px 0 var(--ud,#c97f12),0 0 0 0 rgba(245,165,36,.55)}75%{box-shadow:0 5px 0 var(--ud,#c97f12),0 0 0 14px rgba(245,165,36,0)}100%{box-shadow:0 5px 0 var(--ud,#c97f12),0 0 0 0 rgba(245,165,36,0)}}
+.un:not(.lk) .ub .upe,.un:not(.lk) .ub>svg{animation:ubob 2.8s ease-in-out infinite}
+.un:nth-of-type(3n+1):not(.lk) .ub .upe,.un:nth-of-type(3n+1):not(.lk) .ub>svg{animation-delay:-.9s}
+.un:nth-of-type(3n+2):not(.lk) .ub .upe,.un:nth-of-type(3n+2):not(.lk) .ub>svg{animation-delay:-1.8s}
+.un.cu .ub{animation:uring 1.9s ease-out infinite}
+.un.cu .ub .upe,.un.cu .ub>svg{animation:uwig 2.4s ease-in-out infinite!important}
+@media (prefers-reduced-motion:reduce){.ub,.ub .upe,.ub>svg{animation:none!important}}
 </style>
 </head>
 <body>
@@ -5443,7 +5454,7 @@ setLesson(ST.book=='0'?(ST.cl0||201):(ST.book||'1')=='1'?(ST.cl1||101):(ST.cl||5
 const S={tab:'learn',sc:(ST.book=='3'?'3':'1'),gv:'path',conv:null,view:'course',book:ST.book||'1'};
 let X=null;
 /* auto update: if the site has a newer build, reload to it (not during a lesson or on the login screen) */
-const BUILD='mxo9c0ot';let VCt=0;
+const BUILD='mxo9jm6r';let VCt=0;
 function vcheck(){if(!/github\.io$/.test(location.hostname)||Date.now()-VCt<60000)return;VCt=Date.now();
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b==BUILD)return;
     let tried='';try{tried=sessionStorage.getItem('vcb')||''}catch(e){}if(tried==j.b)return;
