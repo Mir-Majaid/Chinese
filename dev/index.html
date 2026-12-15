@@ -224,8 +224,8 @@ h1.pg{font-size:34px;margin:6px 0 14px;font-weight:800;letter-spacing:-.01em}
 .tile.used{background:var(--line);color:transparent;border-color:var(--line);pointer-events:none;animation:none}
 .tile.used rt{color:transparent}
 @keyframes in{from{transform:scale(.85)}}
-.mcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.mcols>div{display:grid;gap:12px;align-content:start}
+.mcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;gap:12px}
+.mcols>.opt{height:100%;margin:0}
 .mcols .opt{justify-content:center;text-align:center;font-size:16px;min-height:70px}
 .mcols .opt.zh{font-size:26px;min-height:70px}
 .foot{border-top:2px solid var(--line)}
@@ -5443,7 +5443,7 @@ setLesson(ST.book=='0'?(ST.cl0||201):(ST.book||'1')=='1'?(ST.cl1||101):(ST.cl||5
 const S={tab:'learn',sc:(ST.book=='3'?'3':'1'),gv:'path',conv:null,view:'course',book:ST.book||'1'};
 let X=null;
 /* auto update: if the site has a newer build, reload to it (not during a lesson or on the login screen) */
-const BUILD='mxo7r7ae';let VCt=0;
+const BUILD='mxo9c0ot';let VCt=0;
 function vcheck(){if(!/github\.io$/.test(location.hostname)||Date.now()-VCt<60000)return;VCt=Date.now();
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b==BUILD)return;
     let tried='';try{tried=sessionStorage.getItem('vcb')||''}catch(e){}if(tried==j.b)return;
@@ -5553,7 +5553,7 @@ function exView(e){
     const M=X.m;
     const L=M.L.map(id=>`<button class="opt b3 zh ${M.done.includes(id)?'ok gone':M.sl==id?'sel':''} ${M.bad&&M.bad[0]==id?'bad':''}" data-act="ml" data-i="${id}"><span>${rb(W[id].h)}</span></button>`).join('');
     const R=M.R.map(id=>`<button class="opt b3 ${M.done.includes(id)?'ok gone':M.sr==id?'sel':''} ${M.bad&&M.bad[1]==id?'bad':''}" data-act="mr" data-i="${id}">${e.pic?`<span class="mpe" style="font-size:40px;line-height:1">${PIC[W[id].h]}</span>`:esc(W[id].e)}</button>`).join('');
-    return `<p class="qh">${e.pic?'Match each word to its picture':'Tap the matching pairs'}</p><div class="mcols"><div>${L}</div><div>${R}</div></div>`;
+    return `<p class="qh">${e.pic?'Match each word to its picture':'Tap the matching pairs'}</p><div class="mcols" style="grid-template-rows:repeat(${M.L.length},1fr)">${L}${R}</div>`; /* one grid: every row (and tile) the same height in both columns */
   }
 }
 function deckView(){
