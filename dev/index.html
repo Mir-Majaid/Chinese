@@ -5373,7 +5373,7 @@ function mvRun(e){const g=VOGEN,t0=performance.now(),s=(e.s||'').replace(/\[[^\]
     if(t>dur+1.1&&!ended){ended=1;box.querySelectorAll('.c').forEach(el=>el.classList.add('on'));const h=document.getElementById('mvh'),cb=document.querySelector('[data-act=cont]');if(h){if(cb){const r=cb.getBoundingClientRect();h.style.cssText='position:fixed;left:0;right:0;bottom:'+Math.round(innerHeight-r.top+8)+'px;margin:0'}h.classList.add('on')}if(cb)cb.classList.add('nudge')}
     if(!ended)setTimeout(tick,90)};tick()}
 function slideAudio(e){const rec=INTRO&&INTRO['fx_'+e.fx];if(e.fx&&rec){fxPlay('fx_'+e.fx)}else if(e.fx&&!(e.fx=='tones'&&INTRO&&INTRO['vo'+e.vo]))fxs(e.fx);if(e.vo)voPlay('vo'+e.vo,e.fx=='chime'?1700:e.fx?350:150);if(e.type=='movie')setTimeout(()=>mvRun(e),30)}
-function fxs(k){try{wake();if(!TC)return;const t0=TC.currentTime+.02,out=TC.createGain();out.gain.value=.22;out.connect(TC.destination);
+function fxs(k){try{if(document.hidden)return;wake();if(!TC)return;const t0=TC.currentTime+.02,out=TC.createGain();out.gain.value=.22;out.connect(MG());
   const tone=(f1,f2,st,du,ty,v)=>{const o=TC.createOscillator(),g=TC.createGain();o.type=ty||'sine';o.frequency.setValueAtTime(f1,t0+st);if(f2)(Array.isArray(f2)?f2:[f2]).forEach((f,i,a)=>o.frequency.linearRampToValueAtTime(f,t0+st+du*(i+1)/a.length));g.gain.setValueAtTime(0,t0+st);g.gain.linearRampToValueAtTime(v||1,t0+st+.02);g.gain.setValueAtTime(v||1,t0+st+Math.max(.03,du-.08));g.gain.linearRampToValueAtTime(0,t0+st+du);o.connect(g).connect(out);o.start(t0+st);o.stop(t0+st+du+.05)};
   const noise=(st,du,f1,f2,v,q)=>{const n=Math.floor(TC.sampleRate*du),b=TC.createBuffer(1,n,TC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=TC.createBufferSource(),f=TC.createBiquadFilter(),g=TC.createGain();s.buffer=b;f.type='bandpass';f.Q.value=q||1;f.frequency.setValueAtTime(f1,t0+st);f.frequency.exponentialRampToValueAtTime(f2||f1,t0+st+du);g.gain.setValueAtTime(0,t0+st);g.gain.linearRampToValueAtTime(v||1,t0+st+du*.3);g.gain.linearRampToValueAtTime(0,t0+st+du);s.connect(f).connect(g).connect(out);s.start(t0+st)};
   const blips=(n,base,gap)=>{for(let i=0;i<n;i++)tone(base*Math.pow(2,i/12*2),null,i*(gap||.08),.09,'triangle',.7)};
@@ -5389,8 +5389,15 @@ function fxs(k){try{wake();if(!TC)return;const t0=TC.currentTime+.02,out=TC.crea
 }catch(e){}}
 function wake(){try{if(TC&&TC.state!='running')TC.resume()}catch(e){}}
 ['touchstart','touchend','pointerdown'].forEach(ev=>document.addEventListener(ev,wake,{passive:true,capture:true}));document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});addEventListener('pageshow',wake);
-function fire(k,v){
-  try{if(TC&&BUF[k]&&TC.state=='running'){const s=TC.createBufferSource(),g=TC.createGain();g.gain.value=v==null?1:v;s.buffer=BUF[k];s.connect(g).connect(TC.destination);s.start(0);return}}catch(e){}
+/* sound guard: nothing may queue up while the app is in the background (iOS used to play them all at once on return) */
+let MGN=null;function MG(){if(!MGN){MGN=TC.createGain();MGN.connect(TC.destination)}return MGN}
+function hushAll(){try{if(MGN){MGN.disconnect();MGN=null}}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}try{document.querySelectorAll('audio,video').forEach(a=>{try{a.pause()}catch(e){}})}catch(e){}try{(window.__AUDS||[]).forEach(a=>{try{a.pause()}catch(e){}})}catch(e){}}
+(function(){try{const P=HTMLMediaElement.prototype,op=P.play;window.__AUDS=[];P.play=function(){if(document.hidden)return Promise.resolve();this._rq=Date.now();if(!this._tr){this._tr=1;window.__AUDS.push(this);if(window.__AUDS.length>80)window.__AUDS.shift()}return op.apply(this,arguments)};
+document.addEventListener('playing',e=>{const a=e.target;if(a&&a._rq){const late=Date.now()-a._rq>1500||document.hidden;a._rq=0;if(late)try{a.pause()}catch(_){}}},true);
+const ss=window.speechSynthesis;if(ss){const sk=ss.speak.bind(ss);ss.speak=u=>{if(document.hidden)return;sk(u)}}}catch(e){}})();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hushAll()});addEventListener('pagehide',hushAll);
+function fire(k,v){if(document.hidden)return;
+  try{if(TC&&BUF[k]&&TC.state=='running'){const s=TC.createBufferSource(),g=TC.createGain();g.gain.value=v==null?1:v;s.buffer=BUF[k];s.connect(g).connect(MG());s.start(0);return}}catch(e){}
   wake();playS(k,v)}
 ['pointerdown','touchstart'].forEach(ev=>document.addEventListener(ev,wake,{passive:true,capture:true}));
 let opened=0;
