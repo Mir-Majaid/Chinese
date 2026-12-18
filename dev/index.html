@@ -5622,7 +5622,7 @@ setLesson(ST.book=='0'?(ST.cl0||201):(ST.book||'1')=='1'?(ST.cl1||101):(ST.cl||5
 const S={tab:'learn',sc:(ST.book=='3'?'3':'1'),gv:'path',conv:null,view:'course',book:ST.book||'1'};
 let X=null;
 /* auto update: if the site has a newer build, reload to it (not during a lesson or on the login screen) */
-const BUILD='m3dzhuzi3';let VCt=0;
+const BUILD='m3dzhuzi4';let VCt=0;
 function vcheck(){if(!/github\.io$/.test(location.hostname)||Date.now()-VCt<60000)return;VCt=Date.now();
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b==BUILD)return;
     let tried='';try{tried=sessionStorage.getItem('vcb')||''}catch(e){}if(tried==j.b)return;
@@ -6058,7 +6058,7 @@ function courseView(){
   const BO=S.book=='0'?200:S.book=='1'?100:0,prog=i=>{const PP=S.book=='3'?(PARTS3[i]?PARTS3[i].steps.filter(x=>!x.opt):[]):(LES[BO+i+1]?LES[BO+i+1].PATH:[]);return PP.length?[PP.filter(x=>ST.done.includes(x.id)).length,PP.length]:[0,1]};const curI=S.book!='3'?(()=>{const lt=S.book=='0'?(+ST.cl0||0)-201:S.book=='1'?(+ST.cl1||0)-101:(+ST.cl||0)-1,NN=S.book=='0'?9:S.book=='1'?B1N.length:B2X;if(lt>=0&&lt<NN&&(S.book=='0'?unl0(lt+1):S.book=='1'?unl1(lt+1):unl2(lt+1)))return lt;for(let i=0;i<NN;i++){const [a,b]=prog(i);if(a<b)return i}return 9})():!S.topic?-1:(()=>{const L=(TOPICS.find(t=>t.k==S.topic)||TOPICS[0]).ls;for(const i of L){const [a,b]=prog(i);if(a<b)return i}return L[L.length-1]})();
   const LOCK='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>';
   if(S.book=='3')try{audLoad(300)}catch(e){}
-  const B=S.book,TM=B=='3'&&!S.topic,LIST=TM?TOPICS.map(t=>[t.z,t.n,t.ill]):B=='0'?COURSE0:B=='1'?COURSE1:B=='3'?COURSE3:COURSE,SH=B=='0'?TT0.map(t=>t[1]):B=='1'?COURSE1.map((c,i)=>LES[101+i]?c[1]:'Coming soon'):TM?TOPICS.map(t=>t.n):B=='3'?['Site Basics','Tools & Safety','At Work','Eating Out','In the Kitchen','Machines & Tools','Closing Time','At the Clinic','Quality Checks','Ordering Drinks','At the Pharmacy','Excavation','Reservations','At the Dentist','Materials','People on Site']:SHORT,OPEN=TM?9:B=='0'?9:B=='2'?B2X:B=='3'?PARTS3.length:B1N.length;
+  const B=S.book,TM=B=='3'&&!S.topic,LIST=TM?TOPICS.map(t=>[t.z,t.n,t.ill]):B=='0'?COURSE0:B=='1'?COURSE1:B=='3'?COURSE3:COURSE,SH=B=='0'?TT0.map(t=>t[1]):B=='1'?COURSE1.map((c,i)=>LES[101+i]?c[1]:'Coming soon'):TM?TOPICS.map(t=>t.n):B=='3'?['Site Basics','Tools & Safety','At Work','Eating Out','In the Kitchen','Machines & Tools','Closing Time','At the Clinic','Quality Checks','Ordering Drinks','At the Pharmacy','Excavation','Reservations','At the Dentist','Materials','People on Site','Hong Kong']:SHORT,OPEN=TM?9:B=='0'?9:B=='2'?B2X:B=='3'?PARTS3.length:B1N.length;
   const step=140,top0=100;
   const xs=i=>50+24*Math.sin(i*1.05);
   /* lessons split into small units: their steps sit on the map under the lesson badge */
