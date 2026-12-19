@@ -5818,7 +5818,7 @@ function renderSes(){
   const cur=X.q[X.i];requestAnimationFrame(()=>{if(cur&&(cur.type=='chat'||cur.kind=='line')){const b=sesEl.querySelector('.sbody');if(b)b.scrollTop=b.scrollHeight}});
   const en=X.anim?' enter':'';X.anim=0;
   if(PB.x!==X){PB.x=X;PB.w=0;PB.k=''}
-  const pbOk=X.fb&&X.fb.ok,pbW=(()=>{const n0=Math.max(1,X.q.filter(q=>!q.retry).length),rem=X.q.length-X.i-(X.fb?1:0);return X.pbw=Math.max(X.pbw||0,PB.x===X?PB.w:0,Math.min(100,100*(n0-rem)/n0))})()/* never moves back: a retry added after a wrong answer must not shrink the bar */,pbK=X.i+'|'+(X.fb?(pbOk?1:0):'-'),pbNew=pbK!==PB.k,pbFrom=PB.w;
+  const pbOk=X.fb&&X.fb.ok,pbW=(()=>{const tot=Math.max(1,X.q.length),done=Math.min(tot,X.i+(X.fb?1:0));return X.pbw=Math.max(X.pbw||0,PB.x===X?PB.w:0,100*done/tot)})()/* never moves back: a retry added after a wrong answer must not shrink the bar */,pbK=X.i+'|'+(X.fb?(pbOk?1:0):'-'),pbNew=pbK!==PB.k,pbFrom=PB.w;
   const pbC=[X.streak>=5?'hot':'',pbW>=100?'done':'',pbNew&&pbW>pbFrom?'up':'',pbNew&&X.fb&&!pbOk?'bad':''].join(' ');PB.k=pbK;PB.w=pbW;
   const pbS=w=>`width:${Math.max(3,w)}%;--gs:${(10000/Math.max(3,w)).toFixed(1)}%`;
   requestAnimationFrame(()=>{const i=sesEl.querySelector('.pbar i');if(i&&pbFrom!==pbW)i.setAttribute('style',pbS(pbW))});
