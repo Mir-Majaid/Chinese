@@ -219,7 +219,7 @@ h1.pg{font-size:34px;margin:6px 0 14px;font-weight:800;letter-spacing:-.01em}
 .tile.lift{opacity:.25}
 .tile.gapL{box-shadow:-6px 0 0 -1px var(--tint,#f5a524)}
 .tile.gapR{box-shadow:6px 0 0 -1px var(--tint,#f5a524)}
-.tile.g{border-color:#58cc02;background:#e6f8d8;color:#3a8a06}
+.tile.g{border-color:#58cc02;background:#e6f8d8;color:#3a8a06}.tile.hintT{border-color:#f5a524;background:#fff4dc;box-shadow:0 0 0 3px rgba(245,165,36,.35);animation:hintP 1s ease-in-out 3}@keyframes hintP{50%{transform:scale(1.08)}}
 .tile.r{border-color:var(--no);background:var(--noBg);color:var(--noInk);animation:shake .35s}
 .retry{margin:8px 2px 0;font-weight:700;font-size:14px;color:var(--noInk)}
 .retry.hint{color:#a8957f;font-weight:600;font-size:13px}
@@ -5652,7 +5652,7 @@ function startSession(q,title,nodeId){try{speechSynthesis.cancel()}catch(e){}sto
 /* play only if the learner is still on the same question */
 function sayLater(f,ms){const x0=X,i0=X&&X.i,g=AGEN;setTimeout(()=>{if(X===x0&&X&&X.i===i0&&AGEN===g)f()},ms)}
 function enter(){
-  const e=X.q[X.i];X.sel=null;X.fb=null;X.tiles=[];X.chance=0;X.mark=null;if(!e)return;
+  const e=X.q[X.i];X.sel=null;X.fb=null;X.tiles=[];X.chance=0;X.mark=null;X.hintT=-1;if(!e)return;
   if(e.type=='match')X.m={L:shuf(e.ws.map(w=>w.id)),R:shuf(e.ws.map(w=>w.id)),sl:null,sr:null,done:[],bad:null};
   if(e.type=='intro'||(e.type=='mc'&&(e.kind=='listen'||e.kind=='pic')))sayLater(()=>say(e.w.h,1),250);
   if(e.type=='chat'){const l=DIAL[e.d].l[e.i];sayLater(()=>say(l[1],1,null,null,l[0]),250)}
@@ -5662,7 +5662,7 @@ function check(){
   const e=X.q[X.i];let ok=false,right='';
   if(e.type=='mc'){ok=X.sel==e.ans;right=e.opts[e.ans];if(e.kind=='fill')right=e.s.split('＿').join(e.opts[e.ans])}
   if(e.type=='build'){ok=X.tiles.map(i=>e.tiles[i]).join('')==e.ans;right=e.full;
-    if(!ok&&!X.chance){X.chance=1;let acc='',good=true;X.mark=X.tiles.map(i=>{acc+=e.tiles[i];if(good&&e.ans.startsWith(acc))return 'g';good=false;return 'r'});return}}
+    if(!ok&&!X.chance){X.chance=1;let acc='',good=true,P='';X.mark=X.tiles.map(i=>{acc+=e.tiles[i];if(good&&e.ans.startsWith(acc)){P=acc;return 'g'}good=false;return 'r'});let hi=-1;e.tiles.forEach((t,i)=>{if(t&&e.ans.startsWith(P+t)&&(hi<0||t.length>e.tiles[hi].length||(X.tiles.includes(hi)&&!X.tiles.includes(i))))hi=i});X.hintT=hi;try{SND.tap()}catch(_){}return}}
   X.tries++;if(ok){X.correct++;if(!e.retry)X.first=(X.first||0)+1;X.streak++;{const c=X.streak;if(CHEER_N[c]||(c>10&&c%5==0))X.cheer=CHEER_N[c]||c+' in a row! Brilliant!'}if(X.streak>=5)X.bonus=(X.bonus||0)+1;ST.stat.bestCombo=Math.max(ST.stat.bestCombo,X.streak);ev('correct',1);ev('combo',X.streak);if(e.kind=='listen')ev('listen',1)}else{X.streak=0;if(!e.retry||X.ck)X.q.push({...e,retry:true})}
   if(e.type=='mc')rvMark(e,ok);
   if(X.ck&&e.w&&e.type=='mc'){const id=e.w.id;ST.mast=ST.mast||{};if(ok){if(!X.cnt[id]&&!X.miss[id])ST.mast[id]=Math.min(3,Math.max(0,ST.mast[id]||0)+1)}else{X.miss[id]=1;ST.mast[id]=0}X.cnt[id]=1}
@@ -5730,8 +5730,8 @@ function exView(e){
   }
   if(e.type=='build'){
     const mk=X.mark,a=X.tiles.map((i,k)=>`<button class="tile b3 ${mk?mk[k]:''}" data-act="untile" data-i="${i}" data-k="${k}" ${lock}>${rb(e.tiles[i])}</button>`).join('');
-    const b=e.tiles.map((t,i)=>`<button class="tile b3 ${X.tiles.includes(i)?'used':''}" data-act="tile" data-i="${i}" ${lock}>${rb(t)}</button>`).join('');
-    const msg=mk?`<p class="retry">${mk.includes('r')?'Not quite. Green words are in the right place. Fix the red ones and try again.':'Almost. Something is missing. Add the next word and check again.'}</p>`:(X.tiles.length>1?'<p class="retry hint">Drag a word to move it</p>':'');
+    const b=e.tiles.map((t,i)=>`<button class="tile b3 ${X.tiles.includes(i)?'used':''} ${X.hintT===i&&!X.tiles.includes(i)?'hintT':''}" data-act="tile" data-i="${i}" ${lock}>${rb(t)}</button>`).join('');
+    const hw=X.hintT>=0&&X.hintT!=null?e.tiles[X.hintT]:'';const msg=mk?`<p class="retry">${mk.includes('r')?'Not quite. The green words are right. Remove the red ones.':'Almost. Something is missing.'}${hw?` Next comes <b>${esc(hw)}</b>.`:''}</p>`:(X.tiles.length>1?'<p class="retry hint">Drag a word to move it</p>':'');
     return `<p class="qh">Write this in Chinese</p><div class="speak">${bao('happy')}<div class="bb">${esc(e.en)}</div></div><div class="ans" style="min-height:${e.tiles.length>5?174:116}px">${a}</div><div class="msgslot">${msg}</div><div class="bank">${b}</div>`;
   }
   if(e.type=='match'){
