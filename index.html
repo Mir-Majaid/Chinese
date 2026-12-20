@@ -5139,6 +5139,11 @@ const PARTS3=[{k:'3',top:'Civil Engineering · Lesson 1',name:'On the site',c:'#
   {id:'s18w',ic:'words',t:'Words 1–5',kind:'words',own:1,ids:sl(V3P,0,5)},{id:'s18w2',ic:'words',t:'Words 6–10',kind:'words',own:1,ids:sl(V3P,5,10)},{id:'s18g',ic:'gram',t:'How to address people',kind:'gram',g:G_ADDR},{id:'s18b',ic:'build',t:'Sentences',kind:'sent',ids:sl(V3P,0,10)},{id:'s18t',ic:'text',t:'Reading',kind:'story',s:'S16'},{id:'s18s',ic:'text',t:'Site slang',kind:'note',g:G_SLANG,opt:true},{id:'s18x',ic:'test',t:'Mini test',kind:'parttest',sc:'3p'}]},
  {k:'3',top:'Restaurant · Lesson 7',name:'Hong Kong',c:'#e85d75',cd:'#c23d58',steps:[
   {id:'s19w',ic:'words',t:'Words 1–5',kind:'words',own:1,ids:sl(V3Q,0,5)},{id:'s19w2',ic:'words',t:'Words 6–10',kind:'words',own:1,ids:sl(V3Q,5,10)},{id:'s19b',ic:'build',t:'Sentences 1–10',kind:'sent',ids:sl(V3Q,0,10)},{id:'s19w3',ic:'words',t:'Words 11–15',kind:'words',own:1,ids:sl(V3Q,10,15)},{id:'s19w4',ic:'words',t:'Words 16–20',kind:'words',own:1,ids:sl(V3Q,15,20)},{id:'s19b2',ic:'build',t:'Sentences 11–20',kind:'sent',ids:sl(V3Q,10,20)},{id:'s19w5',ic:'words',t:'Words 21–25',kind:'words',own:1,ids:sl(V3Q,20,25)},{id:'s19w6',ic:'words',t:'Words 26–30',kind:'words',own:1,ids:sl(V3Q,25,30)},{id:'s19b3',ic:'build',t:'Sentences 21–30',kind:'sent',ids:sl(V3Q,20,30)},{id:'s19w7',ic:'words',t:'Words 31–35',kind:'words',own:1,ids:sl(V3Q,30,35)},{id:'s19w8',ic:'words',t:'Words 36–40',kind:'words',own:1,ids:sl(V3Q,35,40)},{id:'s19b4',ic:'build',t:'Sentences 31–40',kind:'sent',ids:sl(V3Q,30,40)},{id:'s19t',ic:'text',t:'Reading',kind:'story',s:'S17'},{id:'s19x',ic:'test',t:'Mini test',kind:'parttest',sc:'3q'}]}];
+/* Topics: sentences in short parts of 5, each right after its 5 words (Words 1–5 → Sentences 1–5 → Words 6–10 → Sentences 6–10) */
+var SPLIT_S=[];PARTS3.forEach(pt=>{const st=pt.steps,sn=st.filter(s=>s.kind=='sent'&&s.ids&&s.ids.length>5);if(!sn.length)return;const out=[];
+  st.forEach(s=>{if(sn.includes(s))return;out.push(s);if(s.kind!='words'||!s.ids)return;const src=sn.find(x=>s.ids.every(id=>x.ids.includes(id)));if(!src)return;
+    const first=src.ids.indexOf(s.ids[0])==0,id=first?src.id:src.id+'_'+s.ids[0];if(!first)SPLIT_S.push([src.id,id]);
+    out.push({id,ic:'build',t:(s.t||'').replace('Words','Sentences')||'Sentences',kind:'sent',ids:s.ids.slice()})});pt.steps=out});
 const SITE=()=>Math.min(PARTS3.length-1,Math.max(0,(+S.site||1)-1));const SSC=['3','3b','3c','3d','3e','3f','3g','3h','3i','3j','3k','3l','3m','3n','3o','3p','3q'],SVV=()=>[V3,V3B,V3C,V3D,V3E,V3F,V3G,V3H,V3I,V3J,V3K,V3L,V3M,V3N,V3O,V3P,V3Q][SITE()];
 const ALLN=[...[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,...B0N].flatMap(n=>[...LES[n].PARTS,...LES[n].GPARTS]),...PARTS3].flatMap(p=>p.steps.map(n=>({...n,p})));
 
@@ -5157,6 +5162,7 @@ function migrateDone(){try{const D=new Set(ST.done||[]),n0=D.size;
       if(st.kind=='story'&&D.has(pre+pf+'t'))add(st.id);
       if(st.kind=='conv'&&D.has(pre+pf+'c'))add(st.id)}))});
   if(!ST.mig3){for(let k=3;k<=16;k++)if(D.has('s'+k+'w')){D.add('s'+k+'w2');D.add('s'+k+'b')}ST.mig3=1} /* topic lessons: Words 1–10 split into 1–5, 6–10 and Sentences */
+  try{if(typeof SPLIT_S!='undefined')SPLIT_S.forEach(([a,c])=>{if(D.has(a))D.add(c)})}catch(e){} /* sentence steps split in two: finished ones stay finished */
   if(D.size!=n0){ST.done=[...D];localStorage.setItem('l5sc',JSON.stringify(ST))}ST.mig2=1}catch(e){}}
 migrateDone();
 const save=()=>{try{localStorage.setItem('l5sc',JSON.stringify(ST))}catch(e){}try{syLater()}catch(e){}};
