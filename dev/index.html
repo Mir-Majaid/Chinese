@@ -961,6 +961,10 @@ button.sb{border:0;font-family:inherit;cursor:pointer;min-height:26px;line-heigh
 .uch{margin:-2px 0 12px;font-size:15px;font-weight:700;color:var(--noInk);line-height:1.4}.uch b{font-weight:500;font-size:18px}
 .mcols .opt>span.sm{font-size:14px;line-height:1.28}
 .bb>.zh:first-child{display:block}
+.drawer{scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-top:0}.drawer::-webkit-scrollbar{display:none}.drawer>*{flex:none}
+.drawer .bks{overflow:visible;padding:0}
+.drawer .dh{position:sticky;top:0;z-index:3;background:var(--sys);margin:0 -16px!important;padding:calc(6px + env(safe-area-inset-top)) 16px 2px}
+.drawer .go{padding-top:12px;padding-bottom:12px;font-size:15px}
 </style>
 </head>
 <body>
@@ -5898,7 +5902,7 @@ window.__sl=!!ST.book&&ST.book!='3';setLesson(ST.book=='0'?(ST.cl0||201):(ST.boo
 const S={tab:'learn',sc:(ST.book=='3'?'3':'1'),gv:'path',conv:null,view:'course',book:ST.book||'1'};
 let X=null;
 /* auto update: if the site has a newer build, reload to it (not during a lesson or on the login screen) */
-const BUILD='d4971e55';let VCt=0;
+const BUILD='d51913cf';let VCt=0;
 function vcheck(){if(!/github\.io$/.test(location.hostname)||Date.now()-VCt<60000)return;VCt=Date.now();
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b==BUILD)return;
     let tried='';try{tried=sessionStorage.getItem('vcb')||''}catch(e){}if(tried==j.b)return;
