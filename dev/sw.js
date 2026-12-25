@@ -43,6 +43,6 @@ self.addEventListener('fetch', e => {
   const rest = r.url.slice(S.length).split(/[?#]/)[0];
   if (rest === '' || rest === 'index.html') { if (r.mode === 'navigate') e.respondWith(page(r)); return; }
   if (/^aud\/.+\.json$/.test(rest)) { if (u.search) e.respondWith(voice(r)); return; }
-  if (/^(icon-[\w-]+\.png|manifest\.json)$/.test(rest)) e.respondWith(small(r));
+  if (/^(icon-[\w-]+\.png|manifest\.json|bao3d\.js)$/.test(rest)) e.respondWith(small(r));
   /* everything else (version.json, other folders such as dev/) goes straight to the internet */
 });
