@@ -33,7 +33,9 @@ async function voice(req) {
 }
 async function small(req) {
   const c = await caches.open(PAGE), old = await c.match(req.url);
-  const net = fetch(req).then(r => { if (r.ok) c.put(req.url, r.clone()).catch(() => {}); return r; });
+  const net = fetch(req).then(async r => {
+    if (r.ok) { const copy = r.clone(), path = new URL(req.url).pathname; (async () => { for (const k of await c.keys()) if (k.url !== req.url && new URL(k.url).pathname === path) await c.delete(k); await c.put(req.url, copy); })().catch(() => {}); }
+    return r; });
   if (old) { net.catch(() => {}); return old; }
   return net;
 }
@@ -43,6 +45,6 @@ self.addEventListener('fetch', e => {
   const rest = r.url.slice(S.length).split(/[?#]/)[0];
   if (rest === '' || rest === 'index.html') { if (r.mode === 'navigate') e.respondWith(page(r)); return; }
   if (/^aud\/.+\.json$/.test(rest)) { if (u.search) e.respondWith(voice(r)); return; }
-  if (/^(icon-[\w-]+\.png|manifest\.json|bao3d\.js)$/.test(rest)) e.respondWith(small(r));
+  if (/^(icon-[\w-]+\.png|manifest\.json|bao3d\.js|bao\/\w+\.webp)$/.test(rest)) e.respondWith(small(r));
   /* everything else (version.json, other folders such as dev/) goes straight to the internet */
 });
