@@ -980,6 +980,8 @@ svg.bao.boing .bd{animation:boing .6s cubic-bezier(.3,1.6,.5,1)!important}svg.ba
 @media(max-width:374px),(max-height:700px){.speak svg.bao,.speak .blw{width:100px;height:93.3px;margin:-18px -8px -2px -12px}.fbao,.fbao svg.bao{width:96px;height:89.6px}.fbao{top:-40px}.fb:has(.fbao) .fh{padding-right:96px}}
 @media(max-height:600px){.speak svg.bao,.speak .blw{width:78px;height:72.8px;margin:-10px -6px 0 -8px}}
 @media(prefers-reduced-motion:reduce){svg.bao .spk{display:none}svg.bao *,.fbj{animation:none!important}}
+/* example sentence: the sound button sits in the top right corner and the text flows around it, so every line below uses the full width */
+.ex.exl{display:flow-root}.exl>.say{float:right;position:relative;width:36px;height:36px;min-width:0;min-height:0;border-radius:11px;margin:0 -3px -6px 10px}.exl>.say svg{width:20px;height:20px}.exl>.say::after{content:"";position:absolute;inset:-7px}.exl>.zh{text-wrap:wrap}.exw{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -5897,7 +5899,11 @@ window.__sl=!!ST.book&&ST.book!='3';setLesson(ST.book=='0'?(ST.cl0||201):(ST.boo
 const S={tab:'learn',sc:(ST.book=='3'?'3':'1'),gv:'path',conv:null,view:'course',book:ST.book||'1'};
 let X=null;
 /* auto update: if the site has a newer build, reload to it (not during a lesson or on the login screen) */
+<<<<<<< Updated upstream
 const BUILD='e1201cea';let VCt=0;
+=======
+const BUILD='b86f55b7';let VCt=0;
+>>>>>>> Stashed changes
 function vcheck(){if(!/github\.io$/.test(location.hostname)||Date.now()-VCt<60000)return;VCt=Date.now();
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b==BUILD)return;
     let tried='';try{tried=sessionStorage.getItem('vcb')||''}catch(e){}if(tried==j.b)return;
@@ -6286,7 +6292,12 @@ const gearBtn=()=>tiB('py','pyt','Pinyin',PYI,'pc2')+tiB('en','ent','English',EN
 /* (M:杯) never breaks in the middle */
 const glo=t=>esc(t).replace(/\(M:[^)]*\)/,m=>`<span style="white-space:nowrap">${m}</span>`);
 const pySw=()=>`<button class="sw ${ST.py?'on':''}" data-act="pyt" aria-pressed="${ST.py}"><i></i>Pinyin</button><button class="sw ${ST.en?'on':''}" data-act="ent" aria-pressed="${ST.en}"><i></i>English</button>`;
-const exLine=(zh,en)=>!zh?'':`<div class="ex"><div class="grow"><div class="zh" style="font-size:20px;line-height:1.55">${rb(zh)}</div>${ST.en?`<div class="tr">${esc(en)}</div>`:''}</div>${sayBtn(zh)}</div>`;
+/* an example sentence breaks into lines only between words: 社區 is never cut in two */
+let WSET=null;function wCuts(h){if(!WSET)WSET=new Set(W.map(w=>hanO(w.h)).filter(x=>x.length>1&&x.length<5));const q=sIndex().get(h),L=[];
+  (q&&q.seg&&q.seg.join('')==h?q.seg:[h]).forEach(g=>{for(let i=0;i<g.length;){let n=1;for(let k=4;k>1;k--){const t=g.substr(i,k);if(t.length==k&&(WSET.has(t)||dword(t))){n=k;break}}L.push(g.substr(i,n));i+=n}});return L}
+function rbW(zh){const T=rb(zh).match(/<span style="white-space:nowrap">.*?<\/span>|<ruby>.*?<\/ruby>|[^<]/gu);if(!T)return rb(zh);const base=t=>hanO(t.replace(/<rt>.*?<\/rt>/g,'').replace(/<[^>]*>/g,'')),L=wCuts(hanO(zh));let o='',left=0,k=0;
+  for(const t of T){const n=base(t).length;if(n&&!left){left=(L[k++]||'').length;if(left>1&&left<6){o+='<span class="exw">';}else left=-1}o+=t;if(n){if(left>0){left-=n;if(left<=0){o+='</span>';left=0}}else left=0}}return o+(left>0?'</span>':'')}
+const exLine=(zh,en)=>!zh?'':`<div class="ex exl">${sayBtn(zh)}<div class="zh" style="font-size:20px;line-height:1.55">${rbW(zh)}</div>${ST.en?`<div class="tr">${esc(en)}</div>`:''}</div>`;
 
 
 /* ===== habit loop, rewards, smart review ===== */
