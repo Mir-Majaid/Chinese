@@ -12,8 +12,10 @@ async function page(req) {
   const c = await caches.open(PAGE), old = await c.match(S);
   const net = fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(r => { if (r.ok && !r.redirected) c.put(S, r.clone()).catch(() => {}); return r; });
   if (!old) return net;
-  net.catch(() => {});
-  return Promise.race([net, new Promise(ok => setTimeout(ok, 3000))]).then(r => r && r.ok ? r : old, () => old);
+  /* the whole new page must be here in time, not only its first bytes: on slow internet the saved copy opens at once */
+  const whole = net.then(async r => r.ok ? new Response(await r.blob(), { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }) : r);
+  whole.catch(() => {});
+  return Promise.race([whole, new Promise(ok => setTimeout(ok, 3000))]).then(r => r && r.ok ? r : old, () => old);
 }
 async function voice(req) {
   const c = await caches.open(VOICE), hit = await c.match(req.url);
@@ -45,6 +47,6 @@ self.addEventListener('fetch', e => {
   const rest = r.url.slice(S.length).split(/[?#]/)[0];
   if (rest === '' || rest === 'index.html') { if (r.mode === 'navigate') e.respondWith(page(r)); return; }
   if (/^aud\/.+\.json$/.test(rest)) { if (u.search) e.respondWith(voice(r)); return; }
-  if (/^(icon-[\w-]+\.png|manifest\.json|bao3d\.js|bao\/\w+\.webp)$/.test(rest)) e.respondWith(small(r));
+  if (/^(icon-[\w-]+\.png|manifest\.json|bao3d\.js|snd\.json|bao\/\w+\.webp)$/.test(rest)) e.respondWith(small(r));
   /* everything else (version.json, other folders such as dev/) goes straight to the internet */
 });
