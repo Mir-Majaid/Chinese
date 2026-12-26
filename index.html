@@ -5919,7 +5919,7 @@ function lessonFinal(){
     return [{type:'start',t:'Lesson '+CL%100+' test',sub:finalSub()},...out]}
   return [{type:'start',t:'Lesson '+CL%100+' final test',sub:finalSub()},...(()=>{const ms=pick(P.all,10),rest=P.all.filter(w=>!ms.includes(w));const gs=pick(GP.all,5);while(gs.length&&gs.length<5)gs.push(pick(GP.all,1)[0]);return shuf([...ms.map(w=>anyMC(w,P.all)),match(pickM(P.all,5)),match(pickM(rest.length>=5?rest:P.all,5)),...pick(P.all,3).map(w=>buildW(w,P.all)),...gs.map(g=>Math.random()<.5?fillG(g,Math.floor(Math.random()*2)):buildG(g,Math.floor(Math.random()*2))),...(gs.length?[]:pick(rest,5).map(w=>anyMC(w,P.all)))])})()]}
 function lessonBasicTest(){const pool=W.filter(w=>w.ls>200&&w.ls<300);const by=[...new Set(pool.map(w=>w.ls))];let qs=by.flatMap(l=>pick(pool.filter(w=>w.ls==l),1));qs=[...qs,...pick(pool.filter(w=>!qs.includes(w)),20-qs.length)];return [{type:'start',t:'Final test',sub:'20 questions from the whole Intro. Get 16 right to open Modern Chinese 1.'},...shuf(qs).map(w=>anyMC(w,pool))]}
-function lessonWordsB(ids,pts){const ws=ids.map(i=>W[i]),pool=PL(ws[0]),K=['h2e','listen','e2h','h2p'],nq=Math.min(ws.length,8-ws.length-1);
+function lessonWordsB(ids,pts){const ws=ids.map(i=>W[i]),pool=PL(ws[0]),K=['h2e','listen','e2h','h2p'],nq=ws.length; /* every new word gets its own question, the last one too */
   return [{type:'start',t:`${ws.length} new words`,pts},...ws.flatMap((w,k)=>[{type:'intro',w},...(k<nq?[ws[0].ls>209?(k%2==0&&picB(w,LES[w.ls].V1)||mcW(w,pool,k==1?'listen':'e2h')):mcW(w,pool,K[k%4])]:[])]),match(ws)]}
 function lessonB0Test(V){return [{type:'start',t:'Lesson test',sub:'5 quick questions. Get 4 right to open the next lesson.'},...pick(V,5).map(w=>anyMC(w,V))]}
 /* Tones lesson: very easy on purpose. The mark on the word looks like the right line, there are only two choices, and the test cannot be failed. */
@@ -5983,7 +5983,7 @@ window.__sl=!!ST.book&&ST.book!='3';setLesson(ST.book=='0'?(ST.cl0||201):(ST.boo
 const S={tab:'learn',sc:(ST.book=='3'?'3':'1'),gv:'path',conv:null,view:'course',book:ST.book||'1'};
 let X=null;
 /* auto update: if the site has a newer build, reload to it (not during a lesson or on the login screen) */
-const BUILD='b211c644';let VCt=0;
+const BUILD='b5a8cdb1';let VCt=0;
 function vcheck(){if(!/github\.io$/.test(location.hostname)||Date.now()-VCt<60000)return;VCt=Date.now();
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b==BUILD)return;
     let tried='';try{tried=sessionStorage.getItem('vcb')||''}catch(e){}if(tried==j.b)return;
