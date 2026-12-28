@@ -5693,7 +5693,7 @@ let HZT=0;new MutationObserver(()=>{clearTimeout(HZT);HZT=setTimeout(hzFill,30)}
 const TTSFIX=[['叻','樂'],['牛肚','牛賭'],['櫛','節'],['煲','包'],['咖哩','嘎里'],['芥蘭','借蘭'],['蚵仔煎','鵝子煎']];const ttsFix=t=>TTSFIX.reduce((a,[x,y])=>a.split(x).join(y),String(t).replace(/@.*/,''));
 /* book audio clips (aud/L<n>.json: hanzi-only key -> base64 mp3) */
 /* the number after ?h= changes only when a voice file changes, so phones keep the files they have */
-const AHV={1:'40222d',2:'bc97f8',3:'2d447c',4:'94d9b7',5:'40f739',6:'647746',7:'9f804c',8:'c6c09f',9:'2b588a',10:'bd0715',11:'5ac56a',12:'d55e26',13:'9ed8a2',14:'4b803f',15:'b2fffb',16:'93e5dc',101:'4a526c',102:'002470',103:'c1ec02',104:'fffad5',105:'8d4378',106:'032981',107:'e8857b',108:'409609',109:'e33a6d',110:'09219a',111:'3fcd09',112:'625939',113:'ed0b2f',114:'12dc33',115:'4cca82',116:'f8cf9d',301:'2e764b',302:'bacbb2',303:'819004',304:'ed2d20',305:'dd2ce0',306:'904cb1',307:'f5d5cf',308:'b85664',309:'e6c680',310:'2f5a0c',311:'ff649d',312:'8a581c',313:'83addd',314:'739246',315:'f72f22',316:'6fc352',317:'8cc4cd',318:'5d9551',0:'4591f0',200:'76c63a',intro:'dc56a0'},audUrl=n=>'aud/'+(n=='intro'?n:'L'+n)+'.json?h='+(AHV[n]||'');
+const AHV={1:'40222d',2:'bc97f8',3:'2d447c',4:'94d9b7',5:'40f739',6:'647746',7:'9f804c',8:'c6c09f',9:'2b588a',10:'bd0715',11:'5ac56a',12:'d55e26',13:'9ed8a2',14:'4b803f',15:'b2fffb',16:'93e5dc',101:'4a526c',102:'002470',103:'c1ec02',104:'fffad5',105:'8d4378',106:'032981',107:'e8857b',108:'409609',109:'e33a6d',110:'09219a',111:'3fcd09',112:'625939',113:'ed0b2f',114:'12dc33',115:'4cca82',116:'f8cf9d',301:'2e764b',302:'bacbb2',303:'819004',304:'ed2d20',305:'dd2ce0',306:'904cb1',307:'f5d5cf',308:'b85664',309:'e6c680',310:'2f5a0c',311:'ff649d',312:'8a581c',313:'83addd',314:'739246',315:'f72f22',316:'6fc352',317:'8cc4cd',318:'42ac80',0:'4591f0',200:'76c63a',intro:'dc56a0'},audUrl=n=>'aud/'+(n=='intro'?n:'L'+n)+'.json?h='+(AHV[n]||'');
 const AUD={},AUDL=[0],AUDD={};let AEL=null;
 const akey=t=>String(t).replace(/[^\u3400-\u9fff]/g,'');
 const AUDP={}; /* files on their way */
@@ -6047,7 +6047,7 @@ window.__sl=!!ST.book&&ST.book!='3';setLesson(ST.book=='0'?(ST.cl0||201):(ST.boo
 const S={tab:'learn',sc:(ST.book=='3'?'3':'1'),gv:'path',conv:null,view:'course',book:ST.book||'1'};
 let X=null;
 /* auto update: if the site has a newer build, reload to it (not during a lesson or on the login screen) */
-const BUILD='b97697d5';let VCt=0;
+const BUILD='b58ab926';let VCt=0;
 function vcheck(){if(!/github\.io$/.test(location.hostname)||Date.now()-VCt<60000)return;VCt=Date.now();
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b==BUILD)return;
     let tried='';try{tried=sessionStorage.getItem('vcb')||''}catch(e){}if(tried==j.b)return;
