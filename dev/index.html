@@ -5454,6 +5454,17 @@ function syMg(a,b,k){if(a===undefined||a===null)return b;if(b===undefined||b===n
   if(typeof a=='number'&&typeof b=='number')return Math.max(a,b);
   if(typeof a=='object'&&typeof b=='object'&&!Array.isArray(a)&&!Array.isArray(b)){const r={};for(const q of new Set([...Object.keys(a),...Object.keys(b)]))r[q]=syMg(a[q],b[q],q);return r}
   return a}
+/* what the account and this phone last agreed on. With it the app knows which side changed, so a lower goal stays lower and a removed star or finished word stays removed. Finished lessons and study days are never taken away */
+const SYB=()=>{try{const b=JSON.parse(localStorage.getItem('l5base')||'null');return b&&b.u==SY.uid&&b.id&&b.id===ST.syid?b.d:null}catch(e){return null}},SYDEL=['rv','weak'];
+function syEq(a,b){if(a===b)return true;if(!a||!b||typeof a!='object'||typeof b!='object'||Array.isArray(a)!=Array.isArray(b))return false;const k=Object.keys(a);return k.length==Object.keys(b).length&&k.every(q=>q in b&&syEq(a[q],b[q]))}
+function sy3(b,a,r,k,del){
+  if(syEq(a,r))return a;
+  if(a===undefined)return del&&b!==undefined&&syEq(b,r)?undefined:r;
+  if(r===undefined)return del&&b!==undefined&&syEq(b,a)?undefined:a;
+  if(Array.isArray(a)||Array.isArray(r)||a===null||r===null)return syMg(a,r,k);
+  if(k!==undefined){if(syEq(a,b))return r;if(syEq(r,b))return a}
+  if(typeof a=='object'&&typeof r=='object'){const B=b&&typeof b=='object'?b:{},o={};for(const q of new Set([...Object.keys(a),...Object.keys(r)])){const v=sy3(B[q],a[q],r[q],q,del||SYDEL.includes(k));if(v!==undefined)o[q]=v}return o}
+  return syMg(a,r,k)}
 async function syNow(){
   if(!SY.rt||!SY.uid)return;
   if(SYrun)return SYrun;
@@ -5461,10 +5472,10 @@ async function syNow(){
     const r=await syApi('/rest/v1/progress?select=data&user_id=eq.'+u0);if(SY.uid!==u0)return;
     if(!r.ok){SYm=r.status==401?'Signed out. Please sign in again.':'Sync problem ('+r.status+')';return}
     const rows=await r.json();if(SY.uid!==u0)return;const rem=rows[0]&&rows[0].data;
-    if(rem&&typeof rem=='object'&&Object.keys(rem).length){const m=syMg(ST,rem);SYLOCAL.forEach(q=>{if(ST[q]!==undefined)m[q]=ST[q]});const rp=+rem.posT||0,newer=rp>(+ST.posT||0)||!ST.posT&&!ST.book&&rem.book;if(newer){['book','cl','cl1','cl0'].forEach(q=>{if(rem[q]!==undefined)m[q]=rem[q]});m.posT=rp||Date.now()}else if(ST.posT)m.posT=ST.posT;if(newer&&!X&&!S.conv&&!S.deck&&S.tab=='learn'&&S.view=='course'){try{S.book=m.book||S.book;if(S.book=='0')setLesson(m.cl0||201);else if(S.book=='1')setLesson(m.cl1||101);else if(S.book=='2')setLesson(m.cl||1);S.scrolled=0}catch(e){}}const ch=JSON.stringify(m)!=JSON.stringify(ST);ST=m;migrateDone();streakFix();useFreeze();if(ch){try{localStorage.setItem('l5sc',JSON.stringify(ST))}catch(e){}}if(ch&&!X&&!S.conv&&!S.deck)render()}
-    const w=await syApi('/rest/v1/progress',{m:'POST',h:{Prefer:'resolution=merge-duplicates,return=minimal'},b:Object.assign({user_id:SY.uid,data:ST,updated_at:new Date().toISOString()},SY.noem?{}:{email:SY.em||null})});
+    if(rem&&typeof rem=='object'&&Object.keys(rem).length){const bs=SYB(),m=bs?sy3(bs,ST,rem):syMg(ST,rem);if(bs)['theme','hap'].forEach(q=>{if(ST[q]!==undefined)m[q]=ST[q];else delete m[q]});SYLOCAL.forEach(q=>{if(ST[q]!==undefined)m[q]=ST[q]});if(!bs&&!ST.syid&&rem.syid&&rem.minGoal)m.minGoal=rem.minGoal /* a new phone takes the goal from the account */;if(ST.syid)m.syid=ST.syid;else delete m.syid;const rp=+rem.posT||0,newer=rp>(+ST.posT||0)||!ST.posT&&!ST.book&&rem.book;if(newer){['book','cl','cl1','cl0'].forEach(q=>{if(rem[q]!==undefined)m[q]=rem[q]});m.posT=rp||Date.now()}else if(ST.posT)m.posT=ST.posT;if(newer&&!X&&!S.conv&&!S.deck&&S.tab=='learn'&&S.view=='course'){try{S.book=m.book||S.book;if(S.book=='0')setLesson(m.cl0||201);else if(S.book=='1')setLesson(m.cl1||101);else if(S.book=='2')setLesson(m.cl||1);S.scrolled=0}catch(e){}}const ch=JSON.stringify(m)!=JSON.stringify(ST);ST=m;migrateDone();streakFix();useFreeze();if(ch){try{localStorage.setItem('l5sc',JSON.stringify(ST))}catch(e){}}if(ch&&!X&&!S.conv&&!S.deck)render()}
+    const sent=JSON.stringify(ST),w=await syApi('/rest/v1/progress',{m:'POST',h:{Prefer:'resolution=merge-duplicates,return=minimal'},b:Object.assign({user_id:SY.uid,data:ST,updated_at:new Date().toISOString()},SY.noem?{}:{email:SY.em||null})});
     if(!w.ok&&w.status==400&&!SY.noem){SY.noem=1}
-    if(w.ok){SY.last=Date.now();sySave();SYm=''}else SYm='Sync problem ('+w.status+')';
+    if(w.ok){SY.last=Date.now();sySave();SYm='';if(SY.uid===u0)try{const id=Date.now();localStorage.setItem('l5base',JSON.stringify({u:u0,id,d:JSON.parse(sent)}));ST.syid=id;localStorage.setItem('l5sc',JSON.stringify(ST))}catch(e){}}else SYm='Sync problem ('+w.status+')';
   }catch(e){SYm='Offline. Will sync later.'}finally{SYrun=null}})();
   return SYrun}
 function syLater(){if(!SY.rt)return;clearTimeout(SYtm);SYtm=setTimeout(syNow,4000)}
@@ -5487,11 +5498,14 @@ const ONDEV=/\/dev\//.test(location.pathname);
 const PREV=!/github\.io$/.test(location.hostname)&&location.protocol!='file:';
 if(PREV&&!SY.em)SY.em=ADMIN;
 const isDev=()=>PREV||!!SY.rt&&(SY.em||'').toLowerCase()==ADMIN&&(ONDEV||localStorage.getItem('mcdev')=='1');
+/* a guest without progress is asked for the level first; with progress he goes on in his book */
+function gStart(){if(!(ST.done||[]).length)ST.en=true;if(S.book!='0'&&S.book!='1'){S.book=ST.book=ST.lvl=='new'?'0':'1';setLesson(S.book=='0'?(ST.cl0||201):(ST.cl1||101))}save()}
 let GT={m:'in',dev:false,err:'',ok:'',busy:false,em:'',pw:'',show:false};
 /* ---------- account approval and per-user book access ---------- */
 const isAdminEm=()=>(SY.em||'').toLowerCase()==ADMIN;
-/* guest: trying the app without an account (only Book 1 Lesson 1 open, progress kept on this phone) */
-let TRIAL=0; /* account not approved yet: may already try the same first lesson as a guest */
+/* guest: trying the app without an account (Chinese Intro Lessons 1-3 and Book 1 Lesson 1 open, progress kept on this phone) */
+const GFREE=3,gMore=b=>!!b&&b[0]=='0'&&b[1]<GFREE;
+let TRIAL=0; /* account not approved yet: may already try the same lessons as a guest */
 const isGuest=()=>(!!SY.guest&&!SY.rt||!!TRIAL)&&!PREV&&!ONDEV;
 const BMAX={'0':TT0.length,'1':16,'2':16,'3':17};
 const DEFBOOKS=()=>({'0':{show:true,open:0},'1':{show:true,open:0},'2':{show:true,open:0},'3':{show:false,open:0}});
@@ -5525,9 +5539,9 @@ function gateHTML(){const d=GT.dev,m=GT.m;
   const pwbox=(ph,ac)=>`<div class="pwrap"><input id="gpw" class="syi" autocapitalize="none" autocorrect="off" spellcheck="false" type="${GT.show?'text':'password'}" autocomplete="${ac}" placeholder="${ph}" value="${esc(GT.pw)}"><button class="eye" data-act="geye" aria-label="${GT.show?'Hide password':'Show password'}">${GT.show?EYEX:EYE}</button></div>`;
   const msg=(GT.err?`<p class="gerr">${esc(GT.err)}</p>`:'')+(GT.ok?`<p class="gok">${esc(GT.ok)}</p>`:'');
   let body;
-  if(m=='promo')body=`<h2>Create a free account</h2><p class="muted">You are trying the app as a guest, so only <b>Book 1 · Lesson 1</b> is open. Create a free account to unlock the other lessons and books and keep your progress on every device.</p><button class="go" data-act="gtab" data-v="up">Create account</button><button class="go ghost" data-act="gtab" data-v="in" style="margin-top:8px">I have an account · Log in</button><button class="glink" data-act="gguest">Not now, keep trying</button>`;
+  if(m=='promo')body=`<h2>Create a free account</h2><p class="muted">You are trying the app as a guest, so only <b>Chinese Intro · Lessons 1–3</b> and <b>Book 1 · Lesson 1</b> are open. Create a free account to unlock the other lessons and books and keep your progress on every device.</p><button class="go" data-act="gtab" data-v="up">Create account</button><button class="go ghost" data-act="gtab" data-v="in" style="margin-top:8px">I have an account · Log in</button><button class="glink" data-act="gguest">Not now, keep trying</button>`;
   else if(m=='check')body=`<h2>One moment…</h2><p class="muted">Checking your account.</p>`;
-  else if(m=='wait')body=`<h2>Waiting for approval</h2><p class="muted">Thanks, <b>${esc(SY.em||'')}</b>! Your account is activated. The developer needs to approve it before you can start. You can close the app and come back later.</p>${msg}<button class="go" data-act="gwait">Check again</button><button class="go ghost" data-act="gtrial" style="margin-top:10px">Try Lesson 1 while you wait</button><button class="glink" data-act="syout">Log out</button>`;
+  else if(m=='wait')body=`<h2>Waiting for approval</h2><p class="muted">Thanks, <b>${esc(SY.em||'')}</b>! Your account is activated. The developer needs to approve it before you can start. You can close the app and come back later.</p>${msg}<button class="go" data-act="gwait">Check again</button><button class="go ghost" data-act="gtrial" style="margin-top:10px">Start while you wait</button><button class="glink" data-act="syout">Log out</button>`;
   else if(m=='declined')body=`<h2>Account not approved</h2><p class="muted">Sorry, <b>${esc(SY.em||'')}</b> was not approved for this app.</p><button class="glink" data-act="syout">Log out</button>`;
   else if(m=='sent')body=`<h2>Check your email</h2><p class="muted">We sent a link to <b>${esc(GT.em)}</b>. Open it on this device to ${GT.why=='reset'?'set a new password':'activate your account'} — the app will open and log you in.</p><button class="go ghost" data-act="gtab" data-v="in">Back to log in</button>`;
   else if(m=='forgot')body=`<h2>Forgot password</h2><p class="muted">Enter your email and we'll send you a link to set a new password.</p><input id="gem" class="syi" type="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email" placeholder="Email" value="${esc(GT.em||SY.draft||'')}">${msg}<button class="go" data-act="gforgot" ${GT.busy?'disabled':''}>${GT.busy?'Please wait…':'Send reset link'}</button><button class="glink" data-act="gtab" data-v="in">← Back to log in</button>`;
@@ -5596,7 +5610,12 @@ const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 const pick=(a,n)=>shuf(a).slice(0,n);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const HAN=/[㐀-鿿]+/g;
-function rb(s,force){s=String(s);if(!(force??ST.py))return s;return s.replace(/([「『（《]*)([\u3400-\u9fff]+)([，。！？、；：」』）》]*)/g,(m,op,run,pu)=>{const a=PYM[run]||[...run].map(c=>PYM[c]?PYM[c][0]:'');const r=[...run].map((c,i)=>a[i]?`<ruby>${c}<rt>${a[i]}</rt></ruby>`:c),nw=x=>`<span style="white-space:nowrap">${x}</span>`,k=r.length-1;if(op&&pu&&!k)r[0]=nw(op+r[0]+pu);else{if(op)r[0]=nw(op+r[0]);if(pu)r[k]=nw(r[k]+pu)}return r.join('')})}
+/* the reading on the word card, cut into syllables. A question about a word shows exactly this, also for characters with two readings (長 cháng / zhǎng) */
+const PSY=/(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?[aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+(?:ng(?![aeiouüāáǎàēéěèīíǐìōóǒòūúǔù])|n(?![aeiouüāáǎàēéěèīíǐìōóǒòūúǔù])|r(?![aeiouüāáǎàēéěèīíǐìōóǒòūúǔù]))?/gi;
+function wSyl(w){if(w.sy!==undefined)return w.sy;const m=String(w.p).split(/[\/;]/)[0].replace(/[()'’\-]/g,' ').match(PSY),n=[...w.h].length,q=PYM[w.h]||[...w.h].map(c=>PYM[c]?PYM[c][0]:''),k=x=>x.join('').toLowerCase().replace(/[^a-zà-ǿ]/g,'');return w.sy=m&&m.length==n&&/^[\u3400-\u9fff]+$/.test(w.h)&&k(m)!=k(q)?m:null}
+let WPY=null;function wpySet(e){WPY=null;if(!e||!['mc','match'].includes(e.type)||e.type=='mc'&&!(e.w&&['h2e','e2h','listen','pic','h2p'].includes(e.kind)))return;
+  const ws=e.type=='match'?e.ws:[e.w,...(e.kind=='h2e'||e.kind=='h2p'?[]:e.opts.map(o=>W.find(w=>w.h==o&&w.ls==e.w.ls&&w.l==e.w.l)||W.find(w=>w.h==o&&w.ls==e.w.ls)))];ws.forEach(w=>{if(w&&(WPY&&w.h in WPY)===false||w&&!WPY){const y=wSyl(w);if(y)(WPY=WPY||{})[w.h]=y}})}
+function rb(s,force){s=String(s);if(!(force??ST.py))return s;return s.replace(/([「『（《]*)([\u3400-\u9fff]+)([，。！？、；：」』）》]*)/g,(m,op,run,pu)=>{const a=WPY&&WPY[run]||PYM[run]||[...run].map(c=>PYM[c]?PYM[c][0]:'');const r=[...run].map((c,i)=>a[i]?`<ruby>${c}<rt>${a[i]}</rt></ruby>`:c),nw=x=>`<span style="white-space:nowrap">${x}</span>`,k=r.length-1;if(op&&pu&&!k)r[0]=nw(op+r[0]+pu);else{if(op)r[0]=nw(op+r[0]);if(pu)r[k]=nw(r[k]+pu)}return r.join('')})}
 const sayBtn=(t,cls)=>`<button class="say ${cls||''}" data-act="${cls=='slow'?'slow':'say'}" data-t="${esc(t)}" aria-label="${cls=='slow'?'Listen slowly':'Listen'}">${cls=='slow'?TURTLE:SAY}</button>`;
 const strip=s=>s.replace(/[，。！？、\s]/g,'');
 
@@ -5634,7 +5653,7 @@ let HZT=0;new MutationObserver(()=>{clearTimeout(HZT);HZT=setTimeout(hzFill,30)}
 const TTSFIX=[['叻','樂'],['牛肚','牛賭'],['櫛','節'],['煲','包'],['咖哩','嘎里'],['芥蘭','借蘭'],['蚵仔煎','鵝子煎']];const ttsFix=t=>TTSFIX.reduce((a,[x,y])=>a.split(x).join(y),String(t).replace(/@.*/,''));
 /* book audio clips (aud/L<n>.json: hanzi-only key -> base64 mp3) */
 /* the number after ?h= changes only when a voice file changes, so phones keep the files they have */
-const AHV={1:'40222d',2:'bc97f8',3:'2d447c',4:'94d9b7',5:'40f739',6:'647746',7:'9f804c',8:'c6c09f',9:'2b588a',10:'bd0715',11:'5ac56a',12:'d55e26',13:'9ed8a2',14:'4b803f',15:'b2fffb',16:'93e5dc',101:'4a526c',102:'002470',103:'c1ec02',104:'fffad5',105:'8d4378',106:'032981',107:'e8857b',108:'409609',109:'e33a6d',110:'09219a',111:'3fcd09',112:'625939',113:'ed0b2f',114:'12dc33',115:'4cca82',116:'f8cf9d',301:'2e764b',302:'bacbb2',303:'819004',304:'ed2d20',305:'dd2ce0',306:'904cb1',307:'f5d5cf',308:'b85664',309:'e6c680',310:'2f5a0c',311:'ff649d',312:'8a581c',313:'83addd',314:'739246',315:'f72f22',316:'6fc352',317:'8cc4cd',0:'8d061f',200:'aecb17',intro:'dc56a0'},audUrl=n=>'aud/'+(n=='intro'?n:'L'+n)+'.json?h='+(AHV[n]||'');
+const AHV={1:'40222d',2:'bc97f8',3:'2d447c',4:'94d9b7',5:'40f739',6:'647746',7:'9f804c',8:'c6c09f',9:'2b588a',10:'bd0715',11:'5ac56a',12:'d55e26',13:'9ed8a2',14:'4b803f',15:'b2fffb',16:'93e5dc',101:'4a526c',102:'002470',103:'c1ec02',104:'fffad5',105:'8d4378',106:'032981',107:'e8857b',108:'409609',109:'e33a6d',110:'09219a',111:'3fcd09',112:'625939',113:'ed0b2f',114:'12dc33',115:'4cca82',116:'f8cf9d',301:'2e764b',302:'bacbb2',303:'819004',304:'ed2d20',305:'dd2ce0',306:'904cb1',307:'f5d5cf',308:'b85664',309:'e6c680',310:'2f5a0c',311:'ff649d',312:'8a581c',313:'83addd',314:'739246',315:'f72f22',316:'6fc352',317:'8cc4cd',0:'4591f0',200:'76c63a',intro:'dc56a0'},audUrl=n=>'aud/'+(n=='intro'?n:'L'+n)+'.json?h='+(AHV[n]||'');
 const AUD={},AUDL=[0],AUDD={};let AEL=null;
 const akey=t=>String(t).replace(/[^\u3400-\u9fff]/g,'');
 const AUDP={}; /* files on their way */
@@ -5642,7 +5661,7 @@ function audGet(n){AUDD[n]=1;try{const p=AUDP[n]=fetch(audUrl(n)).then(r=>r.ok?r
 function audLoad(n){if(!AUDD[n])audGet(n)}
 /* the recording may still be loading, or be in another lesson's file: fetch it and wait a moment before using the device voice */
 let AFI=null;
-function sayWait(t){const k=akey(t);if(!k||AUD[k])return null;if(!AFI){AFI=new Map();W.forEach(w=>[w.h,w.x].forEach(x=>{const q=akey(x||'');if(q&&!AFI.has(q))AFI.set(q,sFile(w))}))}
+function sayWait(t){const k=akey(t);if(!k||AUD[k]||S.book=='0'&&AUD['I|'+k])return null;if(!AFI){AFI=new Map();W.forEach(w=>[w.h,w.x].forEach(x=>{const q=akey(x||'');if(q&&!AFI.has(q))AFI.set(q,sFile(w))}))}
   const f=AFI.get(k);if(f!=null)audLoad(f);const ps=Object.values(AUDP);return ps.length?Promise.race([f!=null&&AUDP[f]||Promise.all(ps),new Promise(r=>setTimeout(r,5000))]):null}
 AUDL.forEach(audGet);
 function stopClip(){try{if(AEL){AEL.onended=null;AEL.pause()}}catch(e){}}
@@ -5651,7 +5670,9 @@ let SGEN=0;
 const AMB='還得種地當假教長蚵仔',hk=w=>w.ls==202&&AUD[w.h+'@t']?w.h+'@t':w.h.length==1&&AMB.includes(w.h)?w.h+'@'+w.p:w.h;
 function rdOf(t,full){const k=akey(t);if(k.length!=1||!AMB.includes(k)||!full)return '';const m=(String(full).match(/[\u3400-\u9fff]+/g)||[]).find(r=>r.includes(k)),a=m&&PYM[m];return a?a[m.indexOf(k)]||'':m&&PYM[k]?PYM[k][0]:''}
 const rbT=(t,full)=>{const r=ST.py&&rdOf(t,full);return r?`<ruby>${esc(akey(t))}<rt>${r}</rt></ruby>`:rb(t)};
-function sayClip(t,rate,onend){const b=AUD[/[|@]/.test(t)&&AUD[t]?t:String(t).includes('|')?t:akey(t)];if(!b)return false;SGEN++;
+/* Chinese Intro words have their own recordings (I|word): one voice, one loudness, slow. The other books keep theirs */
+const iKey=t=>{const k='I|'+akey(t);return !/[|@]/.test(t)&&AUD[k]&&(S.book=='0'||!AUD[akey(t)]&&(say.w||!sayWait(t)))?k:''};
+function sayClip(t,rate,onend){const b=AUD[iKey(t)||(/[|@]/.test(t)&&AUD[t]?t:String(t).includes('|')?t:akey(t))];if(!b)return false;SGEN++;
   try{if(hasTTS())speechSynthesis.cancel()}catch(e){}stopClip();
   AEL=new Audio('data:audio/mpeg;base64,'+b);const r=rate||ST.rate||.9;AEL.playbackRate=r<.6?.8:Math.min(1.35,r*1.25);try{AEL.preservesPitch=true}catch(e){}
   if(onend)AEL.onended=onend;const pr=AEL.play();if(pr&&pr.catch)pr.catch(()=>{});return true}
@@ -5704,11 +5725,12 @@ const SP={};
 function sp(k){if(!SP[k]){SP[k]={i:0,a:[0,1,2].map(()=>{const a=new Audio('data:audio/mpeg;base64,'+SDATA[k]);a.preload='auto';a.setAttribute('playsinline','');return a})}}return SP[k]}
 function playS(k,v){try{if(!SDATA[k])return;const p=sp(k),a=p.a[p.i++%p.a.length];a.volume=v==null?1:v;a.currentTime=0;const r=a.play();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-['pointerdown','touchstart'].forEach(ev=>document.addEventListener(ev,function u(){if(!SDATA.pop&&!Object.keys(SDATA).length)return;Object.keys(SDATA).filter(k=>k!='open').forEach(k=>sp(k).a.forEach(a=>{a.muted=true;const r=a.play();if(r&&r.then)r.then(()=>{a.pause();a.currentTime=0;a.muted=false}).catch(()=>{a.muted=false})}));document.removeEventListener(ev,u)},{passive:true}));
+/* get the spare players ready on a tap, but not on the tap that plays the opening sound (that made phones crackle) */
+let SPR=0;['pointerdown','touchstart'].forEach(ev=>document.addEventListener(ev,function u(){if(SPR){document.removeEventListener(ev,u);return}if(!SDATA.pop&&!Object.keys(SDATA).length||document.getElementById('splash')||Date.now()-lastOpen<2500)return;SPR=1;Object.keys(SDATA).filter(k=>k!='open').forEach(k=>sp(k).a.forEach(a=>{a.muted=true;const r=a.play();if(r&&r.then)r.then(()=>{a.pause();a.currentTime=0;a.muted=false}).catch(()=>{a.muted=false})}));document.removeEventListener(ev,u)},{passive:true}));
 /* low-latency engine: clips decoded once, started the instant a finger touches */
 let TC;const BUF={};let lastOpen=0;
 try{TC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){TC=null}
-function sndLoad(n){fetch('snd.json?h=2c6784a1').then(r=>r.ok?r.json():Promise.reject()).then(j=>{Object.assign(SDATA,j);if(TC)Object.keys(SDATA).forEach(k=>{try{const bin=atob(SDATA[k]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+function sndLoad(n){fetch('snd.json?h=53dc0fb3').then(r=>r.ok?r.json():Promise.reject()).then(j=>{Object.assign(SDATA,j);if(TC)Object.keys(SDATA).forEach(k=>{try{const bin=atob(SDATA[k]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
     const r=TC.decodeAudioData(u.buffer,b=>{BUF[k]=b},()=>{});if(r&&r.catch)r.catch(()=>{})}catch(e){}})}).catch(()=>{if(n<6)setTimeout(()=>sndLoad(n+1),4000)})}
 sndLoad(0);
 /* little synth sound effects for the intro slides */
@@ -5989,14 +6011,14 @@ window.__sl=!!ST.book&&ST.book!='3';setLesson(ST.book=='0'?(ST.cl0||201):(ST.boo
 const S={tab:'learn',sc:(ST.book=='3'?'3':'1'),gv:'path',conv:null,view:'course',book:ST.book||'1'};
 let X=null;
 /* auto update: if the site has a newer build, reload to it (not during a lesson or on the login screen) */
-const BUILD='d2a54845';let VCt=0;
+const BUILD='d3bdf466';let VCt=0;
 function vcheck(){if(!/github\.io$/.test(location.hostname)||Date.now()-VCt<60000)return;VCt=Date.now();
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b==BUILD)return;
     let tried='';try{tried=sessionStorage.getItem('vcb')||''}catch(e){}if(tried==j.b)return;
     const go=()=>{try{sessionStorage.setItem('vcb',j.b);save()}catch(e){}location.replace(location.pathname+'?v='+j.b)};
     const busy=()=>X||S.conv||S.deck||S.ck||document.getElementById('gate')||/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'');
     if(busy()){const t=setInterval(()=>{if(!busy()){clearInterval(t);go()}},3000)}else go()}).catch(()=>{})}
-if('serviceWorker' in navigator&&(/github\.io$/.test(location.hostname)||window.__sw))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{let k='';try{k=localStorage.getItem('mcsw2')||''}catch(e){}if(k)return;/* first visit: put the voices that are already here into the offline copy */setTimeout(()=>{if(!navigator.serviceWorker.controller)return;[BSH,'snd.json?h=2c6784a1'].forEach(u=>fetch(u).catch(()=>{}));Object.keys(AUDD).filter(n=>AUDD[n]).forEach(n=>fetch(audUrl(n)).catch(()=>{}));try{localStorage.setItem('mcsw2','1')}catch(e){}},5000)}).catch(()=>{})});
+if('serviceWorker' in navigator&&(/github\.io$/.test(location.hostname)||window.__sw))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{let k='';try{k=localStorage.getItem('mcsw2')||''}catch(e){}if(k)return;/* first visit: put the voices that are already here into the offline copy */setTimeout(()=>{if(!navigator.serviceWorker.controller)return;[BSH,'snd.json?h=53dc0fb3'].forEach(u=>fetch(u).catch(()=>{}));Object.keys(AUDD).filter(n=>AUDD[n]).forEach(n=>fetch(audUrl(n)).catch(()=>{}));try{localStorage.setItem('mcsw2','1')}catch(e){}},5000)}).catch(()=>{})});
 setTimeout(vcheck,2500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')vcheck()});
 const app=document.getElementById('app'),sesEl=document.getElementById('ses');
 
@@ -6108,8 +6130,7 @@ function check(){
 }
 /* Bao cheers between questions for 3, 5, 8, 10 (then every 5) in a row */
 const CHEER_N={3:'3 in a row! You’re on a roll!',5:'5 in a row! Amazing!',8:'8 in a row! You really know this!',10:'10 in a row! You’re unstoppable!'};
-let CHT=0;
-function cheerShow(t){X.cheerNow=t;try{fire('cheer')}catch(e){}setTimeout(()=>{try{confetti()}catch(e){}},150);clearTimeout(CHT);const x0=X;X.show3=B3==2&&!lbQuiet.matches;X.shown=0;CHT=setTimeout(()=>{if(X===x0&&X.cheerNow)cheerGo()},X.show3?4600:2800)}
+function cheerShow(t){X.cheerNow=t;try{fire('cheer')}catch(e){}setTimeout(()=>{try{confetti()}catch(e){}},150);X.show3=B3==2&&!lbQuiet.matches;X.shown=0}
 /* the live 3D Bao (bao3d.js, made with three.js) sits beside the question; a run of right answers gives him a show, another one each time. Loaded quietly when a lesson starts */
 let B3=0;function load3(){if(B3)return;B3=1;const s=document.createElement('script');s.src='bao3d.js?h=3b460e28';s.async=true;s.onload=()=>{const go=()=>{try{BAO3D.warm();B3=2;lbLive()}catch(e){B3=3}};window.requestIdleCallback?requestIdleCallback(go,{timeout:1500}):setTimeout(go,300)};s.onerror=()=>{B3=3;setTimeout(()=>{B3=0},30000);s.remove()};document.head.appendChild(s)}
 function show3(){const el=sesEl.querySelector('.funw');if(!el)return;try{if(X.shown)return void BAO3D.into(el);X.shown=1;let n=0;try{n=+localStorage.getItem('baoShow')||0;localStorage.setItem('baoShow',n+1)}catch(e){n=X.streak}BAO3D.play(el,BAO3D.shows[n%3],outfitNow())}catch(e){B3=3;X.show3=0;el.outerHTML=`<div class="fixm">${bao('cheer','hop p-love',0,'joy3')}</div>`}}
@@ -6119,7 +6140,9 @@ document.addEventListener('baoslow',()=>{B3off=1;lbOff()});document.addEventList
 function lbLive(){const el=LB.el;if(B3!=2||B3off||lbQuiet.matches||!el||!el.isConnected||X&&X.cheerNow)return;try{let w=el.parentNode;if(!w.classList.contains('blw')){const n=document.createElement('span');n.className='blw';w.insertBefore(n,el);n.appendChild(el);w=n}const c=getComputedStyle(el),W=Math.round((parseFloat(c.width)||120)*1.06),H=Math.round(W*112/120);BAO3D.live(w,W,H,el.dataset.s,outfitNow());w.classList.add('on')}catch(e){B3off=1;lbOff()}}
 const lbIsLive=()=>B3==2&&!B3off&&LB.el&&LB.el.parentNode.classList.contains('on');
 
-function cheerGo(){clearTimeout(CHT);if(!X||!X.cheerNow)return;X.cheerNow=null;if(X.i<X.q.length)enter();renderSes()}
+/* a new page takes no tap in its first half second, so a quick second tap cannot skip it. The moment of the tap itself counts, also when a slow phone handles it late */
+let PGT=0,TAPT=0;const tooSoon=(t=PGT,ms=500)=>!window.__rb&&TAPT-t<ms,pgNow=()=>{PGT=performance.now();requestAnimationFrame(()=>{PGT=performance.now()})};
+function cheerGo(){if(!X||!X.cheerNow)return;X.cheerNow=null;if(X.i<X.q.length)enter();renderSes()}
 function cont(){hush();if(X.tip){X.tip=0;ST.tipn=(ST.tipn||0)+1;save()}X.i++;{const nx=X.q[X.i];if(nx&&(nx.type=='slide'||nx.type=='movie'))setTimeout(()=>slideAudio(nx),120)}if(X.q[X.i]&&X.q[X.i].retry&&!X.fixShown){X.fixShown=1;X.cheer=null;X.q.splice(X.i,0,{type:'fix'})}
   if(X.i<X.q.length&&X.cheer){const t=X.cheer;X.cheer=null;cheerShow(t);renderSes();return}
   X.cheer=null;if(X.i<X.q.length)enter();else{sesDone();if(X.end.ok){SND.win();setTimeout(confetti,120)}else fire('pop')}renderSes()}
@@ -6141,7 +6164,7 @@ function sesDone(){if(!X||X.end)return;
   if(nd&&nd.kind=='final'){E.test=1;const others=PT.every(x=>x.id==id||ST.done.includes(x.id));if(acc>=90)PT.forEach(x=>{if(!ST.done.includes(x.id))ST.done.push(x.id)});else if(!others&&!E.was){E.ok=false;E.need=90}}
   if(id&&E.ok&&!ST.done.includes(id))ST.done.push(id);
   if(nd&&E.ok&&(nd.kind=='unit'||nd.kind=='sent')&&nd.g!=null&&!ST.done.includes('g'+nd.g))ST.done.push('g'+nd.g);
-  E.full=!f0&&full();if(bk){E.bk=bk;if(E.ok&&!E.was)E.next=nextOf(nd);if(E.full){const ns=bookSteps(bk[0]);E.book=bk[0]!='3'&&ns.every(x=>ST.done.includes(x.id));E.promo=isGuest()}}
+  E.full=!f0&&full();if(bk){E.bk=bk;if(E.ok&&!E.was)E.next=nextOf(nd);if(E.full){const ns=bookSteps(bk[0]);E.book=bk[0]!='3'&&ns.every(x=>ST.done.includes(x.id));E.promo=isGuest()&&!gMore(bk)}}
   E.miss=[...new Map(X.q.filter(e=>e.retry&&e.w&&W[e.w.id]).map(e=>[e.w.id,e.w])).values()].slice(0,4);
   const xp=X.xp+(id||X.review?5+Math.floor(Math.random()*11):0);addXP(xp);E.xp=xp;
   ST.stat.lessons++;if(acc==100)ST.stat.perfect++;ev('lesson',1);if(acc>=90)ev('perfect',1);
@@ -6157,7 +6180,7 @@ function toCur(){setTimeout(()=>{if(X||S.tab!='learn')return;const e=document.ge
 function goLesson(b,n){if(S.book!=b)A.book({v:b});if(b=='3')S.topic=tpOf(n)[0].k;A.openl({v:n})}
 function endView(){const E=X.end,nx=E.next,pct=E.of?Math.round(100*Math.min(E.got,E.of)/E.of):E.acc,near=E.need==90?pct>=80:E.got>=E.need-(E.of>10?3:1);
   const T=!E.ok?(near?'So close!':'Good try!'):E.book?'You finished the book!':E.full&&X.nodeId!='B0_test'?(E.bk[0]=='3'?'Lesson complete!':`Lesson ${E.bk[1]} complete!`):X.ck?'Round complete!':E.need||E.test?'Test passed!':pct==100?'Perfect!':pct>=85?'Great work!':pct>=60?'Well done!':'Step complete!';
-  const sub=!E.ok?(E.need==90?`You got ${pct}%. Score 90% to skip the steps, or learn them one by one.`:`${E.got} of ${E.of} right the first time. You need ${E.need}.`):E.book?`${BOOKS.find(b=>b.id==E.bk[0]).n}: every step is done. 恭喜！`:E.promo?(TRIAL?'Lesson 2 opens as soon as your account is approved.':'Create a free account to open Lesson 2. Your progress comes with you.'):E.full&&E.bk[0]=='3'?`“${lesName(...E.bk)}” is done.`:'';
+  const sub=!E.ok?(E.need==90?`You got ${pct}%. Score 90% to skip the steps, or learn them one by one.`:`${E.got} of ${E.of} right the first time. You need ${E.need}.`):E.book?`${BOOKS.find(b=>b.id==E.bk[0]).n}: every step is done. 恭喜！`:E.promo?(TRIAL?`Lesson ${E.bk[1]+1} opens as soon as your account is approved.`:`Create a free account to open Lesson ${E.bk[1]+1}. Your progress comes with you.`):E.full&&E.bk[0]=='3'?`“${lesName(...E.bk)}” is done.`:'';
   const box=(l,v,c,suf,pre)=>`<div class="box" style="--c:${c}"><p>${l}</p><b>${pre||''}<span class="cup" data-n="${v}">${v}</span>${suf||''}</b></div>`;
   const miss=E.miss.length&&(!E.ok||pct<100)?`<div class="misw"><small>Look at these again</small>${E.miss.map(w=>`<div class="wl"><span class="h">${w.h}</span><span class="m"><span class="p">${w.p}</span><br>${esc(w.e.replace(/\s*\(M:[^)]*\)/,''))}</span>${sayBtn(hk(w))}</div>`).join('')}</div>`:'';
   const b1=!E.ok?['again','Try again']:E.promo&&!TRIAL?['gsignup','Create a free account']:nx?['nextgo',nx.step?`<small>${nx.ft?'Next':'Next step'}</small>${esc(nx.lab)}`:nx.nb?`<small>Next book</small>${esc(BOOKS.find(b=>b.id==nx.book).n)}`:`<small>Next lesson</small>${esc(nx.lab)}`]:['finish','Continue'];
@@ -6278,7 +6301,7 @@ const BCOV={'1':['時代華語','一'],'2':['時代華語','二'],'3':['工地',
 function ringSvg(pc,sz){const r=(sz-8)/2,c=2*Math.PI*r;return `<svg class="rg" width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="6"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pc/100)}" transform="rotate(-90 ${sz/2} ${sz/2})"/></svg>`}
 function menuView(){
   return `<div class="dim" data-act="menu"></div><aside class="drawer"><div class="dh" style="justify-content:flex-end;margin-bottom:4px"><button class="x" data-act="menu" aria-label="Close">${IC.cross}</button></div><div class="bks">${BOOKS.filter(b=>bookShown(b.id)).map(b=>{const soon=false,on=S.book==b.id,pc=bookPct(b.id)||0,ic={0:'入',1:'一',2:'二',3:'題'}[b.id];
-    return `<button class="bk3 ${on?'on':''} ${soon?'soon':''}" data-act="book" data-v="${b.id}" style="--g1:${{0:"#ff9ab8",1:"#7cc8f6",2:"#ffc35c",3:"#8fd1a5"}[b.id]};--g2:${{0:"#e0567f",1:"#3a9fd8",2:"#e8941a",3:"#4fa06b"}[b.id]}"><span class="bi">${ic}</span><span class="bt"><b>${b.n}</b><small>${(()=>{const v=vocabStat(b.id);return v?`<em class="vw">${v[0]}</em>/${v[1]} words studied`:"16 lessons · coming soon"})()}</small>${soon?``:`<span class="bb"><span class="bar"><i style="width:${pc}%"></i></span><em>${pc}%</em></span>`}</span>${on?`<span class="ok">${IC.check}</span>`:''}</button>`}).join('')}</div><div class="thm"><small>Appearance</small><div class="seg">${[["auto","Auto"],["light","☀️ Light"],["dark","🌙 Dark"]].map(([k,l])=>`<button class="${(ST.theme||"auto")==k?"on":""}" data-act="theme" data-v="${k}">${l}</button>`).join("")}</div></div>${isDev()?`<div style="margin-top:16px;display:flex;flex-direction:column;gap:8px"><button class="go" data-act="admin">Admin · users${ADM.pend>0?` <span class="admn">${ADM.pend}</span>`:''}</button><button class="go ghost" data-act="devout">Leave developer mode</button></div>`:''}${PREV?`<div class="macct"><small>Claude preview · no login</small><b>${ADMIN}</b></div>`:''}${isGuest()&&TRIAL?`<div class="macct"><small>Waiting for approval</small><b>Only Book 1 · Lesson 1 is open</b><button class="go" data-act="gwait">Check again</button></div>`:isGuest()?`<div class="macct"><small>Trying without an account</small><b>Only Book 1 · Lesson 1 is open</b><button class="go" data-act="gsignup">Create a free account</button></div>`:''}${SY.rt?`<div class="macct"><small>Logged in as</small><b>${esc(SY.em||'')}</b><button class="go ghost" data-act="syout">Log out</button></div>`:''}</aside>`;
+    return `<button class="bk3 ${on?'on':''} ${soon?'soon':''}" data-act="book" data-v="${b.id}" style="--g1:${{0:"#ff9ab8",1:"#7cc8f6",2:"#ffc35c",3:"#8fd1a5"}[b.id]};--g2:${{0:"#e0567f",1:"#3a9fd8",2:"#e8941a",3:"#4fa06b"}[b.id]}"><span class="bi">${ic}</span><span class="bt"><b>${b.n}</b><small>${(()=>{const v=vocabStat(b.id);return v?`<em class="vw">${v[0]}</em>/${v[1]} words studied`:"16 lessons · coming soon"})()}</small>${soon?``:`<span class="bb"><span class="bar"><i style="width:${pc}%"></i></span><em>${pc}%</em></span>`}</span>${on?`<span class="ok">${IC.check}</span>`:''}</button>`}).join('')}</div><div class="thm"><small>Appearance</small><div class="seg">${[["auto","Auto"],["light","☀️ Light"],["dark","🌙 Dark"]].map(([k,l])=>`<button class="${(ST.theme||"auto")==k?"on":""}" data-act="theme" data-v="${k}">${l}</button>`).join("")}</div></div>${isDev()?`<div style="margin-top:16px;display:flex;flex-direction:column;gap:8px"><button class="go" data-act="admin">Admin · users${ADM.pend>0?` <span class="admn">${ADM.pend}</span>`:''}</button><button class="go ghost" data-act="devout">Leave developer mode</button></div>`:''}${PREV?`<div class="macct"><small>Claude preview · no login</small><b>${ADMIN}</b></div>`:''}${isGuest()&&TRIAL?`<div class="macct"><small>Waiting for approval</small><b>Open: Chinese Intro 1–3 and Book 1 · Lesson 1</b><button class="go" data-act="gwait">Check again</button></div>`:isGuest()?`<div class="macct"><small>Trying without an account</small><b>Open: Chinese Intro 1–3 and Book 1 · Lesson 1</b><button class="go" data-act="gsignup">Create a free account</button></div>`:''}${SY.rt?`<div class="macct"><small>Logged in as</small><b>${esc(SY.em||'')}</b><button class="go ghost" data-act="syout">Log out</button></div>`:''}</aside>`;
 }
 
 const ckWords=k=>W.filter(w=>w.ls>=4*k-3&&w.ls<=4*k&&LES[w.ls]);
@@ -6365,8 +6388,9 @@ function renderSes(){
   const pbC=[X.streak>=5?'hot':'',pbW>=100?'done':'',pbNew&&pbW>pbFrom?'up':'',pbNew&&X.fb&&!pbOk?'bad':''].join(' ');PB.k=pbK;PB.w=pbW;
   const pbS=w=>`width:${Math.max(3,w)}%;--gs:${(10000/Math.max(3,w)).toFixed(1)}%`;
   requestAnimationFrame(()=>{const i=sesEl.querySelector('.pbar i');if(i&&pbFrom!==pbW)i.setAttribute('style',pbS(pbW))});
-  const nq=X.i>0&&!(SEEN.x===X&&SEEN.k===[X.i,!!X.cheerNow].join());seenOld();
-  sesEl.innerHTML=`<div class="ses${en}"><div class="wrap sh"><button class="x" data-act="quit" aria-label="Quit">${IC.cross}</button><div class="pbar ${pbC}"><i style="${pbS(pbFrom===pbW?pbW:pbFrom)}"><b class="ph"></b></i></div><span class="cnt2">${Math.min(X.i+1,X.q.length)}/${X.q.length}</span>${X.streak>=5?`<span class="combo">×2</span>`:''}${timerPill()}${gearBtn()}</div><div class="sbody"><div class="wrap${nq?' qin':''}">${X.cheerNow?`<div class="fixv cheerv" data-act="cheergo"><div class="fixb">${esc(X.cheerNow)}</div>${X.show3?'<div class="funw"></div>':`<div class="fixm">${bao('cheer','hop p-love',0,'joy3')}</div>`}</div>`:X.q[X.i]&&X.q[X.i].retry?`<div class="pmk"><span>↻</span>Previous mistake</div>`:''}${X.cheerNow?'':exView(X.q[X.i])}</div></div>${X.cheerNow?`<div class="foot"><div class="wrap"><button class="go" data-act="cheergo">Continue</button></div></div>`:footer()}</div>`;
+  wpySet(X.cheerNow?null:X.q[X.i]);
+  const nq=X.i>0&&!(SEEN.x===X&&SEEN.k===[X.i,!!X.cheerNow].join());if(!(SEEN.x===X&&SEEN.k===[X.i,!!X.cheerNow].join()))pgNow();seenOld();
+  sesEl.innerHTML=`<div class="ses${en}"><div class="wrap sh"><button class="x" data-act="quit" aria-label="Quit">${IC.cross}</button><div class="pbar ${pbC}"><i style="${pbS(pbFrom===pbW?pbW:pbFrom)}"><b class="ph"></b></i></div><span class="cnt2">${Math.min(X.i+1,X.q.length)}/${X.q.length}</span>${X.streak>=5?`<span class="combo">×2</span>`:''}${timerPill()}${gearBtn()}</div><div class="sbody"><div class="wrap${nq?' qin':''}">${X.cheerNow?`<div class="fixv cheerv" data-act="cheergo"><div class="fixb">${esc(X.cheerNow)}</div>${X.show3?'<div class="funw"></div>':`<div class="fixm">${bao('cheer','hop p-love',0,'joy3')}</div>`}</div>`:X.q[X.i]&&X.q[X.i].retry?`<div class="pmk"><span>↻</span>Previous mistake</div>`:''}${X.cheerNow?'':exView(X.q[X.i])}</div></div>${X.cheerNow?`<div class="foot"><div class="wrap"><button class="go" data-act="cheergo">Continue</button></div></div>`:footer()}</div>`;WPY=null;
   seenNew();if(X.fb)fbStay();if(X.cheerNow&&X.show3)show3();load3();
   if(S.txt){const q=X.q.find(q=>q.type=='read'&&STORY[q.k].text);if(q){const d=document.createElement('div');d.innerHTML=`<div class="dim" data-act="txtx" style="z-index:44"></div><div class="sheet txts"><div class="grab"></div><h3>${esc(STORY[q.k].t.split(': ')[1]||'Text')}</h3><div class="reading">${STORY[q.k].text.map(l=>`<p class="zh rdl" style="font-size:20px;line-height:1.85;margin:0 0 4px">${rbW(l[0])}</p>${ST.en?`<p class="tr" style="margin:0 0 10px">${esc(l[1])}</p>`:''}`).join('')}</div><button class="go" data-act="txtx">Back to the question</button></div>`;sesEl.appendChild(d)}else S.txt=0}
 }
@@ -6628,7 +6652,7 @@ function upic(nd){if(nd.kind=='sent'){const q=sentPic(nd);if(q)return q}const ks
   if(ks[nd.kind])return ks[nd.kind];if(nd.ic=='text')return '💬';if(nd.ic=='chat')return '🗣️';if(nd.ic=='test')return '📝';
   const t=String(nd.t||'').toLowerCase();if(/dialog/.test(t))return '💬';if(/grammar/.test(t))return '✏️';if(/read/.test(t))return '📖';return null}
 const uico=nd=>{const m=MPI[nd.id]||(nd.kind=='story'?MPI.story:nd.kind=='parttest'||nd.kind=='gramtest'||nd.kind=='b0test'?MPI.test:null);if(m)return `<span class="upe mi">${m}</span>`;const p=upic(nd);return p?`<span class="upe">${p}</span>`:uicoOld(nd)};const uicoOld=nd=>nd.kind=='conv'?`<svg viewBox="0 0 24 24" fill="currentColor">${UGLY.talk}</svg>`:UIC[nd.id]?`<svg viewBox="0 0 24 24" fill="currentColor">${UGLY[UIC[nd.id]]}</svg>`:(IC[nd.ic]||IC.words);
-const needLvl=()=>!isGuest()&&!PREV&&!isDev()&&!isAdminEm()&&!!SY.rt&&!!SY.last&&ST.lvl==null&&!(ST.done||[]).length;
+const needLvl=()=>!PREV&&!isDev()&&!isAdminEm()&&(isGuest()||!!SY.rt&&!!SY.last)&&ST.lvl==null&&!(ST.done||[]).length;
 function lvlView(){if(S.askGoal)return `<div class="wrap center lvlq" style="padding-top:36px">${bao('cheer')}<h1 style="margin:14px 0 6px;font-size:28px">How long each day?</h1><p class="muted" style="margin:0 0 22px">A few minutes every day work best. You can change this later.</p>${[[5,'5 minutes','Easy'],[10,'10 minutes','Regular'],[15,'15 minutes','Serious']].map(([v,a,b])=>`<button class="lvlb row" data-act="lvlgoal" data-v="${v}"><b>${a}</b><small>${b}</small></button>`).join('')}</div>`;
   return `<div class="wrap center lvlq" style="padding-top:36px">${bao('happy','hop')}<h1 style="margin:14px 0 6px">Welcome! 歡迎！</h1><p class="muted" style="margin:0 0 22px">Have you studied Chinese before?</p>
 <button class="lvlb" data-act="lvlno"><b>No, I'm new to Chinese</b><small>Start with Chinese Intro: tones, hello, numbers and first words</small></button>
@@ -6801,7 +6825,7 @@ function doodles(si,t0,t1){const h=t1-t0,w=230,left=si%2==0;
   return `<div class="dwrap ud${si%2}"><svg class="bigart" data-t0="${t0}" viewBox="0 0 210 200" style="top:${t0+Math.max(60,h*.32)}px;${left?'left:-26px':'right:-30px'};width:${w}px;height:${w*200/210}px">${UVS!=null?(BIGARTB['s'+UVS]||BIGARTB[104])[0]:(BIGARTB[CL]||(CL==2?BIGART2:BIGART))[si%2]}</svg>${hills}</div>`}
 const BTEN={'31':'I Want to Rent a House','32':'Renting Is Not Easy','41':'The Night Market Is Fun','42':'Night Markets in Taiwan','1':'Welcome to My Home','2':'Happy Community','61':'Let\'s Go to KTV!','62':'KTV in Taiwan','71':'By Train to Hualien','72':'Booking Tickets Online','81':'Stickers for a Snoopy','82':'The Korean Wave','91':'Are You Afraid of Exams?','92':'Ryosuke\'s Student Life','101':'Let\'s Work Out after Class!','102':'Exercise Is Good for You','161':'Friends from All Over the World','162':'The Lively World Culture Day','151':'The Thing that Confucius Did Not Know','152':'The Greatest Teacher of China: Confucius','141':'Fish on the Dish, Abundance Year after Year','142':'Here Comes Nian','131':'I Want to Buy a Laptop','132':'Buying a Laptop at Guanghua Digital Plaza','121':'A Small Clerk? A Big Boss?','122':'A Letter of Self-recommendation','111':'Which Club Would You Like to Join?','112':'How Club Activities Changed Ryosuke','1011':'The New Classmate','1012':'Self-introduction','1021':'What Time Do You Go to School?','1022':'Happy Birthday','1031':'Buying Birthday Gifts','1032':'Buying Gifts','1041':'Coffee or Tea?','1042':'Ordering Food','1051':'Afternoon Tea','1052':'Where Is My Wallet?','1161':'Traveling in Taiwan','1162':'Back from the Trip','1151':'The Chinese Animal Zodiac','1152':'The Lantern Festival','1141':'New Year\'s Eve Celebration','1142':'At Yiwen\'s Home','1131':'Get on the Internet with a Cell Phone','1132':'At the Museum','1121':'What Job Do You Want to Do?','1122':'Working at a Bakery','1111':'How Did You Meet Each Other?','1112':'Should She Meet Him?','1101':'Many People Got Colds Recently','1102':'At the Doctor\'s','1091':'My Chinese Class','1092':'Studying for the Midterm','1081':'This Skirt Is Very Beautiful','1082':'At the Department Store','1071':'How Do We Get to the Hotel?','1072':'Let\'s Take the MRT','1061':'Let\'s Play Tennis This Weekend!','1062':'Going Cycling','11':'Meeting New Friends','12':'Meeting for the First Time','21':'I Have to Do Housework','22':'I Want to Live in a Clean Place'};
 /* a finished lesson shows the way to the next one */
-function nextBar(site){const b=site?'3':CL>200?'0':CL>100?'1':'2',n=site?SITE()+1:CL%100,P_=pathOf(b,n),nx=P_.length?nextOf(P_[P_.length-1]):null;if(!nx||nx.step&&!nx.ft||isGuest())return '';if(nx.ft)return `<div class="nlb"><button class="go nx" data-act="node" data-id="B0_test"><small>Next</small>Final test</button></div>`;
+function nextBar(site){const b=site?'3':CL>200?'0':CL>100?'1':'2',n=site?SITE()+1:CL%100,P_=pathOf(b,n),nx=P_.length?nextOf(P_[P_.length-1]):null;if(!nx||nx.step&&!nx.ft||isGuest()&&!gMore([b,n]))return '';if(nx.ft)return `<div class="nlb"><button class="go nx" data-act="node" data-id="B0_test"><small>Next</small>Final test</button></div>`;
   return `<div class="nlb"><button class="go nx" data-act="nlgo" data-b="${nx.book}" data-v="${nx.n}"><small>${nx.nb?'Next book':'Next lesson'}</small>${esc(nx.nb?BOOKS.find(x=>x.id==nx.book).n:nx.lab)}</button></div>`}
 function unitView(site){
   UVS=site?SITE():null;if(site)try{audLoad(301+SITE())}catch(e){}
@@ -6853,7 +6877,7 @@ const lesDone=n=>!!(LES[n]&&LES[n].PATH.length&&LES[n].PATH.every(x=>(ST.done||[
 const b1Done=()=>B1N.every(n=>lesDone(n));
 const wait2=()=>!isDev()&&!!ACCB('2').after1&&!b1Done()&&!Array.from({length:B2X},(_,i)=>i+1).some(n=>LES[n]&&LES[n].PATH.some(x=>(ST.done||[]).includes(x.id)));
 const needBasic=()=>!isDev()&&!isGuest()&&ST.lvl=='new'&&!ST.basicPass;
-const unl0=n=>!isGuest()&&n>=1&&n<=B0N.length&&(isDev()||n<=ACCB('0').open||n==1||lesDone(200+n-1)||!!(LES[200+n]&&LES[200+n].PATH.some(x=>(ST.done||[]).includes(x.id))));
+const unl0=n=>n>=1&&n<=(isGuest()?GFREE:B0N.length)&&(isDev()||n<=ACCB('0').open||n==1||lesDone(200+n-1)||!!(LES[200+n]&&LES[200+n].PATH.some(x=>(ST.done||[]).includes(x.id))));
 const unl2=n=>!isGuest()&&n>=1&&n<=B2X&&(isDev()||n<=ACCB('2').open||!wait2()&&!needBasic()&&(n==1||lesDone(n-1)||!!(LES[n]&&LES[n].PATH.some(x=>(ST.done||[]).includes(x.id)))));
 function seqOf(n){const h=x=>x.id==n.id;for(const k in LES){const L=LES[k];if(L.PARTS.some(P=>P.steps.some(h)))return L.PARTS.flatMap(P=>P.steps)}const P3=PARTS3.find(P=>P.steps.some(h));return P3?P3.steps:null}
 function lesBookOf(n){if(n.id=='B0_test')return ['0',FTN];const h=x=>x.id==n.id;for(const k in LES){if(LES[k].PARTS.some(P=>P.steps.some(h)))return +k>200?['0',+k-200]:+k>100?['1',+k-100]:['2',+k]}const i=PARTS3.findIndex(P=>P.steps.some(h));return i>=0?['3',i+1]:null}
@@ -6955,7 +6979,7 @@ const A={
   contgo:d=>{A.openl(d);if(S.view!='lesson')return;const b=S.book,P_=pathOf(b,+d.v),st=P_.find(x=>!ST.done.includes(x.id));if(st&&P_.some(x=>ST.done.includes(x.id))&&stepOpen(st))A.node({id:st.id})},
   course:()=>{S.view='course';S.scrolled=0},nlgo:d=>goLesson(d.b,+d.v),
   menu:()=>{S.menu=!S.menu;},
-  book:d=>{if(isGuest()&&d.v!='1'){S.menu=false;GT.m=TRIAL?'wait':'promo';gateShow();return}S.book=d.v;ST.book=d.v;ST.posT=Date.now();if(d.v=='0'){setLesson(ST.cl0||201);S.sc='all'}else if(d.v=='1')setLesson(ST.cl1||101);else if(d.v=='2'&&CL>100)setLesson(ST.cl||1);save();S.menu=false;S.view='course';S.tab='learn';S.scrolled=0;S.part=null;S.sc=d.v=='3'?'3all':'1';scrollTo(0,0)},
+  book:d=>{if(isGuest()&&d.v!='1'&&d.v!='0'){S.menu=false;GT.m=TRIAL?'wait':'promo';gateShow();return}S.book=d.v;ST.book=d.v;ST.posT=Date.now();if(d.v=='0'){setLesson(ST.cl0||201);S.sc='all'}else if(d.v=='1')setLesson(ST.cl1||101);else if(d.v=='2'&&CL>100)setLesson(ST.cl||1);save();S.menu=false;S.view='course';S.tab='learn';S.scrolled=0;S.part=null;S.sc=d.v=='3'?'3all':'1';scrollTo(0,0)},
   fabconv:()=>{S.conv={d:S.book=='3'?[2,DIALS.s2,DIALS.s3,DIALS.s4,DIALS.s5,DIALS.s6,DIALS.s7,DIALS.s8,DIALS.s9,DIALS.s10,DIALS.s11,DIALS.s12,DIALS.s13,DIALS.s14][SITE()]:LES[CL].dl[0],cur:null,anim:1}},
   fablisten:()=>{startSession(lessonListen(S.book=='3'?SSC[SITE()]:'all',10),'Listening',null)},
   fabcards:()=>{S.deck={ids:(S.book=='3'?SVV():P.all).map(w=>w.id),i:0,flip:false,anim:1}},
@@ -6968,12 +6992,12 @@ const A={
   clk:d=>{ST.click=d.v;save();if(d.v!='off')fire('c'+d.v,1)},
   gear:()=>{S.gear=!S.gear;},
   syin:()=>syGo('in'),syup:()=>syGo('up'),
-  gguest:()=>{own('');SY.guest=1;sySave();GT.m='in';GT.err='';gateHide();if(!(ST.done||[]).length)ST.en=true;if(S.book!='1'){S.book='1';ST.book='1';setLesson(ST.cl1||101)}save();try{wake();welcome()}catch(e){}S.tab='learn';S.view='course';S.menu=false;render()},
-  gtrial:()=>{TRIAL=1;GT.err='';gateHide();S.book='1';ST.book='1';setLesson(101);if(!(ST.done||[]).length)ST.en=true;save();try{wake();welcome()}catch(e){}S.tab='learn';S.view='course';S.menu=false;render()},
+  gguest:()=>{own('');SY.guest=1;sySave();GT.m='in';GT.err='';gateHide();gStart();try{wake();welcome()}catch(e){}S.tab='learn';S.view='course';S.menu=false;render()},
+  gtrial:()=>{TRIAL=1;GT.err='';gateHide();gStart();try{wake();welcome()}catch(e){}S.tab='learn';S.view='course';S.menu=false;render()},
   gsignup:()=>{if(X&&X.end)sesLeave();S.menu=false;render();GT.m='up';GT.err='';gateShow()},
   gwait:()=>{GT.err='';accGate(()=>{try{wake();welcome()}catch(e){}S.tab='learn';S.view='course';S.menu=false;render()})},gtab:d=>{gkeep();GT.m=d.v;GT.err='';GT.ok='';gateShow()},gdev:()=>{gkeep();GT.dev=true;GT.m='in';GT.err='';gateShow()},gback:()=>{gkeep();GT.dev=false;GT.err='';gateShow()},gsub:()=>{gateSubmit()},
   geye:()=>{gkeep();GT.show=!GT.show;gateShow();const p=document.getElementById('gpw');if(p){p.focus();p.setSelectionRange(p.value.length,p.value.length)}},gforgot:()=>{gateForgot()},gnewpw:()=>{gateNewPw()},
-  cheergo:()=>{cheerGo()},admload:()=>{admLoad()},
+  cheergo:()=>{if(!tooSoon())cheerGo()},admload:()=>{admLoad()},
   acafter:d=>{const a=(ADM.acc||[]).find(x=>x.user_id==d.v);if(!a)return;const o=admBooks(a)['2'];o.after1=!o.after1},
   acshow:d=>{const [id,b]=d.v.split('|'),a=(ADM.acc||[]).find(x=>x.user_id==id);if(!a)return;const B=admBooks(a);B[b].show=!B[b].show},
   acopen:d=>{const [id,b,k]=d.v.split('|'),a=(ADM.acc||[]).find(x=>x.user_id==id);if(!a)return;const o=admBooks(a)[b];o.open=Math.max(0,Math.min(BMAX[b],(+o.open||0)+(+k)))},
@@ -7020,8 +7044,8 @@ const A={
   tile:d=>{if(!X.fb&&!X.tiles.includes(+d.i)){X.mark=null;if(X.keep){const g=X.tiles.indexOf(-1);if(g<0)return;X.tiles[g]=+d.i;X.hintT=-1}else X.tiles.push(+d.i);SND.tap();sayTile(X.q[X.i].tiles[+d.i],X.q[X.i].full)}},
   gtile:d=>cxTap(+d.i),
   untile:d=>{if(!X.fb&&Date.now()-(window.dragT||0)>400)cxUn(+d.i)},
-  check:()=>{const n=Date.now();if(n-(X.ct||0)<400&&!window.__rb)return;X.ct=n;check()},
-  cont:()=>{if(X.fb&&Date.now()-(X.ct||0)<400&&!window.__rb)return;cont()},
+  check:()=>{if(tooSoon(X.ct||0,400))return;const x=X;x.ct=performance.now();requestAnimationFrame(()=>{x.ct=performance.now()});check()},
+  cont:()=>{if(tooSoon()||X.fb&&tooSoon(X.ct||0,400))return;cont()},
   ml:d=>{const M=X.m;M.sl=+d.i;M.bad=null;SND.tap();say(hk(W[M.sl]),1);mtry()},
   mr:d=>{const M=X.m;M.sr=+d.i;M.bad=null;SND.tap();mtry()},
   quit:()=>{try{voStop()}catch(e){}if(X&&X.end){sesLeave();return}const k=X&&!X.res&&X.nodeId&&rsGet(X.nodeId);X=null;if(k)toast('Your place is saved. Tap the step again to go on.',2600)},
@@ -7053,6 +7077,7 @@ function mtry(){
   else{if(!X.review)addWeak(M.sl);M.bad=[M.sl,M.sr];SND.bad();M.sl=M.sr=null;X.tries++;X.streak=0;save()}
 }
 document.addEventListener('click',ev=>{
+  TAPT=ev.timeStamp||performance.now();
   if(ev.target.matches&&ev.target.matches('label.hz'))return;
   const b=ev.target.closest('[data-act]');
   if(!b||ev.target.closest('summary'))return;
