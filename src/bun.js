@@ -18,7 +18,8 @@ export function limb(pts,r0,r1,mat){const cu=new CatmullRomCurve3(pts),L=22,R=20
 export class Bun{
   constructor(){
     const T=this.g=new Group();this.dough=phys('#fffbf2',{roughness:.36,clearcoat:.55,clearcoatRoughness:.24,sheen:.25,sheenColor:new Color('#ffe2bd'),sheenRoughness:.5,emissive:new Color('#ffd79a'),emissiveIntensity:.17});
-    const g=new SphereGeometry(1,288,200),p=g.attributes.position,co=new Float32Array(p.count*3);
+    /* two bodies: the fine one for the big shows, a light one for the small Bao beside the question */
+    const mk=(sw,sh)=>{const g=new SphereGeometry(1,sw,sh),p=g.attributes.position,co=new Float32Array(p.count*3);
     for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),th=Math.atan2(z,x),c=Math.hypot(x,z);
       /* round dome, flat bottom */
       let r=Math.pow(c,.86),yy=y>0?Math.pow(y,1.02)*BY:-Math.pow(-y,.9)*BY*(1-.16*(-y));if(y<0)r=Math.pow(c,.62);
@@ -26,7 +27,7 @@ export class Bun{
       r*=1-.05*w*(1-fold);yy-=.135*w*(1-fold)*sm(cl(c/.3));yy+=.15*Math.pow(cl((.3-c)/.3),1.5)*(y>0?1:0)-.035*Math.exp(-Math.pow((c-.36)/.12,2))*(y>0?1:0);
       const k=c?r/c:0;p.setXYZ(i,x*k*A,yy,z*k*C);const d=.62*w*Math.pow(1-f,2.2)*sm(cl(c/.22));co.set([1-d*.2,1-d*.42,1-d*.72],i*3)}
     g.setAttribute('color',new BufferAttribute(co,3));
-    g.computeVertexNormals();
+    g.computeVertexNormals();return g};const g=this.fine=mk(216,150);this.light=mk(126,88);
     this.body=new Group();this.body.position.y=.86;T.add(this.body);this.shell=add(this.body,g,Object.assign(this.dough.clone(),{vertexColors:true}));
     /* the little twist on top */
     const tw=this.twist=limb([V(0,.86,0),V(-.02,.98,.02),V(-.03,1.06,.01),V(.02,1.14,0),V(.06,1.18,0)],.115,.04,this.dough);this.body.add(tw);

@@ -131,6 +131,8 @@ h1.pg{font-size:34px;margin:6px 0 14px;font-weight:800;letter-spacing:-.01em}
 .pat{font:900 20px "PingFang TC","Noto Sans TC";color:var(--puD);margin:2px 0 6px}
 /* session */
 .ses{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column}
+/* the page behind a lesson rests, so the phone has all its power for the lesson */
+.inx #app *,.inx #app *::before,.inx #app *::after,.inx .top *,.inx .top *::before,.inx .tabs *{animation-play-state:paused!important}
 .ses.enter{animation:sheet .38s cubic-bezier(.2,.9,.25,1)}
 @keyframes sheet{from{transform:translateY(100%);border-radius:14px 14px 0 0}}
 .b3:active,.act:active,.say:active{transform:scale(.97)}
@@ -5697,14 +5699,20 @@ const AHV={1:'40222d',2:'bc97f8',3:'2d447c',4:'94d9b7',5:'40f739',6:'647746',7:'
 const AUD={},AUDL=[0],AUDD={};let AEL=null;
 const akey=t=>String(t).replace(/[^\u3400-\u9fff]/g,'');
 const AUDP={}; /* files on their way */
-function audGet(n){AUDD[n]=1;try{const p=AUDP[n]=fetch(audUrl(n)).then(r=>r.ok?r.json():{}).then(j=>{Object.assign(AUD,j)}).catch(()=>{AUDD[n]=0}).then(()=>{if(AUDP[n]===p)delete AUDP[n]})}catch(e){}}
-function audLoad(n){if(!AUDD[n])audGet(n)}
+/* each lesson's recordings take 5 to 7 MB: the oldest ones leave the memory again, or an iPhone gets slow and closes the app when you use another one. They come back from the phone's own copy */
+const AUDK={},AUDU={};let AUDT=0;
+function audTrim(n){if(X||S.conv)return;const keep=['0','200',String(CL>200?200:CL),String(n)],old=Object.keys(AUDK).filter(k=>!keep.includes(k)).sort((a,b)=>(AUDU[a]||0)-(AUDU[b]||0));
+  while(old.length>2){const k=old.shift(),ks=AUDK[k];delete AUDK[k];const on=new Set();for(const q in AUDK)for(const z of AUDK[q])on.add(z);for(const z of ks)if(!on.has(z))delete AUD[z];AUDD[k]=0}}
+function audGet(n){AUDD[n]=1;AUDU[n]=++AUDT;try{const p=AUDP[n]=fetch(audUrl(n)).then(r=>r.ok?r.json():{}).then(j=>{Object.assign(AUD,j);AUDK[n]=Object.keys(j);audTrim(n)}).catch(()=>{AUDD[n]=0}).then(()=>{if(AUDP[n]===p)delete AUDP[n]})}catch(e){}}
+function audLoad(n){if(!AUDD[n])audGet(n);else AUDU[n]=++AUDT}
 /* the recording may still be loading, or be in another lesson's file: fetch it and wait a moment before using the device voice */
 let AFI=null;
 function sayWait(t){const k=akey(t);if(!k||AUD[k]||S.book=='0'&&AUD['I|'+k])return null;if(!AFI){AFI=new Map();W.forEach(w=>[w.h,w.x].forEach(x=>{const q=akey(x||'');if(q&&!AFI.has(q))AFI.set(q,sFile(w))}))}
   const f=AFI.get(k);if(f!=null)audLoad(f);const ps=Object.values(AUDP);return ps.length?Promise.race([f!=null&&AUDP[f]||Promise.all(ps),new Promise(r=>setTimeout(r,5000))]):null}
 AUDL.forEach(audGet);
 /* one voice player, used again for every word and sentence. A new player for each tap filled up the iPhone: it got slow and then silent */
+/* stopping the phone's own voice makes an iPhone wait, so it is only done when that voice was used */
+try{if(window.speechSynthesis){const T=speechSynthesis,sp=T.speak.bind(T),cn=T.cancel.bind(T);let on=0;T.speak=u=>{on=1;sp(u)};T.cancel=()=>{if(on){on=0;cn()}}}}catch(e){}
 let AE1=null;function clipEl(b){if(!AE1){AE1=new Audio();AE1.preload='auto';AE1.setAttribute('playsinline','')}const a=AE1;a.onended=null;try{a.pause()}catch(e){}a.src='data:audio/mpeg;base64,'+b;return a}
 function stopClip(){try{if(AEL){AEL.onended=null;AEL.pause()}}catch(e){}}
 let SGEN=0;
@@ -5812,8 +5820,8 @@ function fxs(k){try{if(document.hidden)return;wake();if(!TC)return;const t0=TC.c
   else if(k=='tones'){tone(262,null,0,.6,'triangle',.9);tone(196,294,.8,.6,'triangle',.9);tone(220,[175,175,294],1.6,.7,'triangle',.9);tone(330,175,2.4,.5,'triangle',.9)}
 }catch(e){}}
 /* after a visit to another app, an iPhone can leave the sound engine silent although it says "running". So start a fresh one on the first tap after coming back, and also when its clock stands still */
-let tcOld=0,tcP=null;function tcNew(){const o=TC;let n=null;try{n=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}if(!n)return;TC=n;MGN=null;tcP=null;try{o.close().catch(()=>{})}catch(e){}}
-function wake(ev){try{if(!TC)return;if(!document.hidden&&ev&&/^(touch|pointer)/.test(ev.type||'')){const n=performance.now(),r=TC.state=='running';if(tcOld||r&&tcP&&n-tcP.n>600&&TC.currentTime===tcP.c){tcOld=0;tcNew()}else if(!r)tcP=null;else if(!tcP||n-tcP.n>600)tcP={n,c:TC.currentTime}}if(TC.state!='running')TC.resume()}catch(e){}}
+let tcOld=0,tcP=null;let tcN=0;function tcNew(f){const w=performance.now();if(!f&&tcN&&w-tcN<5000)return;tcN=w;const o=TC;let n=null;try{n=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}if(!n)return;TC=n;MGN=null;tcP=null;try{o.close().catch(()=>{})}catch(e){}}
+function wake(ev){try{if(!TC)return;if(!document.hidden&&ev&&/^(touch|pointer)/.test(ev.type||'')){const n=performance.now(),r=TC.state=='running';if(tcOld||r&&tcP&&n-tcP.n>600&&TC.currentTime===tcP.c){const f=tcOld;tcOld=0;tcNew(f)}else if(!r)tcP=null;else if(!tcP||n-tcP.n>600)tcP={n,c:TC.currentTime}}if(TC.state!='running')TC.resume()}catch(e){}}
 ['touchstart','touchend','pointerdown'].forEach(ev=>document.addEventListener(ev,wake,{passive:true,capture:true}));document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});addEventListener('pageshow',wake);
 /* sound guard: nothing may queue up while the app is in the background (iOS used to play them all at once on return) */
 let MGN=null;function MG(){if(!MGN){MGN=TC.createGain();MGN.connect(TC.destination)}return MGN}
@@ -5877,7 +5885,8 @@ function lbPick(){if(!X||!LB.el)return '';if(X.fb&&LB.el.dataset.p)return LB.el.
 function lbHold(f,ms){if(!LB.el||X&&X.fb)return;LB.hf=f;LB.hold=Date.now()+ms;lbDraw(f);setTimeout(lbTick,ms+30)}
 function lbTick(){if(LB.el&&!LB.el.isConnected)LB.el=null;if(LB.el)lbDraw(lbPick())}
 setInterval(()=>{if(LB.el&&!document.hidden)lbTick()},500);
-function lbAttach(){const el=X?sesEl.querySelector('.speak svg.bao')||sesEl.querySelector('.fbao svg.bao'):null;if(!el){LB.el=null;LB.q=null;return}if(el===LB.el)return;
+function lbAttach(){{const f=sesEl.firstElementChild;document.body.classList.toggle('inx',!!f&&f.classList.contains('ses'))}
+  const el=X?sesEl.querySelector('.speak svg.bao')||sesEl.querySelector('.fbao svg.bao'):null;if(!el){LB.el=null;LB.q=null;return}if(el===LB.el)return;
   const q=X.q[X.i];if(q!==LB.q){LB.q=q;LB.last=Date.now();LB.hold=0;LB.hov=''}
   LB.el=el;LB.f=null;LB.base=el.dataset.s;
   el.style.setProperty('--d',(-performance.now()/1000).toFixed(2)+'s'); /* keeps his movement going when the screen redraws */
@@ -5895,7 +5904,7 @@ document.addEventListener('pointermove',ev=>{if(!LB.el)return;lbAwake();lbLook(e
   const h=lbOver(ev.target);if(h!==LB.hov){LB.hov=h;lbTick()}
   const n=Date.now(),s=Math.sign(ev.movementX||0);if(s&&Math.abs(ev.movementX)>6&&s!==LB.dx){LB.dx=s;LB.sh.push(n);LB.sh=LB.sh.filter(t=>n-t<900);if(LB.sh.length>=7){LB.sh=[];lbHold('dizzy',1700)}}
 },{passive:true});
-document.addEventListener('pointerdown',ev=>{if(!LB.el)return;lbAwake();lbLook(ev.clientX,ev.clientY);const t=ev.target;
+document.addEventListener('pointerdown',ev=>{if(!LB.el)return;if(lbIsLive())BAO3D.hold(180); /* a tap comes first, Bao draws on a moment later */lbAwake();lbLook(ev.clientX,ev.clientY);const t=ev.target;
   if(t.closest&&t.closest('.speak svg.bao'))lbHold('giggle',1100);else if(t.closest&&t.closest('.sbody .opt,.sbody .tile'))setTimeout(()=>lbHold('nod',900),0);
   if(ev.pointerType!='mouse'){clearTimeout(LB.bk);LB.bk=setTimeout(()=>{LB.tx=LB.ty=0;lbGo();setTimeout(()=>{LB.seen=0;lbPose()},500)},1800)}},{passive:true});
 document.addEventListener('keydown',()=>{if(LB.el)lbAwake()});
@@ -6052,7 +6061,7 @@ window.__sl=!!ST.book&&ST.book!='3';setLesson(ST.book=='0'?(ST.cl0||201):(ST.boo
 const S={tab:'learn',sc:(ST.book=='3'?'3':'1'),gv:'path',conv:null,view:'course',book:ST.book||'1'};
 let X=null;
 /* auto update: if the site has a newer build, reload to it (not during a lesson or on the login screen) */
-const BUILD='b6dc5205';let VCt=0;
+const BUILD='b68a8426';let VCt=0;
 function vcheck(){if(!/github\.io$/.test(location.hostname)||Date.now()-VCt<60000)return;VCt=Date.now();
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b==BUILD)return;
     let tried='';try{tried=sessionStorage.getItem('vcb')||''}catch(e){}if(tried==j.b)return;
@@ -6173,16 +6182,20 @@ function check(){
 const CHEER_N={3:'3 in a row! You’re on a roll!',5:'5 in a row! Amazing!',8:'8 in a row! You really know this!',10:'10 in a row! You’re unstoppable!'};
 function cheerShow(t){X.cheerNow=t;try{fire('cheer')}catch(e){}setTimeout(()=>{try{confetti()}catch(e){}},150);X.show3=B3==2&&!lbQuiet.matches;X.shown=0}
 /* the live 3D Bao (bao3d.js, made with three.js) sits beside the question; a run of right answers gives him a show, another one each time. Loaded quietly when a lesson starts */
-let B3=0;function load3(){if(B3)return;B3=1;const s=document.createElement('script');s.src='bao3d.js?h=3b460e28';s.async=true;s.onload=()=>{const go=()=>{try{BAO3D.warm();B3=2;lbLive()}catch(e){B3=3}};window.requestIdleCallback?requestIdleCallback(go,{timeout:1500}):setTimeout(go,300)};s.onerror=()=>{B3=3;setTimeout(()=>{B3=0},30000);s.remove()};document.head.appendChild(s)}
+/* getting him ready takes a moment, so it waits until nobody taps and no voice plays */
+function b3prep(k){k=+k||0;if(!X){B3=9;return}if(k<24&&(performance.now()-TAPT<800||AEL&&!AEL.paused&&!AEL.ended))return void setTimeout(b3prep,250,k+1);try{BAO3D.prep().then(()=>{B3=2;lbLive()},()=>{B3=3})}catch(e){B3=3}}
+let B3=0;function load3(){if(B3==9){B3=1;setTimeout(b3prep,900);return}if(B3||B3off)return;B3=1;const s=document.createElement('script');s.src='bao3d.js?h=53d5667b';s.async=true;s.onload=()=>setTimeout(b3prep,900);s.onerror=()=>{B3=3;setTimeout(()=>{B3=0},30000);s.remove()};document.head.appendChild(s)}
 function show3(){const el=sesEl.querySelector('.funw');if(!el)return;try{if(X.shown)return void BAO3D.into(el);X.shown=1;let n=0;try{n=+localStorage.getItem('baoShow')||0;localStorage.setItem('baoShow',n+1)}catch(e){n=X.streak}BAO3D.play(el,BAO3D.shows[n%3],outfitNow())}catch(e){B3=3;X.show3=0;el.outerHTML=`<div class="fixm">${bao('cheer','hop p-love',0,'joy3')}</div>`}}
 /* a phone that is too slow, or lost the 3D picture, shows the normal pictures */
-let B3off=0;const lbOff=()=>document.querySelectorAll('.blw.on').forEach(w=>w.classList.remove('on'));
-document.addEventListener('baoslow',()=>{B3off=1;lbOff()});document.addEventListener('baolost',lbOff);
+let B3off=0;try{const q=JSON.parse(localStorage.getItem('b3slow')||'0');if(q&&q.d==today()&&q.n>1)B3off=1}catch(e){}const lbOff=()=>document.querySelectorAll('.blw.on').forEach(w=>w.classList.remove('on'));
+document.addEventListener('baoslow',()=>{B3off=1;lbOff();try{const q=JSON.parse(localStorage.getItem('b3slow')||'0')||{},d=today();localStorage.setItem('b3slow',JSON.stringify({d,n:(q.d==d?q.n:0)+1}))}catch(e){}});
+/* an iPhone drops the 3D picture while you use another app: build it again quietly, not during your next tap */
+document.addEventListener('baolost',()=>{lbOff();if(B3==2){B3=9;if(X)load3()}});
 function lbLive(){const el=LB.el;if(B3!=2||B3off||lbQuiet.matches||!el||!el.isConnected||X&&X.cheerNow)return;try{let w=el.parentNode;if(!w.classList.contains('blw')){const n=document.createElement('span');n.className='blw';w.insertBefore(n,el);n.appendChild(el);w=n}const c=getComputedStyle(el),W=Math.round((parseFloat(c.width)||120)*1.06),H=Math.round(W*112/120);BAO3D.live(w,W,H,el.dataset.s,outfitNow());w.classList.add('on')}catch(e){B3off=1;lbOff()}}
 const lbIsLive=()=>B3==2&&!B3off&&LB.el&&LB.el.parentNode.classList.contains('on');
 
-/* a new page takes no tap in its first half second, so a quick second tap cannot skip it. The moment of the tap itself counts, also when a slow phone handles it late */
-let PGT=0,TAPT=0;const tooSoon=(t=PGT,ms=500)=>!window.__rb&&TAPT-t<ms,pgNow=()=>{PGT=performance.now();requestAnimationFrame(()=>{PGT=performance.now()})};
+/* a new page takes no tap in its first 0.3 seconds, so a quick second tap cannot skip it. The moment of the tap itself counts, also when a slow phone handles it late */
+let PGT=0,TAPT=0;const tooSoon=(t=PGT,ms=300)=>!window.__rb&&TAPT-t<ms,pgNow=()=>{PGT=performance.now();requestAnimationFrame(()=>{PGT=performance.now()})};
 function cheerGo(){if(!X||!X.cheerNow)return;X.cheerNow=null;if(X.i<X.q.length)enter();renderSes()}
 function cont(){hush();if(X.tip){X.tip=0;ST.tipn=(ST.tipn||0)+1;save()}X.i++;{const nx=X.q[X.i];if(nx&&(nx.type=='slide'||nx.type=='movie'))setTimeout(()=>slideAudio(nx),120)}if(X.q[X.i]&&X.q[X.i].retry&&!X.fixShown){X.fixShown=1;X.cheer=null;X.q.splice(X.i,0,{type:'fix'})}
   if(X.i<X.q.length&&X.cheer){const t=X.cheer;X.cheer=null;cheerShow(t);renderSes();return}
@@ -7087,8 +7100,8 @@ const A={
   tile:d=>{if(!X.fb&&!X.tiles.includes(+d.i)){X.mark=null;if(X.keep){const g=X.tiles.indexOf(-1);if(g<0)return;X.tiles[g]=+d.i;X.hintT=-1}else X.tiles.push(+d.i);SND.tap();sayTile(X.q[X.i].tiles[+d.i],X.q[X.i].full)}},
   gtile:d=>cxTap(+d.i),
   untile:d=>{if(!X.fb&&Date.now()-(window.dragT||0)>400)cxUn(+d.i)},
-  check:()=>{if(tooSoon(X.ct||0,400))return;const x=X;x.ct=performance.now();requestAnimationFrame(()=>{x.ct=performance.now()});check()},
-  cont:()=>{if(tooSoon()||X.fb&&tooSoon(X.ct||0,400))return;cont()},
+  check:()=>{if(tooSoon(X.ct||0,300))return;const x=X;x.ct=performance.now();requestAnimationFrame(()=>{x.ct=performance.now()});check()},
+  cont:()=>{if(tooSoon()||X.fb&&tooSoon(X.ct||0,300))return;cont()},
   ml:d=>{const M=X.m;M.sl=+d.i;M.bad=null;SND.tap();say(hk(W[M.sl]),1);mtry()},
   mr:d=>{const M=X.m;M.sr=+d.i;M.bad=null;SND.tap();mtry()},
   quit:()=>{try{voStop()}catch(e){}if(X&&X.end){sesLeave();return}const k=X&&!X.res&&X.nodeId&&rsGet(X.nodeId);X=null;if(k)toast('Your place is saved. Tap the step again to go on.',2600)},
@@ -7124,6 +7137,8 @@ document.addEventListener('click',ev=>{
   if(ev.target.matches&&ev.target.matches('label.hz'))return;
   const b=ev.target.closest('[data-act]');
   if(!b||ev.target.closest('summary'))return;
+  /* the second half of a double tap does nothing at all: it must not stop the voice either */
+  if(X&&(b.dataset.act=='cont'||b.dataset.act=='cheergo'?tooSoon()||X.fb&&tooSoon(X.ct||0,300):b.dataset.act=='check'&&tooSoon(X.ct||0,300)))return;
   if(!KEEPAUD.has(b.dataset.act))hush();
   if(b.tagName=='A')ev.preventDefault();
   const f=A[b.dataset.act];if(!f)return;
