@@ -598,7 +598,9 @@ button,a,[data-act]{touch-action:manipulation}.map>.chip{display:none!important}
 /* home bar: Continue, Review, study time */
 .dcon{flex:1 1 0;min-width:0;gap:9px;padding:5px 12px 5px 13px;color:#fff;background:#f5a524!important;box-shadow:0 4px 0 #c97810,0 8px 18px rgba(120,70,10,.2)!important;text-align:left}.dcon>svg{flex:none;width:20px;height:20px}.dcon>span{min-width:0;flex:1}.dcon b{display:block;font-weight:900;font-size:16px;line-height:1.2}.dcon small{display:block;font-weight:700;font-size:12px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dcp{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.38);margin-top:3px;overflow:hidden}.dcp i{display:block;height:100%;background:#fff;border-radius:4px}
 .dbar .dcon~.drev{flex-direction:column;justify-content:center;gap:1px;padding:5px 9px;min-width:62px;background:var(--card)!important;color:#c97a08;box-shadow:0 4px 0 light-dark(#f1dfbd,#1a120a),0 8px 18px rgba(120,80,20,.12)!important}.dcon~.drev .drvi{width:26px;height:24px;background:none;color:#f5a524}.dcon~.drev .drvi svg{width:22px;height:22px}.dcon~.drev .drvt{font-size:12px;color:var(--mute);font-weight:800}.dcon~.drev .dbadge{position:absolute;right:-4px;top:-7px;min-width:21px;height:21px;padding:0 5px;font-size:12px;background:#ff6b4a;color:#fff}
-.dcon~.dgoal{flex:0 1 auto;padding-right:12px;gap:7px}.dcon~.dgoal .dchev,.dcon~.dgoal em{display:none}.dcon~.dgoal .dpb{width:100%;min-width:36px}
+.dcon~.dgoal{flex:0 0 auto;padding-right:12px;gap:7px}.dcon~.dgoal .dtx{line-height:1.2}.dcon~.dgoal .dtx b{display:block;font-size:14px;white-space:nowrap}.dcon~.dgoal .dtx small{display:block;font-size:11.5px;line-height:1.3;white-space:nowrap}.dtx small i{font-style:normal;font-weight:900;color:#4caf1f}.dcon~.dgoal .dpb{width:100%;height:4px;margin-top:3px}.dcon{padding-left:11px;padding-right:9px;gap:7px}.dbar:has(.dcon){gap:8px}
+body.homev .top .tpill{display:none}@media(max-width:350px){.dcon{padding-left:8px;padding-right:6px;gap:5px}.dcon>svg{width:16px;height:16px}.dcon b{font-size:14.5px}.dcon small{font-size:11px}}
+.tgrid.one{display:block}.stv{text-align:center}.stv.lf{display:flex;align-items:center;gap:14px;text-align:left}.stv.lf b{font-size:24px;white-space:nowrap}.stv.lf span{font-size:14.5px;line-height:1.4;color:var(--mute);font-weight:600}
 .dchev{font-size:26px;color:var(--mute);font-weight:400}
 .drev{flex:none;gap:8px;padding:0 18px;font-size:18px;font-weight:800;color:#f5a524}
 .dst{width:30px;height:30px;border-radius:9px;background:#f5a524;color:#fff;display:grid;place-items:center;font-size:16px}
@@ -1017,7 +1019,7 @@ svg.bao svg:is(.pic,.bk){overflow:hidden!important;filter:none!important;backgro
 <div id="boot" role="status"><i></i><b>Loading…</b><span id="bootT"></span></div>
 <div class="top"><div class="wrap">
   <button class="ib hb" data-act="menu" aria-label="Books"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-  <button class="stat f tb" data-act="today" title="Day streak"><i class="rfire" aria-hidden="true"></i><span id="sk">0</span></button>
+  <button class="stat f tb" data-act="streak" title="Day streak" aria-label="Day streak"><i class="rfire" aria-hidden="true"></i><span id="sk">0</span></button>
   <span class="stat xpst tb"><span id="gr"></span><span id="tpw"></span></span>
   <span class="grow tbk" id="tbk"></span>
   <button class="sw ti" id="pysw" data-act="pyt" aria-pressed="false" aria-label="Pinyin" title="Pinyin"></button><button class="sw ti" id="ensw" data-act="ent" aria-pressed="false" aria-label="English" title="English"></button>
@@ -6082,7 +6084,7 @@ window.__sl=!!ST.book&&ST.book!='3';setLesson(ST.book=='0'?(ST.cl0||201):(ST.boo
 const S={tab:'learn',sc:(ST.book=='3'?'3':'1'),gv:'path',conv:null,view:'course',book:ST.book||'1'};
 let X=null;
 /* auto update: if the site has a newer build, reload to it (not during a lesson or on the login screen) */
-const BUILD='df5f3616';let VCt=0;
+const BUILD='dc3e55c6';let VCt=0;
 function vcheck(){if(!/github\.io$/.test(location.hostname)||Date.now()-VCt<60000)return;VCt=Date.now();
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b==BUILD)return;
     let tried='';try{tried=sessionStorage.getItem('vcb')||''}catch(e){}if(tried==j.b)return;
@@ -6099,7 +6101,7 @@ function lessonChat(d,role){const D=DIAL[d],Q=[];let from=0;D.l.forEach((l,i)=>{
 /* the lines of the other person, one after the other */
 function saySeq(e,to){const x0=X,i0=X.i;let k=e.from;const go=()=>{if(X!==x0||X.i!==i0||X.fb||k>to)return;const l=DIAL[e.d].l[k++];say(l[1],1,null,k<=to?()=>setTimeout(go,350):null,l[0])};sayLater(go,250)}
 function lineTap(i){const e=X.q[X.i];if(X.fb||X.lw.includes(i))return;const ok=i==e.ans;hap(ok?'ok':'bad');
-  if(!ok){X.lw.push(i);X.streak=0;SND.bad?SND.bad():SND.tap();return}
+  if(!ok){X.lw.push(i);X.streak=0;SND.bad();return}
   X.tries++;if(!X.lw.length){X.correct++;X.first=(X.first||0)+1;X.streak++;ST.stat.bestCombo=Math.max(ST.stat.bestCombo,X.streak);ev('correct',1);ev('combo',X.streak)}
   save();SND.ok();X.fb={ok:true,right:e.opts[e.ans],e};const x0=X,i0=X.i,l=DIAL[e.d].l[e.i],busy=()=>document.hidden||AEL&&!AEL.paused&&!AEL.ended;
   const next=()=>{if(X!==x0||X.i!==i0||!X.fb)return;if(busy()){setTimeout(next,400);return}cont();navSync()};
@@ -6204,14 +6206,14 @@ function check(){
   const e=X.q[X.i];let ok=false,right='';
   if(e.type=='mc'){ok=X.sel==e.ans;right=e.opts[e.ans];if(e.kind=='fill')right=e.s.split('＿').join(e.opts[e.ans]);if(e.kind=='odd')right=e.s;if(e.kind=='tl')right=TN[e.k].n}
   if(e.type=='build'){ok=X.tiles.map(i=>e.tiles[i]).join('')==e.ans;right=e.full;if(!ok&&cxAlt(X.tiles.map(i=>e.tiles[i]),e.tk)){ok=true;e.alt=1}
-    if(!ok&&!X.chance&&e.tk){X.chance=1;cxGaps(e);try{SND.tap()}catch(_){}return}}
+    if(!ok&&!X.chance&&e.tk){X.chance=1;cxGaps(e);SND.bad();hap('bad');return}}
   X.tries++;if(ok){X.correct++;if(!e.retry)X.first=(X.first||0)+1;X.streak++;{const c=X.streak;if(CHEER_N[c]||(c>10&&c%5==0))X.cheer=CHEER_N[c]||c+' in a row! Brilliant!'}if(X.streak>=5)X.bonus=(X.bonus||0)+1;ST.stat.bestCombo=Math.max(ST.stat.bestCombo,X.streak);ev('correct',1);ev('combo',X.streak);if(e.kind=='listen')ev('listen',1)}else{X.streak=0;if(e.type=='build'&&e.tk)cxMiss(e);else if(!e.retry||X.ck)X.q.push({...e,retry:true})}
   if(ok&&e.type=='build'&&!e.retry&&!X.chance&&ST.sx&&ST.sx[e.ans])ST.sx[e.ans].f=ST.sx[e.ans].m;
   if(e.type=='mc')rvMark(e,ok);
   if(X.ck&&e.w&&e.type=='mc'){const id=e.w.id;ST.mast=ST.mast||{};if(ok){if(!X.cnt[id]&&!X.miss[id])ST.mast[id]=Math.min(3,Math.max(0,ST.mast[id]||0)+1)}else{X.miss[id]=1;ST.mast[id]=0}X.cnt[id]=1}
   if(e.w&&e.type=='mc'){if(X.review){const r=ST.weak[e.w.id];if(r){if(ok){r.b++;if(r.b>=4)delete ST.weak[e.w.id];else r.d=addDays([1,2,4,7][r.b]);ST.stat.reviewed++;ev('review',1)}else{r.b=0;r.d=today()}}}else if(!ok)addWeak(e.w.id)}
   save();
-  if(ok)SND.ok();hap(ok?'ok':'bad');X.fb={ok,right,e,u:e.type=='build'?X.tiles.map(i=>e.tiles[i]):null};
+  ok?SND.ok():SND.bad();hap(ok?'ok':'bad');X.fb={ok,right,e,u:e.type=='build'?X.tiles.map(i=>e.tiles[i]):null};
   const spk=e.say?e.say:e.type=='build'?e.full:(e.type=='mc'&&e.w&&e.kind!='listen'?hk(e.w):null);
   if(spk)sayLater(()=>say(spk,1),700);
 }
@@ -6480,7 +6482,7 @@ function renderSes(){
   renderSes.n=(renderSes.n||0)+1;
   queueMicrotask(fitZh);
   if(!X&&S.menu){document.body.style.overflow='hidden';sesEl.innerHTML=menuView();return}
-  if(!X&&S.today){document.body.style.overflow='hidden';sesEl.innerHTML=todayView();return}
+  if(!X&&S.today){document.body.style.overflow='hidden';sesEl.innerHTML=S.today=='s'?streakView():todayView();return}
   if(!X&&!S.conv&&S.gsheet!=null){document.body.style.overflow='hidden';sesEl.innerHTML=gSheet();return}
   if(!X&&S.ck){document.body.style.overflow='hidden';sesEl.innerHTML=ckView();return}
   if(!X&&S.deck){document.body.style.overflow='hidden';sesEl.innerHTML=deckView();S.deck.anim=0;S.deck.dir='';return}
@@ -6652,14 +6654,19 @@ function histRows(){let h='';for(let i=0;i<14;i++){const d=new Date();d.setDate(
   const lab=i==0?'Today':i==1?'Yesterday':d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
   h+=`<div class="hr"><span class="hd ${ok||ST.days.includes(k)?'on':fz?'fz':''}"></span><span class="grow">${lab}</span><span class="hm">${mmss(sec)}</span><span class="hx ${ok?'ok':fz?'fz':''}">${ok?'+'+mmss(sec-g):fz?'freeze':i==0?mmss(g-sec)+' left':'missed'}</span></div>`}
   return h||'<p class="tiny" style="padding:12px 14px;margin:0">Your study days will appear here.</p>'}
+function streakView(){const n=streak(),dn=secT()>=ST.minGoal*60;
+  const s=new Set(ST.days),f=new Set(ST.frozen);let cal='';for(let i=27;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=ds(d);cal+=`<span class="${s.has(k)?'on':f.has(k)?'fz':''} ${i==0?'td':''}" title="${k}"></span>`}
+  return `<div class="ses light enter"><div class="wrap sh"><button class="x" data-act="tclose" aria-label="Close">${IC.cross}</button><b class="grow" style="font-size:18px">Streak</b></div><div class="sbody"><div class="wrap">
+  <div class="tcard stv"><div class="sk2">${FLAME(74)}<b>${n}</b></div><p class="tt">day${n==1?'':'s'} in a row</p><p class="tiny">${dn?'Today is done. Come back tomorrow!':`Study ${ST.minGoal} minutes today to ${n?'keep your streak':'start a streak'}.`}</p></div>
+  <p class="gh">Last 4 weeks</p><div class="tcard stv"><div class="cal">${cal}</div><p class="tiny" style="margin-top:9px">Yellow = you studied · Blue = streak freeze</p></div>
+  <p class="gh">Streak freeze</p><div class="tcard stv lf"><b>❄ ${ST.freezes}</b><span>${ST.freezes?'If you miss a day, a freeze saves your streak by itself.':'You have none now. You get one at some levels and every 7 days in a row.'}</span></div>
+  <p class="gh">Streak record</p><div class="grp"><div class="recs"><div><b>${streak()}</b><small>Current</small></div><div><b>${Math.max(ST.bestStreak||0,streak())}</b><small>Best</small></div><div><b>${Math.round(Object.values(ST.secDay).reduce((a,b)=>a+b,0)/60)}</b><small>Total min</small></div><div><b>${ST.days.length}</b><small>Days</small></div></div>${histRows()}</div>
+  </div></div></div>`}
 function todayView(){
   const Q=quests(),l=LV(ST.xp),a=LVX(l),b=LVX(l+1),allq=Q.l.every(q=>q.p>=q.g);
-  const s=new Set(ST.days),f=new Set(ST.frozen);let cal='';for(let i=27;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=ds(d);cal+=`<span class="${s.has(k)?'on':f.has(k)?'fz':''} ${i==0?'td':''}" title="${k}"></span>`}
-  return `<div class="ses light enter"><div class="wrap sh"><button class="x" data-act="tclose" aria-label="Close">${IC.cross}</button><b class="grow" style="font-size:18px">Today</b>${timerPill()}</div><div class="sbody"><div class="wrap">
+  return `<div class="ses light enter"><div class="wrap sh"><button class="x" data-act="tclose" aria-label="Close">${IC.cross}</button><b class="grow" style="font-size:18px">Today</b></div><div class="sbody"><div class="wrap">
   <div class="tcard tl">${bao('happy')}<div class="grow"><small>Level ${l}</small><div class="lvbar"><i style="width:${100*(ST.xp-a)/(b-a)}%"></i></div><small>${ST.xp} / ${b} XP to level ${l+1}</small></div></div>
-  <div class="tgrid"><div class="tcard"><div class="ringbig sm">${goalRing(84)}<b>${minT()}<small>/${ST.minGoal} min</small></b></div><p class="tt">Daily goal</p><div class="seg mini">${[5,10,15,20,30].map(g=>`<button class="${ST.minGoal==g?'on':''}" data-act="goal" data-v="${g}">${g}</button>`).join('')}</div><p class="tiny">minutes a day to keep your streak</p><p class="tiny" style="color:var(--ink)">${secT()>=ST.minGoal*60?`Done! +${mmss(secT()-ST.minGoal*60)} extra`:`${mmss(ST.minGoal*60-secT())} left today`}</p></div>
-  <div class="tcard"><div class="sk2">${FLAME(52)}<b>${streak()}</b></div><p class="tt">Day streak</p><div class="cal">${cal}</div><p class="tiny">❄ ${ST.freezes} streak freeze${ST.freezes==1?'':'s'}</p></div></div>
-  <p class="gh">Streak record</p><div class="grp"><div class="recs"><div><b>${streak()}</b><small>Current</small></div><div><b>${Math.max(ST.bestStreak||0,streak())}</b><small>Best</small></div><div><b>${Math.round(Object.values(ST.secDay).reduce((a,b)=>a+b,0)/60)}</b><small>Total min</small></div><div><b>${ST.days.length}</b><small>Days</small></div></div>${histRows()}</div>
+  <div class="tgrid one"><div class="tcard"><div class="ringbig sm">${goalRing(84)}<b>${minT()}<small>/${ST.minGoal} min</small></b></div><p class="tt">Daily goal</p><div class="seg mini">${[5,10,15,20,30].map(g=>`<button class="${ST.minGoal==g?'on':''}" data-act="goal" data-v="${g}">${g}</button>`).join('')}</div><p class="tiny">minutes a day to keep your streak</p><p class="tiny" style="color:var(--ink)">${secT()>=ST.minGoal*60?`Done! +${mmss(secT()-ST.minGoal*60)} extra`:`${mmss(ST.minGoal*60-secT())} left today`}</p></div></div>
   <p class="gh">Daily quests</p><div class="grp">${Q.l.map(q=>`<div class="qrow"><span class="qd ${q.p>=q.g?'ok':''}">${q.p>=q.g?IC.check:IC.test}</span><div class="grow"><b>${q.t}</b><div class="qbar"><i style="width:${100*q.p/q.g}%"></i></div></div><span class="tiny">${q.p}/${q.g}</span></div>`).join('')}</div>
   ${Q.claimed?'<p class="muted center" style="margin:10px 0 0">Quest chest opened. New quests tomorrow!</p>':`<button class="go" style="margin-top:12px" data-act="qchest" ${allq?'':'disabled'}>${allq?'Open quest chest':'Finish all 3 to open the chest'}</button>`}
   ${dueWeak().length?`<button class="go ghost" style="margin-top:12px;text-transform:none" data-act="weak">Review ${dueWeak().length} weak word${dueWeak().length>1?'s':''}</button>`:''}
@@ -7000,7 +7007,7 @@ const tDone=i=>PARTS3[i].steps.every(x=>x.opt||(ST.done||[]).includes(x.id));
 const unl3=n=>{if(isGuest()||!PARTS3[n-1])return false;if(isDev()||n<=ACCB('3').open||n==1)return true;const [t,k]=tpOf(n);return !k||tDone(t.ls[k-1])||PARTS3[n-1].steps.some(x=>(ST.done||[]).includes(x.id))};
 try{if(CL<100&&!unl2(CL))setLesson(1)}catch(e){}
 function dbarView(){const m=minT(),g=ST.minGoal||10,pc=Math.min(100,Math.round(100*m/g));
-  const due=revDue(),ap=atGo(),apN=ap&&(ST.at||(ST.done||[]).length);return `<div class="dbar">${ap?`<button class="dcon" data-act="contin" aria-label="${apN?'Continue':'Start'}: ${esc(atLab(ap))}${ap.n?`, question ${ap.i+1} of ${ap.n}`:''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 4.800v14.400a1.200 1.200 0 0 0 1.850 1l11-7.200a1.200 1.200 0 0 0 0-2l-11-7.200a1.200 1.200 0 0 0-1.850 1z" fill="currentColor"/></svg><span><b>${S.cw?'One moment…':apN?'Continue':'Start'}</b><small>${esc(atLab(ap))}</small>${ap.n?`<i class="dcp"><i style="width:${Math.round(100*ap.i/ap.n)}%"></i></i>`:''}</span></button>`:''}<button class="drev" data-act="rvstart" aria-label="Review"><span class="drvi">${IC.cards||IC.words}</span><span class="drvt">Review</span>${due?`<i class="dbadge">${Math.min(due,99)}</i>`:''}</button><button class="dgoal" data-act="today"><span class="dmas">${bao(m>=g?'cheer':'happy')}</span><span class="dtx"><span><b>${m}</b>/${g}<em> min</em></span><i class="dpb"><i style="width:${pc}%"></i></i></span><span class="dchev">›</span></button></div>`}
+  const due=revDue(),ap=atGo(),apN=ap&&(ST.at||(ST.done||[]).length);return `<div class="dbar">${ap?`<button class="dcon" data-act="contin" aria-label="${apN?'Continue':'Start'}: ${esc(atLab(ap))}${ap.n?`, question ${ap.i+1} of ${ap.n}`:''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 4.800v14.400a1.200 1.200 0 0 0 1.850 1l11-7.200a1.200 1.200 0 0 0 0-2l-11-7.200a1.200 1.200 0 0 0-1.850 1z" fill="currentColor"/></svg><span><b>${S.cw?'One moment…':apN?'Continue':'Start'}</b><small>${esc(atLab(ap))}</small>${ap.n?`<i class="dcp"><i style="width:${Math.round(100*ap.i/ap.n)}%"></i></i>`:''}</span></button>`:''}<button class="drev" data-act="rvstart" aria-label="Review"><span class="drvi">${IC.cards||IC.words}</span><span class="drvt">Review</span>${due?`<i class="dbadge">${Math.min(due,99)}</i>`:''}</button><button class="dgoal" data-act="today" aria-label="${m} minutes studied today, goal ${g} minutes"><span class="dmas">${bao(m>=g?'cheer':'happy')}</span><span class="dtx"><b>${m} min today</b><small>Goal ${g} min${m>=g?' <i>✓</i>':''}</small><i class="dpb"><i style="width:${pc}%"></i></i></span></button></div>`}
 const LSW=()=>S.book=='0'?`<div class="seg lsw">${B0N.map(n=>unl0(n-200)?`<button class="${CL==n?'on':''}" data-act="cl" data-v="${n}">L${n-200}</button>`:`<button class="lk" data-act="lockl" data-v="${n-200}" style="opacity:.45">L${n-200}</button>`).join('')}</div>`:S.book=='1'?`<div class="seg lsw">${B1N.map(n=>unl1(n-100)?`<button class="${CL==n?'on':''}" data-act="cl" data-v="${n}">L${n-100}</button>`:`<button class="lk" data-act="lockl" data-v="${n-100}" style="opacity:.45">L${n-100}</button>`).join('')}</div>`:S.book=='2'?`<div class="seg lsw">${Array.from({length:B2X},(_,i)=>i+1).map(i=>unl2(i)?`<button class="${CL==i?'on':''}" data-act="cl" data-v="${i}">L${i}</button>`:`<button class="lk" data-act="lockl" data-v="${i}" style="opacity:.45">L${i}</button>`).join('')}</div>`:'';
 const SCOPE=()=>{if(S.book=='0')return '';if(S.book!='3')return `<div class="seg">${[['1','Part 1'],['2','Part 2'],['all','Both']].map(o=>`<button class="${S.sc==o[0]?'on':''}" data-act="scope" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`;
   const i=SSC.indexOf(S.sc),t=i>=0?tpOf(i+1)[0]:null,nm={civil:'Civil',rest:'Restaurant',clinic:'Clinic',my:'Mine'};
@@ -7179,7 +7186,7 @@ const A={
   resnew:()=>{const id=X.nodeId;rsDel(id);X=null;A.node({id,fresh:1})},
   txt:()=>{S.txt=1},txtx:()=>{S.txt=0},
   chest:()=>{const r=X.rew[X.ri];r.open=true;addXP(r.xp);SND.win();setTimeout(confetti,100);newBadges();save()},
-  today:()=>{S.today=1;},
+  today:()=>{S.today=1;},streak:()=>{S.today='s'},
   jumpcur:()=>{const c=document.getElementById('cur');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});return 'norender'},
   voagain:d=>{VOBLK=0;const e=X&&X.q[X.i];document.querySelectorAll('.mv .c.on').forEach(el=>el.classList.remove('on'));voPlay('vo'+d.v,0);if(e&&e.type=='movie')setTimeout(()=>mvRun(e),30)},
   lvlgoal:d=>{ST.minGoal=+d.v;S.askGoal=0;S.scrolled=0;save()},
