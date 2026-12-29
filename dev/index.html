@@ -439,7 +439,9 @@ h1.pg{font-size:34px;margin:6px 0 14px;font-weight:800;letter-spacing:-.01em}
 .msg{display:flex;align-items:flex-end;gap:8px;margin:10px 0}
 .msg.r{flex-direction:row-reverse}
 .av{flex:none;width:40px;height:40px;border-radius:50%;color:#fff;display:grid;place-items:center;font:900 17px "PingFang TC","Noto Sans TC";box-shadow:0 3px 0 rgba(0,0,0,.15)}
-.bub2{max-width:80%;text-align:left;border:2px solid var(--line);border-radius:18px;padding:8px 14px;background:var(--bg);cursor:pointer}
+.bub2{max-width:86%;text-align:left;border:2px solid var(--line);border-radius:18px;padding:8px 8px 8px 14px;background:var(--bg);display:flex;align-items:flex-start;gap:9px}.bub2>div{flex:1;min-width:0}
+/* the small speaker plays the line, the box itself does not */
+.bsay{flex:none;position:relative;width:30px;height:30px;margin:0;padding:0;border:0;border-radius:10px;background:#fff1d6;background:light-dark(#fff1d6,#3a2a14);color:#f5a524;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}.bsay svg{width:17px;height:17px}.bsay::after{content:'';position:absolute;inset:-8px}.bsay:active{transform:scale(.92)}
 .msg:not(.r) .bub2{border-bottom-left-radius:6px}.msg.r .bub2{border-bottom-right-radius:6px}
 .bub2 .zh{display:block;font-size:21px;line-height:1.5}
 .bub2 small{display:block;color:var(--mute);font-size:14px;font-weight:700;line-height:1.35;margin:2px 0 4px}
@@ -593,6 +595,10 @@ button,a,[data-act]{touch-action:manipulation}.map>.chip{display:none!important}
 .dmas{flex:none;width:34px;height:34px;border-radius:11px;background:#ffe0c2;background:light-dark(#ffe0c2,#4a3420);display:grid;place-items:center;overflow:hidden}.dmas svg{width:31px;height:31px}
 .dtx{flex:1;min-width:0;text-align:left;font-size:15px;color:var(--mute);font-weight:700}.dtx b{color:#f5a524;font-weight:900}
 .dpb{display:block;height:6px;border-radius:6px;background:var(--line);margin-top:4px;overflow:hidden;width:70%}.dpb i{display:block;height:100%;background:#f5a524;border-radius:6px;min-width:6px}
+/* home bar: Continue, Review, study time */
+.dcon{flex:1 1 0;min-width:0;gap:9px;padding:5px 12px 5px 13px;color:#fff;background:#f5a524!important;box-shadow:0 4px 0 #c97810,0 8px 18px rgba(120,70,10,.2)!important;text-align:left}.dcon>svg{flex:none;width:20px;height:20px}.dcon>span{min-width:0;flex:1}.dcon b{display:block;font-weight:900;font-size:16px;line-height:1.2}.dcon small{display:block;font-weight:700;font-size:12px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dcp{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.38);margin-top:3px;overflow:hidden}.dcp i{display:block;height:100%;background:#fff;border-radius:4px}
+.dbar .dcon~.drev{flex-direction:column;justify-content:center;gap:1px;padding:5px 9px;min-width:62px;background:var(--card)!important;color:#c97a08;box-shadow:0 4px 0 light-dark(#f1dfbd,#1a120a),0 8px 18px rgba(120,80,20,.12)!important}.dcon~.drev .drvi{width:26px;height:24px;background:none;color:#f5a524}.dcon~.drev .drvi svg{width:22px;height:22px}.dcon~.drev .drvt{font-size:12px;color:var(--mute);font-weight:800}.dcon~.drev .dbadge{position:absolute;right:-4px;top:-7px;min-width:21px;height:21px;padding:0 5px;font-size:12px;background:#ff6b4a;color:#fff}
+.dcon~.dgoal{flex:0 1 auto;padding-right:12px;gap:7px}.dcon~.dgoal .dchev,.dcon~.dgoal em{display:none}.dcon~.dgoal .dpb{width:100%;min-width:36px}
 .dchev{font-size:26px;color:var(--mute);font-weight:400}
 .drev{flex:none;gap:8px;padding:0 18px;font-size:18px;font-weight:800;color:#f5a524}
 .dst{width:30px;height:30px;border-radius:9px;background:#f5a524;color:#fff;display:grid;place-items:center;font-size:16px}
@@ -982,6 +988,9 @@ svg.bao.boing .bd{animation:boing .6s cubic-bezier(.3,1.6,.5,1)!important}svg.ba
 @media(prefers-reduced-motion:reduce){svg.bao .spk{display:none}svg.bao *,.fbj{animation:none!important}}
 /* example sentence: the sound button sits in the top right corner and the text flows around it, so every line below uses the full width */
 .ex.exl{display:flow-root}.exl>.say{float:right;position:relative;width:36px;height:36px;min-width:0;min-height:0;border-radius:11px;margin:0 -3px -6px 10px}.exl>.say svg{width:20px;height:20px}.exl>.say::after{content:"";position:absolute;inset:-7px}.exl>.zh{text-wrap:wrap}.exw{white-space:nowrap}
+/* Search page */
+#mq{font-size:16px}.mqe{width:112px;margin:34px auto 6px}.mqe svg{width:100%;height:auto}#mbody p{max-width:260px;margin:0 auto;line-height:1.45}#mbody[hidden],#mqc[hidden]{display:none}
+#mres{display:flex;flex-direction:column;gap:10px}#mres:empty{display:none}.mq1{background:var(--card);border-radius:16px;padding:12px 14px 13px;display:flex;flex-direction:column}.mqt{display:flex;align-items:center;justify-content:space-between;gap:10px}.mqt b{font-size:27px;line-height:1.25;font-weight:700;overflow-wrap:anywhere}.mqt .say{flex:none;width:38px;height:38px;margin:0;border-radius:12px}.mqt .say svg{width:20px;height:20px}.mq1 .p{font-weight:800;color:var(--blD);font-size:16px}.mq1 .e{font-size:15px;line-height:1.35;margin-top:2px}.mql{display:block;margin-top:6px;font-size:12.5px;line-height:1.45;font-weight:600;color:var(--mute)}
 /* Hint button beside the title of a sentence */
 .qhb{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;margin:0 0 8px}.qhb .qh{margin:0}.hbtn{flex:none;display:inline-flex;align-items:center;gap:5px;height:38px;margin:0;padding:0 13px 0 9px;border:0;border-radius:13px;background:#fff1d6;background:light-dark(#fff1d6,#3a2a14);color:#c97a08;color:light-dark(#c97a08,#ffc36b);font:800 14.5px/1 inherit;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}.hbtn svg{width:20px;height:20px}.hbtn:active{transform:scale(.95)}
 /* sentence too long to stand beside the button: the button stays on top and the sentence goes below it on one line */
@@ -1018,6 +1027,7 @@ svg.bao svg:is(.pic,.bk){overflow:hidden!important;filter:none!important;backgro
 <nav class="tabs"><div class="wrap" id="tabs">
   <button data-act="tab" data-v="learn" aria-label="Lessons"><svg viewBox="0 0 32 32"><path d="M16 4 3 14h3v13h7v-8h6v8h7V14h3z" fill="#ffc800"/><path d="M16 4 3 14h3l10-7.6L26 14h3z" fill="#ffb84d"/><rect x="13" y="19" width="6" height="8" rx="1" fill="#c86f00"/></svg><span>Lessons</span></button>
   <button data-act="tab" data-v="practice" aria-label="Practice"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#ff4b4b"/><circle cx="16" cy="16" r="8" fill="#fff"/><circle cx="16" cy="16" r="4.5" fill="#ff4b4b"/><path d="M16 16 27 5" stroke="#3c3c3c" stroke-width="2.5" stroke-linecap="round"/><path d="M24 4h4v4z" fill="#3c3c3c"/></svg><span>Practice</span></button>
+  <button data-act="tab" data-v="search" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.300 15.300l5 5" stroke="#8a5a2b" stroke-width="3.600" stroke-linecap="round"/><circle cx="10.200" cy="10.200" r="7.200" fill="#f5a524"/><circle cx="10.200" cy="10.200" r="4.700" fill="#d8f0fb"/><path d="M7.600 9.600a2.900 2.900 0 0 1 2-2.100" fill="none" stroke="#fff" stroke-width="1.500" stroke-linecap="round"/></svg><span>Search</span></button>
   <button data-act="tab" data-v="words" aria-label="Words"><svg viewBox="0 0 32 32"><rect x="4" y="7" width="17" height="21" rx="3" fill="#1899d6"/><rect x="10" y="4" width="17" height="21" rx="3" fill="#1cb0f6"/><text x="18.5" y="19.5" text-anchor="middle" font-family="PingFang TC","Noto Sans TC" font-weight="900" font-size="11" fill="#fff">字</text></svg><span>Words</span></button>
 </div></nav>
 <div id="ses"></div>
@@ -5516,13 +5526,16 @@ async function syNow(){
     const r=await syApi('/rest/v1/progress?select=data&user_id=eq.'+u0);if(SY.uid!==u0)return;
     if(!r.ok){SYm=r.status==401?'Signed out. Please sign in again.':'Sync problem ('+r.status+')';return}
     const rows=await r.json();if(SY.uid!==u0)return;const rem=rows[0]&&rows[0].data;
-    if(rem&&typeof rem=='object'&&Object.keys(rem).length){const bs=SYB(),m=bs?sy3(bs,ST,rem):syMg(ST,rem);if(bs)['theme','hap'].forEach(q=>{if(ST[q]!==undefined)m[q]=ST[q];else delete m[q]});SYLOCAL.forEach(q=>{if(ST[q]!==undefined)m[q]=ST[q]});if(!bs&&!ST.syid&&rem.syid&&rem.minGoal)m.minGoal=rem.minGoal /* a new phone takes the goal from the account */;if(ST.syid)m.syid=ST.syid;else delete m.syid;const rp=+rem.posT||0,newer=rp>(+ST.posT||0)||!ST.posT&&!ST.book&&rem.book;if(newer){['book','cl','cl1','cl0'].forEach(q=>{if(rem[q]!==undefined)m[q]=rem[q]});m.posT=rp||Date.now()}else if(ST.posT)m.posT=ST.posT;if(newer&&!X&&!S.conv&&!S.deck&&S.tab=='learn'&&S.view=='course'){try{S.book=m.book||S.book;if(S.book=='0')setLesson(m.cl0||201);else if(S.book=='1')setLesson(m.cl1||101);else if(S.book=='2')setLesson(m.cl||1);S.scrolled=0}catch(e){}}const ch=JSON.stringify(m)!=JSON.stringify(ST);ST=m;migrateDone();streakFix();useFreeze();if(ch){try{localStorage.setItem('l5sc',JSON.stringify(ST))}catch(e){}}if(ch&&!X&&!S.conv&&!S.deck)render()}
+    if(rem&&typeof rem=='object'&&Object.keys(rem).length){const bs=SYB(),m=bs?sy3(bs,ST,rem):syMg(ST,rem);if(bs)['theme','hap'].forEach(q=>{if(ST[q]!==undefined)m[q]=ST[q];else delete m[q]});SYLOCAL.forEach(q=>{if(ST[q]!==undefined)m[q]=ST[q]});if(!bs&&!ST.syid&&rem.syid&&rem.minGoal)m.minGoal=rem.minGoal /* a new phone takes the goal from the account */;if(ST.syid)m.syid=ST.syid;else delete m.syid;const rp=+rem.posT||0,newer=rp>(+ST.posT||0)||!ST.posT&&!ST.book&&rem.book;if(newer){['book','cl','cl1','cl0'].forEach(q=>{if(rem[q]!==undefined)m[q]=rem[q]});m.posT=rp||Date.now()}else if(ST.posT)m.posT=ST.posT;{const a=ST.at,b=rem.at,n=(b&&b.t||0)>(a&&a.t||0)?b:a;if(n)m.at=n;else delete m.at}if(newer&&!X&&!S.conv&&!S.deck&&S.tab=='learn'&&S.view=='course'){try{S.book=m.book||S.book;if(S.book=='0')setLesson(m.cl0||201);else if(S.book=='1')setLesson(m.cl1||101);else if(S.book=='2')setLesson(m.cl||1);S.scrolled=0}catch(e){}}const ch=JSON.stringify(m)!=JSON.stringify(ST);ST=m;migrateDone();streakFix();useFreeze();if(ch){try{localStorage.setItem('l5sc',JSON.stringify(ST))}catch(e){}}if(ch&&!X&&!S.conv&&!S.deck)render()}
     const sent=JSON.stringify(ST),w=await syApi('/rest/v1/progress',{m:'POST',h:{Prefer:'resolution=merge-duplicates,return=minimal'},b:Object.assign({user_id:SY.uid,data:ST,updated_at:new Date().toISOString()},SY.noem?{}:{email:SY.em||null})});
     if(!w.ok&&w.status==400&&!SY.noem){SY.noem=1}
     if(w.ok){SY.last=Date.now();sySave();SYm='';if(SY.uid===u0)try{const id=Date.now();localStorage.setItem('l5base',JSON.stringify({u:u0,id,d:JSON.parse(sent)}));ST.syid=id;localStorage.setItem('l5sc',JSON.stringify(ST))}catch(e){}}else SYm='Sync problem ('+w.status+')';
   }catch(e){SYm='Offline. Will sync later.'}finally{SYrun=null}})();
   return SYrun}
-function syLater(){if(!SY.rt)return;clearTimeout(SYtm);SYtm=setTimeout(syNow,4000)}
+/* 4 seconds after the last change, but never later than 9 seconds; and at once when the app is closed or put away */
+let SYp=0;function syLater(){if(!SY.rt)return;const n=Date.now();if(!SYp)SYp=n;clearTimeout(SYtm);SYtm=setTimeout(syFlush,Math.max(300,Math.min(4000,SYp+9000-n)))}
+function syFlush(){clearTimeout(SYtm);if(!SYp)return;SYp=0;const r=SYrun;if(r)r.then(syNow);else syNow()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)syFlush()});addEventListener('pagehide',()=>syFlush());
 const HOME_URL=()=>location.origin+location.pathname;
 const NETMSG=()=>/github\.io$/.test(location.hostname)?'Cannot reach the server. Check your internet and try again.':'Login only works on your app site (mir-majaid.github.io/Chinese), not inside the Claude preview.';
 function syErr(m){m=String(m||'');return /invalid login/i.test(m)?'Wrong email or password. New here? Tap Create account.':/rate limit|too many/i.test(m)?'Too many emails were sent. Please wait an hour and try again.':/not confirmed/i.test(m)?'Please open the confirmation link in your email first.':/already registered|already exists/i.test(m)?'This email already has an account. Tap Log in.':m}
@@ -6069,7 +6082,7 @@ window.__sl=!!ST.book&&ST.book!='3';setLesson(ST.book=='0'?(ST.cl0||201):(ST.boo
 const S={tab:'learn',sc:(ST.book=='3'?'3':'1'),gv:'path',conv:null,view:'course',book:ST.book||'1'};
 let X=null;
 /* auto update: if the site has a newer build, reload to it (not during a lesson or on the login screen) */
-const BUILD='d86b5988';let VCt=0;
+const BUILD='df5f3616';let VCt=0;
 function vcheck(){if(!/github\.io$/.test(location.hostname)||Date.now()-VCt<60000)return;VCt=Date.now();
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b==BUILD)return;
     let tried='';try{tried=sessionStorage.getItem('vcb')||''}catch(e){}if(tried==j.b)return;
@@ -6080,8 +6093,17 @@ if('serviceWorker' in navigator&&(/github\.io$/.test(location.hostname)||window.
 setTimeout(vcheck,2500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')vcheck()});
 const app=document.getElementById('app'),sesEl=document.getElementById('ses');
 
-function bubble(D,i,o){const l=D.l[i],r=l[0]==1;return `<div class="msg ${r?'r':''} ${o.old?'old':''}"><span class="av" style="background:${D.c[l[0]]}">${D.n[l[0]][0]}</span><button class="bub2 ${o.hl?'hl':''}" data-act="cline" data-d="${DIAL.indexOf(D)}" data-i="${i}"><span class="zh">${rbW(l[1])}</span>${o.en?`<small>${esc(l[2])}</small>`:''}</button></div>`}
-function lessonChat(d,role){const D=DIAL[d];return [{type:'start',t:`You are ${D.py[role]} (${D.n[role]})`},...D.l.map((l,i)=>{if(l[0]!=role)return {type:'chat',d,i};const others=pick(D.l.filter(x=>x[1]!=l[1]).map(x=>x[1]),2);const opts=shuf([l[1],...others]);return {type:'mc',kind:'line',d,i,en:l[2],opts,ans:opts.indexOf(l[1]),retry:true}})]}
+function bubble(D,i,o){const l=D.l[i],r=l[0]==1;return `<div class="msg ${r?'r':''} ${o.old?'old':''}"><span class="av" style="background:${D.c[l[0]]}">${D.n[l[0]][0]}</span><div class="bub2 ${o.hl?'hl':''}"><div><span class="zh">${rbW(l[1])}</span>${o.en?`<small>${esc(l[2])}</small>`:''}</div><button class="bsay" data-act="cline" data-d="${DIAL.indexOf(D)}" data-i="${i}" aria-label="Listen">${SAY}</button></div></div>`}
+/* role play is one flowing chat: the other person speaks, the choices stand right below, the right one becomes your line and the talk goes on */
+function lessonChat(d,role){const D=DIAL[d],Q=[];let from=0;D.l.forEach((l,i)=>{if(l[0]!=role)return;const last=i&&D.l[i-1][1],o=[...new Set(D.l.map(x=>x[1]))].filter(x=>x!=l[1]),far=o.filter(x=>x!=last),opts=shuf([l[1],...pick(far.length>2?far:o,3)]);Q.push({type:'mc',kind:'line',d,i,from,en:l[2],opts,ans:opts.indexOf(l[1])});from=i+1});if(from<D.l.length)Q.push({type:'chat',d,i:D.l.length-1,from});return Q}
+/* the lines of the other person, one after the other */
+function saySeq(e,to){const x0=X,i0=X.i;let k=e.from;const go=()=>{if(X!==x0||X.i!==i0||X.fb||k>to)return;const l=DIAL[e.d].l[k++];say(l[1],1,null,k<=to?()=>setTimeout(go,350):null,l[0])};sayLater(go,250)}
+function lineTap(i){const e=X.q[X.i];if(X.fb||X.lw.includes(i))return;const ok=i==e.ans;hap(ok?'ok':'bad');
+  if(!ok){X.lw.push(i);X.streak=0;SND.bad?SND.bad():SND.tap();return}
+  X.tries++;if(!X.lw.length){X.correct++;X.first=(X.first||0)+1;X.streak++;ST.stat.bestCombo=Math.max(ST.stat.bestCombo,X.streak);ev('correct',1);ev('combo',X.streak)}
+  save();SND.ok();X.fb={ok:true,right:e.opts[e.ans],e};const x0=X,i0=X.i,l=DIAL[e.d].l[e.i],busy=()=>document.hidden||AEL&&!AEL.paused&&!AEL.ended;
+  const next=()=>{if(X!==x0||X.i!==i0||!X.fb)return;if(busy()){setTimeout(next,400);return}cont();navSync()};
+  sayLater(()=>say(l[1],1,null,()=>setTimeout(next,450),l[0]),450);setTimeout(next,3200+l[1].length*330)}
 const lessonCards=ws=>shuf(ws).map(w=>({type:'fc',w}));
 function playAll(i){const C=S.conv;if(!C||!C.playing||X)return;const D=DIAL[C.d];if(i>=D.l.length){C.playing=false;C.cur=null;render();return}
   C.cur=i;C.max=Math.max(C.max==null?-1:C.max,i);render();const el=sesEl.querySelector('.bub2.hl');if(el)el.scrollIntoView({block:'center',behavior:'smooth'});
@@ -6089,7 +6111,7 @@ function playAll(i){const C=S.conv;if(!C||!C.playing||X)return;const D=DIAL[C.d]
   say(D.l[i][1],1,null,()=>setTimeout(()=>playAll(i+1),400),D.l[i][0])}
 function convView(){const C=S.conv,D=DIAL[C.d];
   if(C.pick)return `<div class="ses"><div class="wrap sh"><button class="x" data-act="cpick" aria-label="Back">${IC.cross}</button><span class="grow"></span></div><div class="sbody"><div class="wrap center"><p class="qh">Who do you want to be?</p><div class="who">${[0,1].map(k=>`<button class="b3" data-act="crole" data-v="${k}"><span class="av" style="background:${D.c[k]}">${D.n[k][0]}</span>${D.py[k]}</button>`).join('')}</div><p class="muted" style="margin-top:18px">The app speaks the other person. On your turn, choose your line and say it out loud.</p></div></div></div>`;
-  return `<div class="ses"><div class="wrap sh"><button class="x" data-act="cclose" aria-label="Close">${IC.cross}</button><div class="pbar"><i style="width:${Math.max(3,100*((C.max==null?-1:C.max)+1)/D.l.length)}%"></i></div><span class="cnt2">${(C.max==null?-1:C.max)+1}/${D.l.length}</span>${timerPill()}${gearBtn()}</div><div class="sbody"><div class="wrap">${D.l.map((l,i)=>bubble(D,i,{en:ST.en,hl:C.cur===i})).join('')}<p class="muted center" style="margin-top:16px">Tap a line to hear it.</p></div></div><div class="foot"><div class="wrap" style="display:flex;gap:10px"><button class="go blue" data-act="cplay">${C.playing?'Stop':'Play all'}</button><button class="go" data-act="cpick">Role-play</button></div></div></div>`}
+  return `<div class="ses"><div class="wrap sh"><button class="x" data-act="cclose" aria-label="Close">${IC.cross}</button><div class="pbar"><i style="width:${Math.max(3,100*((C.max==null?-1:C.max)+1)/D.l.length)}%"></i></div><span class="cnt2">${(C.max==null?-1:C.max)+1}/${D.l.length}</span>${timerPill()}${gearBtn()}</div><div class="sbody"><div class="wrap">${D.l.map((l,i)=>bubble(D,i,{en:ST.en,hl:C.cur===i})).join('')}<p class="muted center" style="margin-top:16px">Tap the speaker to hear a line.</p></div></div><div class="foot"><div class="wrap" style="display:flex;gap:10px"><button class="go blue" data-act="cplay">${C.playing?'Stop':'Play all'}</button><button class="go" data-act="cpick">Role-play</button></div></div></div>`}
 function startSession(q,title,nodeId){try{speechSynthesis.cancel()}catch(e){}stopClip();if(S.conv){S.conv.playing=false;S.conv.cur=null}X={anim:1,q:sLimit(q.map(e=>({...e}))),i:0,sel:null,fb:null,correct:0,tries:0,nodeId,title,m:null,tiles:[],streak:0};enter();renderSes()}
 /* play only if the learner is still on the same question */
 function sayLater(f,ms){const x0=X,i0=X&&X.i,g=AGEN;setTimeout(()=>{if(X===x0&&X&&X.i===i0&&AGEN===g)f()},ms)}
@@ -6098,7 +6120,7 @@ function enter(){
   if(e.type=='build'&&e.pre)for(let k=0;k<e.pre;k++){const i=e.tiles.findIndex((t,i)=>t==e.tk[k]&&!X.tiles.includes(i));if(i>=0)X.tiles.push(i)}
   if(e.type=='match')X.m={L:shuf(e.ws.map(w=>w.id)),R:shuf(e.ws.map(w=>w.id)),sl:null,sr:null,done:[],dr:[],bad:null};
   if(e.type=='intro'||e.type=='tone'||(e.type=='mc'&&(e.kind=='listen'||e.kind=='pic'||e.kind=='tl')))sayLater(()=>say(hk(e.w),1),250);
-  if(e.type=='chat'){const l=DIAL[e.d].l[e.i];sayLater(()=>say(l[1],1,null,null,l[0]),250)}
+  X.lw=[];if(e.type=='chat')saySeq(e,e.i);if(e.kind=='line')saySeq(e,e.i-1);
   if(e.kind=='hear')sayLater(()=>say(e.s,1),300);if(e.type=='build'&&e.ear)sayLater(()=>say(e.full,1),300);
   X.flip=false;rsSave();
 }
@@ -6189,9 +6211,8 @@ function check(){
   if(X.ck&&e.w&&e.type=='mc'){const id=e.w.id;ST.mast=ST.mast||{};if(ok){if(!X.cnt[id]&&!X.miss[id])ST.mast[id]=Math.min(3,Math.max(0,ST.mast[id]||0)+1)}else{X.miss[id]=1;ST.mast[id]=0}X.cnt[id]=1}
   if(e.w&&e.type=='mc'){if(X.review){const r=ST.weak[e.w.id];if(r){if(ok){r.b++;if(r.b>=4)delete ST.weak[e.w.id];else r.d=addDays([1,2,4,7][r.b]);ST.stat.reviewed++;ev('review',1)}else{r.b=0;r.d=today()}}}else if(!ok)addWeak(e.w.id)}
   save();
-  if(e.kind=='line')sayLater(()=>say(DIAL[e.d].l[e.i][1],1,null,null,DIAL[e.d].l[e.i][0]),650);
   if(ok)SND.ok();hap(ok?'ok':'bad');X.fb={ok,right,e,u:e.type=='build'?X.tiles.map(i=>e.tiles[i]):null};
-  const spk=e.say?e.say:e.type=='build'?e.full:(e.type=='mc'&&e.w&&e.kind!='listen'?hk(e.w):null);if(e.kind=='line')return;
+  const spk=e.say?e.say:e.type=='build'?e.full:(e.type=='mc'&&e.w&&e.kind!='listen'?hk(e.w):null);
   if(spk)sayLater(()=>say(spk,1),700);
 }
 /* Bao cheers between questions for 3, 5, 8, 10 (then every 5) in a row */
@@ -6259,12 +6280,28 @@ function endView(){const E=X.end,nx=E.next,pct=E.of?Math.round(100*Math.min(E.go
 /* numbers count up once */
 function countUp(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;sesEl.querySelectorAll('.cup').forEach((el,k)=>{const n=+el.dataset.n,t0=performance.now()+250+k*250;el.textContent='0';const st=t=>{if(!el.isConnected)return;const p=Math.min(1,Math.max(0,(t-t0)/650));el.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st);setTimeout(()=>{if(el.isConnected)el.textContent=n},250+k*250+900)})}
 /* ---------- the place inside a step is kept: ✕, a phone call or a closed app loses nothing ---------- */
-const rsAll=()=>{try{return JSON.parse(localStorage.getItem('mcrs')||'{}',(k,v)=>v&&typeof v=='object'&&v.$!=null&&W[v.$]?W[v.$]:v)}catch(e){return {}}};
-const rsPut=o=>{try{localStorage.setItem('mcrs',JSON.stringify(o,(k,v)=>v&&typeof v=='object'&&v.h!=null&&W[v.id]===v?{$:v.id}:v))}catch(e){}};
-function rsSave(){if(!X||!X.nodeId||X.rew||X.end||X.i<2||X.i>=X.q.length||X.q[X.i].type=='fix'||X.q.some(e=>e.type=='movie')||!ALLN.some(n=>n.id==X.nodeId))return;
-  const o=rsAll(),r={t:Date.now(),v:BUILD};['q','i','correct','tries','first','streak','bonus','sm','fixShown','pbw','title'].forEach(k=>r[k]=X[k]);o[X.nodeId]=r;Object.keys(o).sort((a,b)=>o[b].t-o[a].t).slice(4).forEach(k=>delete o[k]);rsPut(o)}
-function rsDel(id){const o=rsAll();if(o[id]){delete o[id];rsPut(o)}}
-function rsGet(id){const r=rsAll()[id];return r&&r.v==BUILD&&Date.now()-r.t<6048e5&&r.q&&r.i<r.q.length?r:null}
+/* ST.at is the last place of all, and it goes to the account: the Continue button opens it on every device.
+   RSV: change it only when saved questions of an older app version cannot be shown any more */
+const RSV='r1';try{localStorage.removeItem('mcrs')}catch(e){}
+const rsAll=()=>{try{return JSON.parse(localStorage.getItem('mcrs2')||'{}')}catch(e){return {}}};
+const rsPut=o=>{try{localStorage.setItem('mcrs2',JSON.stringify(o))}catch(e){}};
+const rsEnc=o=>JSON.stringify(o,(k,v)=>v&&typeof v=='object'&&v.h!=null&&W[v.id]===v?{$:v.id,h:v.h}:v);
+function rsDec(s){let bad=0;try{const o=JSON.parse(s,(k,v)=>{if(v&&typeof v=='object'&&v.$!=null){const w=W[v.$];if(w&&w.h==v.h)return w;bad=1;return null}return v});return bad?null:o}catch(e){return null}}
+/* the step alone, for steps that cannot be stopped in the middle */
+function atNote(){if(!X||!X.nodeId||X.rew||X.end||X.res||ST.at&&ST.at.id==X.nodeId&&X.i>0||!ALLN.some(n=>n.id==X.nodeId))return;ST.at={id:X.nodeId,t:Date.now()};save()}
+function rsSave(){atNote();if(!X||!X.nodeId||X.rew||X.end||X.i<2||X.i>=X.q.length||X.q[X.i].type=='fix'||X.q.some(e=>e.type=='movie')||!ALLN.some(n=>n.id==X.nodeId))return;
+  const o=rsAll(),d={};['q','i','correct','tries','first','streak','bonus','sm','fixShown','pbw','title'].forEach(k=>d[k]=X[k]);const r={t:Date.now(),v:RSV,i:X.i,n:X.q.length,s:rsEnc(d)};o[X.nodeId]=r;ST.at=Object.assign({id:X.nodeId},r);if(r.s.length>40000)delete ST.at.s;save();Object.keys(o).sort((a,b)=>o[b].t-o[a].t).slice(4).forEach(k=>delete o[k]);rsPut(o)}
+function rsDel(id){const o=rsAll();if(o[id]){delete o[id];rsPut(o)}if(ST.at&&ST.at.id==id)ST.at={id,t:Date.now()}}
+function rsGet(id){let r=rsAll()[id];const a=ST.at;if(a&&a.id==id&&(!r||a.t>r.t)){if(a.s)r=a;else if(r)return null}if(!r||r.v!=RSV||!r.s||Date.now()-r.t>5184e6)return null;const d=rsDec(r.s);return d&&d.q&&d.i<d.q.length?d:null}
+/* where Continue goes: the last place; is that step finished, the step after it; and for someone new the first open step */
+function atGo(){const a=ST.at,nd=a&&ALLN.find(x=>x.id==a.id);
+  if(nd){const b=lesBookOf(nd);if(b&&bookShown(b[0])){if(a.s&&a.v==RSV&&a.i<a.n)return {nd,b,i:a.i,n:a.n};if(!ST.done.includes(nd.id))return {nd,b};
+    const x=nextOf(nd);if(x)return x.step?{nd:x.step,b:x.ft?['0',FTN]:b}:atLes(x.book,x.n)}}
+  if(S.book=='3')for(const t of TOPICS)for(const j of t.ls){const r=unl3(j+1)&&atLes('3',j+1);if(r&&r.nd)return r}
+  return S.book=='3'?null:atLes(S.book,CL%100)}
+function atLes(b,n){const P_=pathOf(b,n);let nd=P_.find(x=>!ST.done.includes(x.id));if(!nd&&P_.length){const x=nextOf(P_[P_.length-1]);if(x&&!x.step)return {b:[x.book,x.n],nd:pathOf(x.book,x.n)[0]};if(x)nd=x.step}return {b:[b,n],nd}}
+function atLab(p){const [b,n]=p.b;return (b=='3'?TSH[n-1]:n==FTN&&b=='0'?'Intro':(b=='0'?'Intro ':b!=S.book?'Book '+b+' ':'')+'L'+n)+(p.nd?' · '+nodeLab(p.nd):'')}
+function atOpen(){const p=atGo();if(!p)return;S.tab='learn';if(!(p.b[0]=='0'&&p.b[1]==FTN)){goLesson(p.b[0],p.b[1]);if(S.view!='lesson')return}else if(S.book!='0')A.book({v:'0'});if(p.nd){A.node({id:p.nd.id});if(X&&X.res)A.resgo()}}
 function resView(){const n=X.q.length,k=X.i;return `<div class="ses light${X.anim?' enter':''}"><div class="wrap sh"><button class="x" data-act="quit" aria-label="Close">${IC.cross}</button></div><div class="sbody"><div class="wrap center" style="padding-top:24px">${bao('happy','hop')}<p class="qh" style="margin:14px 0 4px">Welcome back!</p><p class="muted">You stopped at question ${k+1} of ${n}.</p><div class="rsbar"><i style="width:${Math.round(100*k/n)}%"></i></div></div></div><div class="foot"><div class="wrap"><button class="go" data-act="resgo">Continue</button><button class="go2" data-act="resnew">Start again</button></div></div></div>`}
 /* ---------- the phone's Back button closes what is open; it does not leave the app ---------- */
 let NAVN=0;
@@ -6283,7 +6320,7 @@ function fbBao(f){const n=X.tries-X.correct,k=X.correct%3,p=!f.ok?['head','cry',
 /* he stays beside the question: the same Bao changes his pose there, and the bar has none */
 function fbStay(){const a=sesEl.querySelector('.speak svg.bao'),again=X.fbd===X.fb;X.fbd=X.fb;const b=sesEl.querySelector('.fbao');if(!a){if(again&&b)b.querySelector('svg.bao').classList.add('still');return}if(b)b.remove();const t=document.createElement('template');t.innerHTML=fbBao(X.fb);const n=t.content.firstChild;if(again)n.classList.add('still');a.replaceWith(n)}
 function footer(){
-  const f=X.fb,e=X.q[X.i];
+  const f=X.fb,e=X.q[X.i];if(e.kind=='line')return '';
   if(!f){
     if(e.type=='match')return '';
     if(e.type=='guide')return `<div class="foot"><div class="wrap"><button class="go" data-act="cont" ${X.gn>=e.tk.length?'':'disabled'}>Continue</button></div></div>`;
@@ -6316,10 +6353,10 @@ function exView(e){
   if(e.type=='intro'){const w=e.w;return `<span class="tag">${IC.words.replace('<svg','<svg width="18" height="18"')} New word</span><div class="card" style="margin-top:12px">${sayBtn(hk(w),'big')}${M3D[w.h]?m3d(M3D[w.h]):''}${w.ls>209&&w.ls<300&&PB0[w.h]?`<div class="pbx">${PB0[w.h]}</div>`:''}<div class="bigzh">${w.h}</div><div class="bigpy">${w.p}</div><div class="mean">${glo(w.e)}</div></div>${exLine(w.x,w.xe)}`}
   if(e.type=='tip'){const g=G[e.g];return `<span class="tag">${IC.gram.replace('<svg','<svg width="18" height="18"')} ${g.tag||'Grammar'}</span><p class="qh" style="margin-bottom:6px">${g.n}</p><p class="pat">${g.pat}</p><div class="speak">${bao('think')}<div class="bb" style="font-size:16px;font-weight:700">${rb(g.tip)}</div></div>${g.eg.map(x=>`${exLine(x[0],x[1])}`).join('')}`}
   if(e.type=='read'){const s=STORY[e.k];return `<span class="tag">${IC.text.replace('<svg','<svg width="18" height="18"')} Text</span><div class="center" style="padding-top:14px">${bao('happy')}<p class="qh" style="margin:10px 0 4px">${esc(s.t.split(': ')[1])}</p><p class="muted">${esc(s.pg)}</p></div>${s.text?`<div class="pc reading" style="margin-top:16px;text-align:left"><div class="rdbar"><button class="say rdb" data-act="rplay" aria-label="Listen">${SAY}</button><button class="say rdb" data-act="rslow" aria-label="Listen slowly">${TURTLE}</button></div>${s.text.map(l=>`<p class="zh rdl" data-t="${esc(l[0])}" style="font-size:21px;line-height:1.9;margin:0 0 4px">${rbW(l[0])}</p>${ST.en?`<p class="tr" style="margin:0 0 10px">${esc(l[1])}</p>`:''}`).join('')}</div>`:`<div class="pc" style="margin-top:16px"><b>1.</b> Read it once.<br><b>2.</b> Read it out loud.<br><b>3.</b> Answer 4 questions.</div>`}`}
-  if(e.type=='chat'||e.kind=='line'){const D=DIAL[e.d];let h='';for(let i=0;i<e.i;i++)h+=bubble(D,i,{old:1,en:ST.en});
-    if(e.type=='chat')return h+bubble(D,e.i,{hl:1,en:ST.en});
-    const me=D.l[e.i][0];const cls=i=>{let c='opt b3 zhs';if(X.fb){if(i==e.ans)c+=' ok';else if(i==X.sel)c+=' bad'}else if(i==X.sel)c+=' sel';return c};
-    return h+`<div class="turn"><b>Your turn · ${D.py[me]}</b>Say: “${esc(e.en)}”</div><div class="opts">${e.opts.map((o,i)=>`<button class="${cls(i)}" data-act="sel" data-i="${i}" ${lock}><span>${rb(o)}</span></button>`).join('')}</div>${X.fb&&X.fb.ok?'<p class="muted center">Now say it out loud!</p>':''}`}
+  if(e.type=='chat'||e.kind=='line'){const D=DIAL[e.d],n=e.type=='chat'?e.i+1:e.i;let h='';for(let i=0;i<n;i++)h+=bubble(D,i,{old:i<e.from||!!X.fb,hl:i>=e.from&&!X.fb,en:ST.en});
+    if(e.type=='chat')return h;
+    if(X.fb)return h+bubble(D,e.i,{hl:1,en:ST.en})+'<p class="muted center">Now say it out loud!</p>';
+    return h+`<div class="turn"><b>Your turn · ${D.py[D.l[e.i][0]]}</b>Say: “${esc(e.en)}”</div><div class="opts">${e.opts.map((o,i)=>{const w=X.lw.includes(i);return `<button class="opt b3 zhs${w?' bad':''}" data-act="sel" data-i="${i}" ${w?'disabled':''}><span>${rb(o)}</span></button>`}).join('')}</div>`}
   if(e.type=='fc'){const w=e.w;return `<p class="qh">Do you know this word?</p><button class="card b3 fcard" data-act="fcflip"><div class="bigzh">${w.h}</div>${X.flip?`<div class="bigpy">${w.p}</div><div class="mean">${glo(w.e)}</div>${w.x?`<p class="zh" style="font-size:19px;margin:10px 0 0;line-height:1.6">${rb(w.x)}</p>${ST.en?`<p class="tr" style="margin:0">${esc(w.xe)}</p>`:''}`:''}`:'<p class="muted">Say it, then tap to check</p>'}</button>`}
   if(e.type=='mc'){
     const zhO=e.kind=='e2h'||e.kind=='listen',zhS=e.kind=='fill'||e.kind=='story';
@@ -6455,7 +6492,7 @@ function renderSes(){
   if(X.rew){sesEl.innerHTML=rewardView(X.rew[X.ri]);return}
   if(X.res){sesEl.innerHTML=resView();X.anim=0;return}
   if(X.i>=X.q.length){sesDone();if(X.end.el&&X.end.el.isConnected)return;sesEl.innerHTML=endView();X.end.el=sesEl.firstElementChild;countUp();return}
-  const cur=X.q[X.i];requestAnimationFrame(()=>{if(cur&&(cur.type=='chat'||cur.kind=='line')){const b=sesEl.querySelector('.sbody');if(b)b.scrollTop=b.scrollHeight}});
+  const cur=X.q[X.i];requestAnimationFrame(()=>{if(cur&&(cur.type=='chat'||cur.kind=='line')){const b=sesEl.querySelector('.sbody');if(b){/* show the choices, but never push the last line of the other person out of sight */const m=[...b.querySelectorAll('.bub2.hl')][0],mx=b.scrollHeight-b.clientHeight,y=m?m.getBoundingClientRect().top-b.getBoundingClientRect().top+b.scrollTop-10:mx;b.scrollTop=Math.min(mx,y)}}});
   const en=X.anim?' enter':'';X.anim=0;
   if(PB.x!==X){PB.x=X;PB.w=0;PB.k=''}
   const pbOk=X.fb&&X.fb.ok,pbW=(()=>{const tot=Math.max(1,X.q.length),done=Math.min(tot,X.i+(X.fb&&!X.cheerNow?1:0)); /* on the cheer page X.i is already the next question */return X.pbw=Math.max(X.pbw||0,PB.x===X?PB.w:0,100*done/tot)})()/* never moves back: a retry added after a wrong answer must not shrink the bar */,pbK=X.i+'|'+(X.fb?(pbOk?1:0):'-'),pbNew=pbK!==PB.k,pbFrom=PB.w;
@@ -6500,24 +6537,21 @@ function streakFix(){try{const b4=JSON.stringify([ST.frozen,ST.freezes,ST.fzGot]
 function fzGive(){streakFix();if(ST.freezes>=3)return false;ST.fzGot++;streakFix();return true}
 function useFreeze(){streakFix();const all=[...ST.days,...ST.frozen].sort();if(!all.length)return;const last=all[all.length-1],y=addDays(-1);const miss=[];let d=new Date(last+'T12:00:00');for(let n=0;n<400;n++){d.setDate(d.getDate()+1);const k=ds(d);if(k>y)break;miss.push(k)}if(!miss.length||miss.length>ST.freezes)return;/* only use freezes when they can save the whole gap */ST.frozen.push(...miss);streakFix();save();setTimeout(()=>toast(`Streak freeze used for ${miss.length} missed day${miss.length>1?'s':''}. Your streak is safe!`,5000),800)}
 useFreeze();document.addEventListener('visibilitychange',()=>{if(!document.hidden)useFreeze()});
-// study-time tracker: counts only inside a lesson, flashcards or a conversation (pauses after 90 s without a tap)
-/* the 2-second idle stop applies only where idling really means "away": answering questions.
-   Reading, listening, flashcards, conversation and audio playback keep the clock running. */
+// study-time tracker: counts only inside a lesson, flashcards or a conversation, and only while someone is really there
+/* without a tap it stops: after 5 s on a new word or flashcard, 20 s on a question, a rule or in a talk, 2 minutes on a reading.
+   A playing voice counts as being there. The next tap starts it again. */
 function freeTime(){
-  try{if(window.speechSynthesis&&speechSynthesis.speaking)return true}catch(e){}
-  if(S.deck||S.conv)return true;
-  const e=X&&X.q&&X.q[X.i];if(!e)return false;
-  if(['intro','tip','read','start','chat','fc'].includes(e.type))return true;
-  if(e.type=='mc'&&(e.kind=='listen'||e.kind=='story'||e.kind=='line'))return true;
-  if(X.fb)return Date.now()-lastAct<8000;
-  return false;
+  try{if(window.speechSynthesis&&speechSynthesis.speaking||AEL&&!AEL.paused&&!AEL.ended&&!AEL.muted){lastAct=Date.now();return true}}catch(e){}
+  const e=X&&X.q&&X.q[X.i],t=S.conv?'talk':S.deck?'fc':e?e.type:'';
+  const s=['intro','tone','start','fc'].includes(t)?5:t=='read'||t=='mc'&&e.kind=='story'?120:20;
+  return Date.now()-lastAct<s*1000;
 }
 let lastAct=Date.now();['click','touchstart','touchmove','pointerdown','pointermove','keydown','scroll'].forEach(e=>document.addEventListener(e,()=>lastAct=Date.now(),{passive:true}));
 const mmss=x=>`${Math.floor(x/60)}:${String(x%60).padStart(2,'0')}`;
 function timerTxt(){const g=ST.minGoal*60,t=secT();return t<g?{c:'',t:mmss(g-t),l:'left'}:{c:'done',t:'+'+mmss(t-g),l:'extra'}}
 const timerPill=()=>{const T=timerTxt();return `<button class="tpill ${T.c}" data-act="today" aria-label="Study timer"><b>${T.t}</b><small>${T.l}</small></button>`};
 function paintTimer(){const T=timerTxt();document.querySelectorAll('.tpill').forEach(e=>{e.className='tpill '+T.c+(e.classList.contains('paused')?' paused':'');e.querySelector('b').textContent=T.t;e.querySelector('small').textContent=T.l});const gr=document.getElementById('gr');if(gr)gr.innerHTML=goalRing(26);const sk=document.getElementById('sk');if(sk)sk.textContent=streak()}
-setInterval(()=>{try{const inSes=(X&&!X.rew&&X.i<X.q.length)||S.deck||S.conv;const active=inSes&&document.visibilityState=='visible'&&(Date.now()-lastAct<20000||freeTime());document.querySelectorAll('.tpill').forEach(e=>e.classList.toggle('paused',!active));if(!active)return;
+setInterval(()=>{try{const inSes=(X&&!X.rew&&X.i<X.q.length)||S.deck||S.conv;const active=inSes&&document.visibilityState=='visible'&&freeTime();document.querySelectorAll('.tpill').forEach(e=>e.classList.toggle('paused',!active));if(!active)return;
   const t=today(),g=ST.minGoal*60,b=ST.secDay[t]||0;ST.secDay[t]=b+1;ST.goalDay[t]=ST.minGoal;
   if(b<g&&b+1>=g){const first=!ST.days.includes(t);if(first){ST.days.push(t);streakFix()}S.goalHit=first?2:1;ST.bestStreak=Math.max(ST.bestStreak||0,streak());SND.win();confetti();toast(`${ST.minGoal} minutes done! 🔥 ${streak()} day streak. Keep going for extra time.`,4500)}
   if((ST.secDay[t]%10)==0)save();paintTimer()}catch(e){}},1000);
@@ -6966,7 +7000,7 @@ const tDone=i=>PARTS3[i].steps.every(x=>x.opt||(ST.done||[]).includes(x.id));
 const unl3=n=>{if(isGuest()||!PARTS3[n-1])return false;if(isDev()||n<=ACCB('3').open||n==1)return true;const [t,k]=tpOf(n);return !k||tDone(t.ls[k-1])||PARTS3[n-1].steps.some(x=>(ST.done||[]).includes(x.id))};
 try{if(CL<100&&!unl2(CL))setLesson(1)}catch(e){}
 function dbarView(){const m=minT(),g=ST.minGoal||10,pc=Math.min(100,Math.round(100*m/g));
-  const due=revDue();return `<div class="dbar"><button class="drev" data-act="rvstart" aria-label="Review"><span class="drvi">${IC.cards||IC.words}</span><span class="drvt">Review</span>${due?`<i class="dbadge">${Math.min(due,99)}</i>`:''}</button><button class="dgoal" data-act="today"><span class="dmas">${bao(m>=g?'cheer':'happy')}</span><span class="dtx"><span><b>${m}</b>/${g} min</span><i class="dpb"><i style="width:${pc}%"></i></i></span><span class="dchev">›</span></button></div>`}
+  const due=revDue(),ap=atGo(),apN=ap&&(ST.at||(ST.done||[]).length);return `<div class="dbar">${ap?`<button class="dcon" data-act="contin" aria-label="${apN?'Continue':'Start'}: ${esc(atLab(ap))}${ap.n?`, question ${ap.i+1} of ${ap.n}`:''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 4.800v14.400a1.200 1.200 0 0 0 1.850 1l11-7.200a1.200 1.200 0 0 0 0-2l-11-7.200a1.200 1.200 0 0 0-1.850 1z" fill="currentColor"/></svg><span><b>${S.cw?'One moment…':apN?'Continue':'Start'}</b><small>${esc(atLab(ap))}</small>${ap.n?`<i class="dcp"><i style="width:${Math.round(100*ap.i/ap.n)}%"></i></i>`:''}</span></button>`:''}<button class="drev" data-act="rvstart" aria-label="Review"><span class="drvi">${IC.cards||IC.words}</span><span class="drvt">Review</span>${due?`<i class="dbadge">${Math.min(due,99)}</i>`:''}</button><button class="dgoal" data-act="today"><span class="dmas">${bao(m>=g?'cheer':'happy')}</span><span class="dtx"><span><b>${m}</b>/${g}<em> min</em></span><i class="dpb"><i style="width:${pc}%"></i></i></span><span class="dchev">›</span></button></div>`}
 const LSW=()=>S.book=='0'?`<div class="seg lsw">${B0N.map(n=>unl0(n-200)?`<button class="${CL==n?'on':''}" data-act="cl" data-v="${n}">L${n-200}</button>`:`<button class="lk" data-act="lockl" data-v="${n-200}" style="opacity:.45">L${n-200}</button>`).join('')}</div>`:S.book=='1'?`<div class="seg lsw">${B1N.map(n=>unl1(n-100)?`<button class="${CL==n?'on':''}" data-act="cl" data-v="${n}">L${n-100}</button>`:`<button class="lk" data-act="lockl" data-v="${n-100}" style="opacity:.45">L${n-100}</button>`).join('')}</div>`:S.book=='2'?`<div class="seg lsw">${Array.from({length:B2X},(_,i)=>i+1).map(i=>unl2(i)?`<button class="${CL==i?'on':''}" data-act="cl" data-v="${i}">L${i}</button>`:`<button class="lk" data-act="lockl" data-v="${i}" style="opacity:.45">L${i}</button>`).join('')}</div>`:'';
 const SCOPE=()=>{if(S.book=='0')return '';if(S.book!='3')return `<div class="seg">${[['1','Part 1'],['2','Part 2'],['all','Both']].map(o=>`<button class="${S.sc==o[0]?'on':''}" data-act="scope" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`;
   const i=SSC.indexOf(S.sc),t=i>=0?tpOf(i+1)[0]:null,nm={civil:'Civil',rest:'Restaurant',clinic:'Clinic',my:'Mine'};
@@ -7007,10 +7041,19 @@ let wRow=null;
 const noT=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/v/g,'u').replace(/[^a-z0-9\u3400-\u9fff]/g,'');
 const wBook=w=>w.ls==0?'3':w.ls>200?'0':w.ls>100?'1':'2';
 function wSrc(w){const b=wBook(w);return b=='3'?'Topics · '+(TSH[PARTS3.findIndex(P=>P.steps.some(x=>(x.ids||[]).includes(w.id)))]||''):`${{0:'Intro',1:'Book 1',2:'Book 2'}[b]} · Lesson ${w.ls%100}`}
-function wRes(){const q=(S.wq||'').trim();if(!q)return '';const zh=/[\u3400-\u9fff]/.test(q),k=noT(q),e=q.toLowerCase().replace(/[^a-z' ]/g,''),re=e.length>1?new RegExp('(^|[^a-z])'+e+'(?![a-z])'):null;
+function wFind(q){const zh=/[\u3400-\u9fff]/.test(q),k=zh?noT(q):noT(q).replace(/([a-z])[1-5]/g,'$1'),e=q.toLowerCase().replace(/[^a-z' ]/g,''),re=e.length>1?new RegExp('(^|[^a-z])'+e+'(?![a-z])'):null;
   const sc=w=>{if(zh)return w.h==q?0:w.h.startsWith(q)?1:w.h.includes(q)?2:9;const p=noT(w.p),m=w.e.toLowerCase();return Math.min(p==k?0:k.length>1&&p.startsWith(k)?3:9,gks(w.e).has(e.trim())?.5:re&&re.test(m)?1:e.length>2&&m.includes(e)?4:9)};
-  const L=k?W.map(w=>[sc(w),w]).filter(x=>x[0]<9&&bookShown(wBook(x[1]))).sort((a,b)=>a[0]-b[0]||a[1].h.length-b[1].h.length).slice(0,40):[];
-  return L.length?L.map(x=>wRow(x[1],wSrc(x[1]))).join(''):`<div class="pc center"><p class="muted" style="margin:0">Nothing found for “${esc(q)}”.</p></div>`}
+  return k?W.map(w=>[sc(w),w]).filter(x=>x[0]<9&&bookShown(wBook(x[1]))).sort((a,b)=>a[0]-b[0]||a[1].h.length-b[1].h.length).map(x=>x[1]):[]}
+function wRes(){const q=(S.wq||'').trim();if(!q)return '';const L=wFind(q).slice(0,40);
+  return L.length?L.map(w=>wRow(w,wSrc(w))).join(''):`<div class="pc center"><p class="muted" style="margin:0">Nothing found for “${esc(q)}”.</p></div>`}
+/* the Search page in the bottom bar: one card for each word, with every lesson it is in */
+function wLes(w){const b=wBook(w);if(b!='3'){const n=w.ls%100;return {b,n,t:({0:'Intro',1:'Book 1',2:'Book 2'})[b]+' · Lesson '+n,s:lesName(b,n)}}
+  const i=PARTS3.findIndex(P=>P.steps.some(x=>(x.ids||[]).includes(w.id)));if(i<0)return null;return {b,n:i+1,t:tpOf(i+1)[0].n+' · '+TSH[i]}}
+function searchView(){return `<h1 class="pg">Search</h1><div class="wqs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.500l5 5"/></svg><input id="mq" class="syi" type="text" enterkeyhint="search" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="Search a word" placeholder="English, pinyin or 中文" value="${esc(S.mq||'')}"><button id="mqc" data-act="mqx" aria-label="Clear" ${S.mq?'':'hidden'}>✕</button></div><div id="mres">${mRes()}</div><div id="mbody" class="center" ${(S.mq||'').trim()?'hidden':''}><div class="mqe">${bao('happy')}</div><p class="muted">Type any word to see what it means and which lesson it is in.</p></div>`}
+function mRes(){const q=(S.mq||'').trim();if(!q)return '';const M=new Map();for(const w of wFind(q)){const k=w.h+'|'+noT(w.p);let o=M.get(k);if(!o){if(M.size>=30)continue;M.set(k,o={w,l:[]})}const l=wLes(w);if(l&&!o.l.some(x=>x.t==l.t))o.l.push(l)}
+  return M.size?[...M.values()].map(({w,l})=>`<div class="mq1"><div class="mqt"><b>${w.h}</b>${sayBtn(hk(w))}</div><span class="p">${w.p}</span><span class="e">${glo(w.e)}</span><small class="mql">${l.map(x=>x.t+(x.s?' · '+x.s:'')).join('<br>')}</small></div>`).join(''):`<p class="muted center" style="margin:18px 6px">Nothing found for “${esc(q)}”.</p>`}
+document.addEventListener('input',ev=>{if(ev.target.id!='mq')return;S.mq=ev.target.value;const r=document.getElementById('mres'),l=document.getElementById('mbody'),on=!!S.mq.trim(),c=document.getElementById('mqc');if(r){r.innerHTML=mRes();if(scrollY)scrollTo(0,0)}if(l)l.hidden=on;if(c)c.hidden=!S.mq});
+document.addEventListener('keydown',ev=>{if(ev.key=='Enter'&&(ev.target.id=='mq'||ev.target.id=='wq'))ev.target.blur()});
 document.addEventListener('input',ev=>{if(ev.target.id!='wq')return;S.wq=ev.target.value;const r=document.getElementById('wres'),l=document.getElementById('wlist');if(r)r.innerHTML=wRes();if(l)l.hidden=!!S.wq.trim()});
 function grammarView(){
   const sw=`<div class="seg"><button class="${S.gv!='notes'?'on':''}" data-act="gv" data-v="path">Lessons</button><button class="${S.gv=='notes'?'on':''}" data-act="gv" data-v="notes">Notes</button></div>`;
@@ -7030,9 +7073,9 @@ function render(){
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v==S.tab));
   [['pysw','py'],['ensw','en']].forEach(([id,k])=>{const sw=document.getElementById(id);if(!sw.firstChild)sw.innerHTML=k=='py'?PYI:ENI;sw.classList.toggle('on',ST[k]);sw.classList.toggle('tgo',Date.now()-(TGA[k]||0)<900);sw.setAttribute('aria-pressed',ST[k])});
   const pk=[S.tab,S.view,S.book,S.topic,S.view=='lesson'?S.book=='3'?S.site:CL:''].join('|'),pn=render.k!=null&&render.k!=pk;render.k=pk;
-  const wf=document.activeElement&&document.activeElement.id=='wq'?[document.activeElement.selectionStart,document.activeElement.selectionEnd]:null;
-  app.innerHTML=S.tab=='learn'?learnView():S.tab=='practice'?practiceView():S.tab=='words'?wordsView():S.tab=='grammar'?grammarView():S.tab=='admin'?adminView():soundView();
-  if(wf&&S.tab=='words'){const q=document.getElementById('wq');if(q){q.focus({preventScroll:true});try{q.setSelectionRange(wf[0],wf[1])}catch(e){}}}
+  const wi=S.tab=='search'?'mq':'wq',wf=S.fq&&S.tab=='search'?[99,99]:document.activeElement&&document.activeElement.id==wi?[document.activeElement.selectionStart,document.activeElement.selectionEnd]:null;
+  app.innerHTML=S.tab=='learn'?learnView():S.tab=='practice'?practiceView():S.tab=='words'?wordsView():S.tab=='search'?searchView():S.tab=='grammar'?grammarView():S.tab=='admin'?adminView():soundView();
+  S.fq=0;if(wf&&(S.tab=='words'||S.tab=='search')){const q=document.getElementById(wi);if(q){q.focus({preventScroll:true});try{q.setSelectionRange(wf[0],wf[1])}catch(e){}}}
   if(pn&&!X&&app.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)app.animate([{opacity:.15},{opacity:1}],{duration:220,easing:'ease-out'});
   document.querySelectorAll('.lsw,.sc3').forEach(b=>{const o=b.querySelector('.on');if(o&&b.scrollWidth>b.clientWidth+2)b.scrollLeft+=o.getBoundingClientRect().left-b.getBoundingClientRect().left-(b.clientWidth-o.offsetWidth)/2});
   if(S.tab=='learn'&&S.view=='course'&&!S.scrolled){S.scrolled=1;requestAnimationFrame(()=>{const c=document.getElementById('cur');if(c)c.scrollIntoView({block:'center'})})}
@@ -7053,14 +7096,16 @@ const A={
   gsheet:()=>{S.gsheet=S.part;},
   gread:d=>{S.gsheet=null;S.tab='grammar';S.gv='notes';S.sc=d.v;scrollTo(0,0)},
   contgo:d=>{A.openl(d);if(S.view!='lesson')return;const b=S.book,P_=pathOf(b,+d.v),st=P_.find(x=>!ST.done.includes(x.id));if(st&&P_.some(x=>ST.done.includes(x.id))&&stepOpen(st))A.node({id:st.id})},
+  /* the newest place may still be on its way from the account: wait for it, 2.5 seconds at most */
+  contin:()=>{if(S.cw)return;if(SYrun&&!document.hidden){S.cw=1;Promise.race([SYrun,new Promise(r=>setTimeout(r,2500))]).then(()=>{S.cw=0;if(!X&&!S.conv&&S.tab=='learn')atOpen();render()});return}atOpen()},
   course:()=>{S.view='course';S.scrolled=0},nlgo:d=>goLesson(d.b,+d.v),
-  menu:()=>{S.menu=!S.menu;},
+  menu:()=>{S.menu=!S.menu;},mqx:()=>{S.mq='';S.fq=1},
   book:d=>{if(isGuest()&&d.v!='1'&&d.v!='0'){S.menu=false;GT.m=TRIAL?'wait':'promo';gateShow();return}S.book=d.v;ST.book=d.v;ST.posT=Date.now();if(d.v=='0'){setLesson(ST.cl0||201);S.sc='all'}else if(d.v=='1')setLesson(ST.cl1||101);else if(d.v=='2'&&CL>100)setLesson(ST.cl||1);save();S.menu=false;S.view='course';S.tab='learn';S.scrolled=0;S.part=null;S.sc=d.v=='3'?'3all':'1';scrollTo(0,0)},
   fabconv:()=>{S.conv={d:S.book=='3'?[2,DIALS.s2,DIALS.s3,DIALS.s4,DIALS.s5,DIALS.s6,DIALS.s7,DIALS.s8,DIALS.s9,DIALS.s10,DIALS.s11,DIALS.s12,DIALS.s13,DIALS.s14,DIALS.s15,DIALS.s16,DIALS.s17,DIALS.s18][SITE()]:LES[CL].dl[0],cur:null,anim:1}},
   fablisten:()=>{startSession(lessonListen(S.book=='3'?SSC[SITE()]:'all',10),'Listening',null)},
   fabcards:()=>{S.deck={ids:(S.book=='3'?SVV():P.all).map(w=>w.id),i:0,flip:false,anim:1}},
   lockl:d=>{if(isGuest()){GT.m=TRIAL?'wait':'promo';gateShow();return}toast(lockMsg(S.book,+d.v),3500)},
-  tab:d=>{if(d.v=='learn'&&S.tab=='learn')S.view='course';if(d.v=='learn'&&S.tab=='grammar')S.view='lesson';S.tab=d.v;S.wq='';window.__tabbed=1;try{history.replaceState(null,'','#'+d.v)}catch(e){}scrollTo(0,0);toastEl.hidden=true},
+  tab:d=>{if(d.v=='learn'&&S.tab=='learn')S.view='course';if(d.v=='learn'&&S.tab=='grammar')S.view='lesson';if(d.v=='search'){S.fq=1;if(S.tab=='search')S.mq=''}S.tab=d.v;S.wq='';window.__tabbed=1;try{history.replaceState(null,'','#'+d.v)}catch(e){}scrollTo(0,0);toastEl.hidden=true},
   say:d=>say(d.t),slow:d=>say(d.t,0,.55),rplay:()=>readAll(Math.max(.85,ST.rate||.9)),rslow:()=>readAll(.5),
   hapset:d=>{ST.hap=d.v;save();if(d.v=='on')hap();setTimeout(hzFill,50)},
   topic:d=>{S.topic=d.v||null;S.view='course';scrollTo(0,0)},
@@ -7086,7 +7131,7 @@ const A={
   syout:()=>{S.menu=false;SY={draft:SY.em||''};sySave();SYm='';localStorage.removeItem('mcdev');S.tab='learn';setTimeout(gateShow,50)},
   pyt:()=>{ST.py=!ST.py;TGA.py=Date.now();SND.tap();save()},
   ent:()=>{ST.en=!ST.en;TGA.en=Date.now();SND.tap();save()},
-  node:d=>{hap();const n=ALLN.find(x=>x.id==d.id);if(n&&!stepOpen(n)){toast(n.id=='B0_test'?`Finish Lesson ${B0N.length} first to open the Final test.`:'Finish the step before this one first.',3000);return}if(n&&n.id=='B0_test'){S.view='course';try{audLoad(200)}catch(e){}}S.wsheet=null;S.gsheet=null;if(n&&n.p&&S.book!='3'){const k=Object.keys(LES).find(k=>LES[k].PARTS.includes(n.p));if(k&&+k!=CL){setLesson(+k);saveCL();save()}}if(n.kind=='conv'){S.conv={d:n.d,cur:null,node:n.id,anim:1};if(!ST.done.includes(n.id)){ST.done.push(n.id);save()}return}toastEl.hidden=true;{const r=!d.fresh&&rsGet(n.id);if(r){X={anim:1,q:r.q,i:r.i,sel:null,fb:null,correct:r.correct||0,tries:r.tries||0,first:r.first,streak:r.streak||0,bonus:r.bonus,sm:r.sm,fixShown:r.fixShown,pbw:r.pbw,title:r.title,nodeId:n.id,m:null,tiles:[],res:1};return}}startSession(makeNode(n),(n.p&&n.p.k=='3'?'Topics':/^B0_/.test(n.id)?'Chinese Intro':S.book=='2'?'Lesson '+CL:'')+(n.p&&n.p.top&&n.p.k!='3'?' · '+n.p.top:'')+(n.p&&n.p.k=='3'?' · ':' · ')+(n.kind=='gram'?'Grammar: ':'')+n.t+(()=>{const r=n.p&&n.p.steps?n.p.steps.filter(x=>!x.opt):[],k=r.findIndex(x=>x.id==n.id);return k>=0&&r.length>1?` · Step ${k+1}/${r.length}`:''})(),n.id)},
+  node:d=>{hap();const n=ALLN.find(x=>x.id==d.id);if(n&&!stepOpen(n)){toast(n.id=='B0_test'?`Finish Lesson ${B0N.length} first to open the Final test.`:'Finish the step before this one first.',3000);return}if(n&&n.id=='B0_test'){S.view='course';try{audLoad(200)}catch(e){}}S.wsheet=null;S.gsheet=null;if(n&&n.p&&S.book!='3'){const k=Object.keys(LES).find(k=>LES[k].PARTS.includes(n.p));if(k&&+k!=CL){setLesson(+k);saveCL();save()}}if(n.kind=='conv'){S.conv={d:n.d,cur:null,node:n.id,anim:1};ST.at={id:n.id,t:Date.now()};save();if(!ST.done.includes(n.id)){ST.done.push(n.id);save()}return}toastEl.hidden=true;{const r=!d.fresh&&rsGet(n.id);if(r){X={anim:1,q:r.q,i:r.i,sel:null,fb:null,correct:r.correct||0,tries:r.tries||0,first:r.first,streak:r.streak||0,bonus:r.bonus,sm:r.sm,fixShown:r.fixShown,pbw:r.pbw,title:r.title,nodeId:n.id,m:null,tiles:[],res:1};return}}startSession(makeNode(n),(n.p&&n.p.k=='3'?'Topics':/^B0_/.test(n.id)?'Chinese Intro':S.book=='2'?'Lesson '+CL:'')+(n.p&&n.p.top&&n.p.k!='3'?' · '+n.p.top:'')+(n.p&&n.p.k=='3'?' · ':' · ')+(n.kind=='gram'?'Grammar: ':'')+n.t+(()=>{const r=n.p&&n.p.steps?n.p.steps.filter(x=>!x.opt):[],k=r.findIndex(x=>x.id==n.id);return k>=0&&r.length>1?` · Step ${k+1}/${r.length}`:''})(),n.id)},
   scope:d=>{S.sc=d.v;S.fc=null},
   golesson:()=>{S.tab='learn';const n=CL%100;if(S.book=='3'){const i=SSC.indexOf(S.sc);if(i>=0)S.site=i+1;S.topic=tpOf(+S.site||1)[0].k;S.view=unl3(+S.site||1)?'lesson':'course'}else S.view=(S.book=='0'?unl0(n):S.book=='1'?unl1(n):unl2(n))?'lesson':'course';S.scrolled=0;scrollTo(0,0)},
   pr:d=>{const sc=S.sc;if(d.v=='weak'){A.weak();return}if(d.v=='sfix'){cxStart();return}const pool=studied(sc);if(d.v!='conv'&&pool.length<4){toast('Study at least 4 words in this lesson first.',3000);return}
@@ -7116,7 +7161,7 @@ const A={
   cclose:()=>{S.conv=null;try{speechSynthesis.cancel()}catch(e){}stopClip();},
   voice:d=>{ST.voice=d.v;save();loadVoices();say('歡迎到我家來玩')},
   rate:d=>{ST.rate=+d.v;save();say('歡迎到我家來玩')},
-  sel:d=>{if(!X.fb){X.sel=+d.i;SND.tap();const e=X.q[X.i];if(e.kind=='listen'||e.kind=='e2h'){const t=e.opts[X.sel];setTimeout(()=>say(t,1),60)}}},
+  sel:d=>{if(X.q[X.i].kind=='line'){lineTap(+d.i);return}if(!X.fb){X.sel=+d.i;SND.tap();const e=X.q[X.i];if(e.kind=='listen'||e.kind=='e2h'){const t=e.opts[X.sel];setTimeout(()=>say(t,1),60)}}},
   tile:d=>{if(!X.fb&&!X.tiles.includes(+d.i)){X.mark=null;if(X.keep){const g=X.tiles.indexOf(-1);if(g<0)return;X.tiles[g]=+d.i;X.hintT=-1}else X.tiles.push(+d.i);SND.tap();const e=X.q[X.i];aft(()=>sayTile(e.tiles[+d.i],e.full))}},
   gtile:d=>cxTap(+d.i),hint:()=>{hintGo()},
   untile:d=>{if(!X.fb&&Date.now()-(window.dragT||0)>400)cxUn(+d.i)},
@@ -7166,7 +7211,8 @@ if(SPL){let l=performance.now();setInterval(()=>{const n=performance.now(),g=n-l
     const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99999;background:#fff;color:#222;overflow:auto;padding:60px 18px 30px;font:600 14px/1.5 -apple-system,sans-serif';d.innerHTML=`<b style="font-size:20px">Speed on this phone</b><p>All taps: ${s(T)}<br>While a voice plays: ${s(T.filter(x=>x.v))}<br>With 3D Bao: ${s(T.filter(x=>x.b))}<br>Freezes: ${F.length}</p><b>Slowest taps (ms)</b><table>${top(T)}</table><br><b>Longest freezes (ms)</b><table>${top(F)||'<tr><td>none</td></tr>'}</table><p><button style="padding:12px 18px;font:inherit" id="spx">Close</button> <button style="padding:12px 18px;font:inherit" id="spc">Clear</button></p>`;document.body.appendChild(d);d.querySelector('#spx').onclick=()=>d.remove();d.querySelector('#spc').onclick=()=>{SPL.length=0;localStorage.removeItem('mcspd');d.remove()}},800)}
 function mtry(){
   const M=X.m;if(M.sl===null||M.sr===null)return;
-  if(M.sl==M.sr||!X.q[X.i].pic&&sameE(W[M.sl].e,W[M.sr].e)){M.done.push(M.sl);M.dr.push(M.sr);SND.pop();M.sl=M.sr=null;if(M.done.length==M.L.length){X.tries++;X.correct++;X.streak++;SND.ok();X.fb={ok:true,right:'',e:{type:'match'}}}}
+  /* words with the same meaning may take each other's place; what is left over then still fits, so the page can always be finished */
+  if(M.sl==M.sr||!X.q[X.i].pic&&sameE(W[M.sl].e,W[M.sr].e)||M.dr.includes(M.sl)&&M.done.includes(M.sr)){M.done.push(M.sl);M.dr.push(M.sr);SND.pop();M.sl=M.sr=null;if(M.done.length==M.L.length){X.tries++;X.correct++;X.streak++;SND.ok();X.fb={ok:true,right:'',e:{type:'match'}}}}
   else{if(!X.review)addWeak(M.sl);M.bad=[M.sl,M.sr];SND.bad();M.sl=M.sr=null;X.tries++;X.streak=0;save()}
 }
 document.addEventListener('click',ev=>{
@@ -7181,7 +7227,7 @@ document.addEventListener('click',ev=>{
   if(!KEEPAUD.has(b.dataset.act))hush();
   if(b.tagName=='A')ev.preventDefault();
   const f=A[b.dataset.act];if(!f)return;
-  if(X&&!X.fb&&b.dataset.act=='sel'){f(b.dataset);selPaint();return}if(X&&X.m&&(b.dataset.act=='ml'||b.dataset.act=='mr')){mTap(b.dataset.act,b.dataset);return}
+  if(X&&!X.fb&&b.dataset.act=='sel'&&X.q[X.i].kind!='line'){f(b.dataset);selPaint();return}if(X&&X.m&&(b.dataset.act=='ml'||b.dataset.act=='mr')){mTap(b.dataset.act,b.dataset);return}
   const rn=renderSes.n;f(b.dataset);
   if(b.dataset.act=='dflip'||b.dataset.act=='jumpcur')return;if(X&&render.k!=null&&renderSes.n!==rn){navSync();return}if(!['say','slow','cline','rplay','rslow'].includes(b.dataset.act)||S.conv)render();
 });
@@ -7225,7 +7271,7 @@ document.addEventListener('keydown',ev=>{
   const e=X.q[X.i];
   if(e&&e.type=='mc'&&!X.fb&&/^[1-4]$/.test(ev.key)&&e.opts[+ev.key-1]){A.sel({i:String(+ev.key-1)});render()}
 });
-const fromHash=()=>{if(!window.__tabbed)return;const h=location.hash.slice(1);if(['learn','practice','words','grammar','sound'].includes(h))S.tab=h;render()};
+const fromHash=()=>{if(!window.__tabbed)return;const h=location.hash.slice(1);if(['learn','practice','words','search','grammar','sound'].includes(h))S.tab=h;render()};
 window.addEventListener('hashchange',fromHash);
 try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 S.tab='learn';render();
