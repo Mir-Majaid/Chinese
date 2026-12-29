@@ -982,6 +982,10 @@ svg.bao.boing .bd{animation:boing .6s cubic-bezier(.3,1.6,.5,1)!important}svg.ba
 @media(prefers-reduced-motion:reduce){svg.bao .spk{display:none}svg.bao *,.fbj{animation:none!important}}
 /* example sentence: the sound button sits in the top right corner and the text flows around it, so every line below uses the full width */
 .ex.exl{display:flow-root}.exl>.say{float:right;position:relative;width:36px;height:36px;min-width:0;min-height:0;border-radius:11px;margin:0 -3px -6px 10px}.exl>.say svg{width:20px;height:20px}.exl>.say::after{content:"";position:absolute;inset:-7px}.exl>.zh{text-wrap:wrap}.exw{white-space:nowrap}
+/* Hint button beside the title of a sentence */
+.qhb{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;margin:0 0 8px}.qhb .qh{margin:0}.hbtn{flex:none;display:inline-flex;align-items:center;gap:5px;height:38px;margin:0;padding:0 13px 0 9px;border:0;border-radius:13px;background:#fff1d6;background:light-dark(#fff1d6,#3a2a14);color:#c97a08;color:light-dark(#c97a08,#ffc36b);font:800 14.5px/1 inherit;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}.hbtn svg{width:20px;height:20px}.hbtn:active{transform:scale(.95)}
+/* sentence too long to stand beside the button: the button stays on top and the sentence goes below it on one line */
+.bb>.qsay~.zh{display:block}.sup>.say{margin-bottom:-2px}.sup>.qsay{margin-bottom:0}.sup>.zh{clear:right}
 /* first start on a slow phone or slow internet */
 #boot{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--bg);color:var(--ink);font:800 18px/1.4 Nunito,-apple-system,sans-serif;text-align:center;padding:24px}#boot i{width:44px;height:44px;border-radius:50%;border:5px solid var(--line);border-top-color:#f5a524;animation:bootr 1s linear infinite}#boot span{font-size:15px;font-weight:700;color:var(--mute);min-height:44px;max-width:280px}@keyframes bootr{to{transform:rotate(360deg)}}
 /* one Bao picture at a time, whatever the screen around him says */
@@ -5751,7 +5755,7 @@ function readAll(rate){const was=!!RD;AGEN++;rdStop();stopClip();try{if(speechSy
       try{speechSynthesis.speak(u)}catch(e){next()}setTimeout(()=>{if(!live&&RD===R0){live=true;t0=performance.now()}},1500);tick()}catch(e){rdStop()}};
   go()}
 let AGEN=0;function hush(){AGEN++;SGEN++;try{voStop()}catch(e){}rdStop();try{speechSynthesis.cancel()}catch(e){}stopClip();if(S&&S.conv){S.conv.playing=false;S.conv.cur=null}}
-const KEEPAUD=new Set(['rplay','rslow','say','slow','fcflip','cplay','cline','cen','sel','tile','untile','ml','mr','voice','rate','pyt','ent','hapset','clk']);
+const KEEPAUD=new Set(['hint','rplay','rslow','say','slow','fcflip','cplay','cline','cen','sel','tile','untile','ml','mr','voice','rate','pyt','ent','hapset','clk']);
 function say(t,quiet,rate,onend,who){const sg=++SGEN;
   if(onend){const g=AGEN,f=onend;onend=()=>{if(g===AGEN)f()}}
   stopClip();if(sayClip(t,rate,onend))return;
@@ -6063,7 +6067,7 @@ window.__sl=!!ST.book&&ST.book!='3';setLesson(ST.book=='0'?(ST.cl0||201):(ST.boo
 const S={tab:'learn',sc:(ST.book=='3'?'3':'1'),gv:'path',conv:null,view:'course',book:ST.book||'1'};
 let X=null;
 /* auto update: if the site has a newer build, reload to it (not during a lesson or on the login screen) */
-const BUILD='d824581c';let VCt=0;
+const BUILD='d366166d';let VCt=0;
 function vcheck(){if(!/github\.io$/.test(location.hostname)||Date.now()-VCt<60000)return;VCt=Date.now();
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b==BUILD)return;
     let tried='';try{tried=sessionStorage.getItem('vcb')||''}catch(e){}if(tried==j.b)return;
@@ -6088,7 +6092,7 @@ function startSession(q,title,nodeId){try{speechSynthesis.cancel()}catch(e){}sto
 /* play only if the learner is still on the same question */
 function sayLater(f,ms){const x0=X,i0=X&&X.i,g=AGEN;setTimeout(()=>{if(X===x0&&X&&X.i===i0&&AGEN===g)f()},ms)}
 function enter(){
-  const e=X.q[X.i];X.sel=null;X.fb=null;X.tiles=[];X.chance=0;X.mark=null;X.keep=null;X.out=null;X.hintT=-1;X.gn=0;X.gu=[];X.gm=0;X.gw='';X.gb=null;if(!e)return;
+  const e=X.q[X.i];X.sel=null;X.fb=null;X.tiles=[];X.chance=0;X.mark=null;X.keep=null;X.out=null;X.hintT=-1;X.hb=null;X.gn=0;X.gu=[];X.gm=0;X.gw='';X.gb=null;if(!e)return;
   if(e.type=='build'&&e.pre)for(let k=0;k<e.pre;k++){const i=e.tiles.findIndex((t,i)=>t==e.tk[k]&&!X.tiles.includes(i));if(i>=0)X.tiles.push(i)}
   if(e.type=='match')X.m={L:shuf(e.ws.map(w=>w.id)),R:shuf(e.ws.map(w=>w.id)),sl:null,sr:null,done:[],dr:[],bad:null};
   if(e.type=='intro'||e.type=='tone'||(e.type=='mc'&&(e.kind=='listen'||e.kind=='pic'||e.kind=='tl')))sayLater(()=>say(hk(e.w),1),250);
@@ -6105,6 +6109,14 @@ function cxGaps(e){const T=e.tk,U=X.tiles.map(i=>e.tiles[i]),a=U.length,b=T.leng
   for(let i=a-1;i>=0;i--)for(let j=b-1;j>=0;j--)D[i][j]=U[i]==T[j]?D[i+1][j+1]+1:Math.max(D[i+1][j],D[i][j+1]);
   const S=T.map(()=>-1),out=[];let i=0,j=0;while(i<a){if(j<b&&U[i]==T[j])S[j++]=X.tiles[i++];else if(j>=b||D[i+1][j]>=D[i][j+1])out.push(U[i++]);else j++}
   X.keep=S.filter(k=>k>=0);X.out=out;X.tiles=S;X.mark=1;const g=S.indexOf(-1);X.hintT=g<0?-1:e.tiles.findIndex((t,k)=>t==T[g]&&!S.includes(k))}
+/* Hint button: lights up the next word. Is a word already wrong, it shows that one first. Not in tests */
+const hbOn=()=>X.ck?false:!((ALLN.find(n=>n.id==X.nodeId)||{}).ic=='test');
+function hintGo(){const e=X.q[X.i];if(!e||e.type!='build'||X.fb)return;const S=X.tiles;let T=e.tk||[];if(!T.length)return;
+  const w=i=>e.tiles[i];if(S.length&&S[0]>=0&&w(S[0])!=T[0]&&T.length>2){const Z=[T[1],T[0],...T.slice(2)];if(w(S[0])==Z[0]&&cxAlt(Z,T))T=Z}
+  let k=0;while(k<S.length&&S[k]>=0&&w(S[k])==T[k])k++;const h={k:S.join(),t:-1,w:-1};
+  if(k<S.length&&S[k]>=0)h.w=S[k];else if(k>=T.length)h.ok=1;else{h.t=e.tiles.findIndex((t,i)=>t==T[k]&&!S.includes(i));if(h.t<0){const j=S.findIndex((i,q)=>q>k&&i>=0&&w(i)==T[k]);if(j<0)return;h.w=S[j]}}
+  X.hintT=-1;X.hb=h;SND.pop()}
+const hbNow=()=>X.hb&&X.hb.k===X.tiles.join()?X.hb:null;
 function cxUn(i){X.mark=null;if(X.keep){if(X.keep.includes(i))return;X.tiles=X.tiles.map(t=>t==i?-1:t)}else X.tiles=X.tiles.filter(t=>t!=i);SND.tap()}
 /* 櫛瓜切片 = Slice the zucchini: the thing comes first */
 function cxFirst(e){const T=e.tk,w=W.find(w=>w.h==T[0]&&w.t=='N');if(!w||!T[1]||T[1]=='的'||CX_SUBJ.includes(T[0]))return '';const en=e.en.toLowerCase(),g=w.e.toLowerCase().replace(/\([^)]*\)/g,'').split(/[;,]/)[0].trim().replace(/s$/,''),v=W.find(x=>x.h==T[1]);
@@ -6327,10 +6339,10 @@ function exView(e){
   }
   if(e.type=='guide')return cxGuide(e);
   if(e.type=='build'){
-    const mk=X.mark,g0=X.tiles.indexOf(-1),a=X.tiles.map((i,k)=>i<0?`<span class="gp ${k==g0?'cur':''}" style="width:${e.tk[k].length*20+26}px"></span>`:`<button class="tile b3 ${X.keep&&X.keep.includes(i)?'g':''}" data-act="untile" data-i="${i}" data-k="${k}" ${lock}>${rbT(e.tiles[i],e.full)}</button>`).join('');
-    const b=e.tiles.map((t,i)=>`<button class="tile b3 ${X.tiles.includes(i)?'used':''} ${X.hintT===i&&!X.tiles.includes(i)?'hintT':''}" data-act="tile" data-i="${i}" ${lock}>${rbT(t,e.full)}</button>`).join('');
-    const msg=X.keep?cxGapMsg(e):e.pre?'<p class="retry hint">I placed the first words. You finish it.</p>':e.miss||e.easy?'<p class="retry hint">No extra words this time. Use every word.</p>':(X.tiles.length>1?'<p class="retry hint">Drag a word to move it</p>':'');
-    return `<p class="qh">${e.ear?'Listen, then build it':e.sit?'What do you say?':'Write this in Chinese'}</p><div class="speak">${bao('happy')}<div class="bb ${e.ear?'earb':''}">${e.sit?`<small class="sit">${esc(e.sit)}</small>`:''}${e.ear?sayBtn(e.full,'big')+sayBtn(e.full,'slow')+(X.fb||mk?`<span style="flex-basis:100%">${esc(e.en)}</span>`:''):esc(e.en)}</div></div><div class="ans" style="min-height:${e.tiles.length>5?174:116}px">${a}</div><div class="msgslot">${msg}</div><div class="bank">${b}</div>`;
+    const hb=X.fb?null:hbNow(),mk=X.mark,g0=X.tiles.indexOf(-1),a=X.tiles.map((i,k)=>i<0?`<span class="gp ${k==g0?'cur':''}" style="width:${e.tk[k].length*20+26}px"></span>`:`<button class="tile b3 ${X.keep&&X.keep.includes(i)?'g':''} ${hb&&hb.w===i?'r':''}" data-act="untile" data-i="${i}" data-k="${k}" ${lock}>${rbT(e.tiles[i],e.full)}</button>`).join('');
+    const b=e.tiles.map((t,i)=>`<button class="tile b3 ${X.tiles.includes(i)?'used':''} ${(X.hintT===i||hb&&hb.t===i)&&!X.tiles.includes(i)?'hintT':''}" data-act="tile" data-i="${i}" ${lock}>${rbT(t,e.full)}</button>`).join('');
+    const msg=hb&&(hb.w>=0||hb.ok)?`<p class="retry hint">${hb.ok?'All words are right. Tap Check.':'Tap the red word to take it out.'}</p>`:X.keep?cxGapMsg(e):e.pre?'<p class="retry hint">I placed the first words. You finish it.</p>':e.miss||e.easy?'<p class="retry hint">No extra words this time. Use every word.</p>':(X.tiles.length>1?'<p class="retry hint">Drag a word to move it</p>':'');
+    return `<div class="qhb"><p class="qh">${e.ear?'Listen, then build it':e.sit?'What do you say?':'Write this in Chinese'}</p>${!X.fb&&e.tk&&hbOn()?`<button class="hbtn" data-act="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.800a6.700 6.700 0 0 0-4 12.100c.7.550 1.100 1.250 1.200 2.100h5.600c.1-.850.5-1.550 1.200-2.100a6.700 6.700 0 0 0-4-12.100z" fill="currentColor"/><path d="M9.600 19.300h4.800M10.500 21.600h3" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"/></svg>Hint</button>`:''}</div><div class="speak">${bao('happy')}<div class="bb ${e.ear?'earb':''}">${e.sit?`<small class="sit">${esc(e.sit)}</small>`:''}${e.ear?sayBtn(e.full,'big')+sayBtn(e.full,'slow')+(X.fb||mk?`<span style="flex-basis:100%">${esc(e.en)}</span>`:''):esc(e.en)}</div></div><div class="ans" style="min-height:${e.tiles.length>5?174:116}px">${a}</div><div class="msgslot">${msg}</div><div class="bank">${b}</div>`;
   }
   if(e.type=='match'){
     const M=X.m;
@@ -6412,6 +6424,10 @@ function seenNew(){if(SEEN.m)seenMap().forEach(([e,c],k)=>{if(SEEN.m.get(k)===c&
   const d='-'+(performance.now()/1000).toFixed(2)+'s';sesEl.querySelectorAll('.speak svg.bao').forEach(b=>b.style.setProperty('--d',d))}
 /* long words with pinyin are wider than their box: make all choices a little smaller; only if that is not enough, use two even lines */
 function fitZh(){
+  document.querySelectorAll('.exl,.speak>.bb').forEach(h=>{const z=h.querySelector(':scope>.zh');if(!z||!h.querySelector(':scope>.say,:scope>.qsay')||!h.clientWidth)return;const b=+(z.dataset.b||(z.dataset.b=parseFloat(z.style.fontSize)||20));h.classList.remove('sup');z.style.fontSize=b+'px';
+    const a=z.offsetHeight,one=b*2.6;if(a<one)return;h.classList.add('sup');const c=z.offsetHeight;if(c<one)return;
+    z.style.whiteSpace='nowrap';z.style.width='max-content';const w=z.offsetWidth;z.style.whiteSpace=z.style.width='';const f=Math.floor(b*z.offsetWidth/w*9.9)/10;if(f>=17.5){z.style.fontSize=f+'px';return}
+    if(c>=a)h.classList.remove('sup')});
   /* the word on a card, and the word in a question: always one line */
   document.querySelectorAll('.bigzh').forEach(o=>{if(!o.dataset.b)o.dataset.b=parseFloat(getComputedStyle(o).fontSize);const b=+o.dataset.b;o.style.whiteSpace='nowrap';o.style.fontSize=b+'px';const p=o.parentElement,c=getComputedStyle(p),w=Math.min(o.clientWidth,p.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight));if(w>0&&o.scrollWidth>w)o.style.fontSize=Math.floor(b*w/o.scrollWidth*.985)+'px'});
   document.querySelectorAll('.fz1').forEach(o=>{const p=o.parentElement,c=getComputedStyle(p),b=+(o.dataset.b||(o.dataset.b=parseFloat(getComputedStyle(o).fontSize)));o.style.whiteSpace='nowrap';o.style.fontSize=b+'px';let a=p.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight);[...p.children].forEach(k=>{if(k!==o)a-=k.offsetWidth+(parseFloat(c.columnGap)||0)});
@@ -7100,7 +7116,7 @@ const A={
   rate:d=>{ST.rate=+d.v;save();say('歡迎到我家來玩')},
   sel:d=>{if(!X.fb){X.sel=+d.i;SND.tap();const e=X.q[X.i];if(e.kind=='listen'||e.kind=='e2h'){const t=e.opts[X.sel];setTimeout(()=>say(t,1),60)}}},
   tile:d=>{if(!X.fb&&!X.tiles.includes(+d.i)){X.mark=null;if(X.keep){const g=X.tiles.indexOf(-1);if(g<0)return;X.tiles[g]=+d.i;X.hintT=-1}else X.tiles.push(+d.i);SND.tap();sayTile(X.q[X.i].tiles[+d.i],X.q[X.i].full)}},
-  gtile:d=>cxTap(+d.i),
+  gtile:d=>cxTap(+d.i),hint:()=>{hintGo()},
   untile:d=>{if(!X.fb&&Date.now()-(window.dragT||0)>400)cxUn(+d.i)},
   check:()=>{if(tooSoon(X.ct||0,300))return;const x=X;x.ct=performance.now();requestAnimationFrame(()=>{x.ct=performance.now()});check()},
   cont:()=>{if(tooSoon()||X.fb&&tooSoon(X.ct||0,300))return;cont()},
