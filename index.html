@@ -5718,6 +5718,8 @@ AUDL.forEach(audGet);
 /* stopping the phone's own voice makes an iPhone wait, so it is only done when that voice was used */
 try{if(window.speechSynthesis){const T=speechSynthesis,sp=T.speak.bind(T),cn=T.cancel.bind(T);let on=0;T.speak=u=>{on=1;sp(u)};T.cancel=()=>{if(on){on=0;cn()}}}}catch(e){}
 let AE1=null;function clipEl(b){if(!AE1){AE1=new Audio();AE1.preload='auto';AE1.setAttribute('playsinline','')}const a=AE1;a.onended=null;try{a.pause()}catch(e){}a.src='data:audio/mpeg;base64,'+b;return a}
+/* the picture changes first, then the voice starts. Only the voice of the last quick tap plays */
+let AFN=0;function aft(f){const n=++AFN,g=AGEN;if(!AE1||!AE1._ok||document.hidden){f();return}requestAnimationFrame(()=>setTimeout(()=>{if(n===AFN&&g===AGEN)f()},0))}
 function stopClip(){try{if(AEL){AEL.onended=null;AEL.pause()}}catch(e){}}
 let SGEN=0;
 /* one-character words with two readings: 還 hái / huán, 得 děi / de ... have a recording for each reading */
@@ -5729,7 +5731,7 @@ const iKey=t=>{const k='I|'+akey(t);return !/[|@]/.test(t)&&AUD[k]&&(S.book=='0'
 function sayClip(t,rate,onend){const b=AUD[iKey(t)||(/[|@]/.test(t)&&AUD[t]?t:String(t).includes('|')?t:akey(t))];if(!b)return false;SGEN++;
   try{if(hasTTS())speechSynthesis.cancel()}catch(e){}stopClip();
   AEL=clipEl(b);const r=rate||ST.rate||.9;AEL.playbackRate=r<.6?.8:Math.min(1.35,r*1.25);try{AEL.preservesPitch=true}catch(e){}
-  if(onend)AEL.onended=onend;const pr=AEL.play();if(pr&&pr.catch)pr.catch(()=>{});return true}
+  if(onend)AEL.onended=onend;const pr=AEL.play();if(pr&&pr.then){const a=AEL;pr.then(()=>{a._ok=1},()=>{})}return true}
 /* word tiles of a book sentence: play that word cut from the book recording */
 const tileKey=(t,full)=>{const fk=akey(full||''),tk=akey(t);if(!tk)return null;const rk=tk+'@'+rdOf(t,full);if(AUD[rk])return rk;if(S.book=='3'&&AUD['M|'+tk])return 'M|'+tk;if(fk&&AUD[fk+'|'+tk])return fk+'|'+tk;if(AUD[tk])return tk;return Object.keys(AUD).find(k=>k.endsWith('|'+tk))||null};
 function sayTile(t,full){const k=tileKey(t,full);if(k){stopClip();if(sayClip(k))return}say(t)}
@@ -6065,7 +6067,7 @@ window.__sl=!!ST.book&&ST.book!='3';setLesson(ST.book=='0'?(ST.cl0||201):(ST.boo
 const S={tab:'learn',sc:(ST.book=='3'?'3':'1'),gv:'path',conv:null,view:'course',book:ST.book||'1'};
 let X=null;
 /* auto update: if the site has a newer build, reload to it (not during a lesson or on the login screen) */
-const BUILD='bd3cb3e0';let VCt=0;
+const BUILD='b14d4a0e';let VCt=0;
 function vcheck(){if(!/github\.io$/.test(location.hostname)||Date.now()-VCt<60000)return;VCt=Date.now();
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b==BUILD)return;
     let tried='';try{tried=sessionStorage.getItem('vcb')||''}catch(e){}if(tried==j.b)return;
@@ -6172,7 +6174,7 @@ function cxGuide(e){const T=e.tk,n=X.gn||0,end=n>=T.length,nx=T[n],gi=!end&&X.gm
   const msg=end?'Now you have it. Listen once more.':X.gm>=2?`It is ${cxB(nx)}. Tap the glowing word.${r?' '+esc(r):''}`:X.gm==1?`Not ${cxB(X.gw)} yet. ${g?`The next word means “${esc(g)}”.`:r?esc(r):`The next word starts with ${cxB(nx[0])}.`}`:n?'Good. What comes next?':'Tap the first word. I will help you.';
   return `<p class="qh">Let’s fix it together</p><div class="speak">${bao('happy')}<div class="bb">${esc(e.en)}</div></div><div class="gsl zh">${T.map((t,i)=>i<n?`<span class="on">${rb(t)}</span>`:`<span class="${i==n?'cur':''}" style="width:${t.length*22+16}px"></span>`).join('')}</div><p class="gmsg ${X.gm?'no':''}">${msg}</p><div class="bank">${e.tiles.map((t,i)=>`<button class="tile b3 ${X.gu.includes(i)?'used':''} ${gi==i?'hintT':''} ${X.gb===i?'r':''}" data-act="gtile" data-i="${i}">${rbT(t,e.full)}</button>`).join('')}</div>`}
 function cxTap(i){const e=X.q[X.i];if(e.type!='guide'||X.gu.includes(i)||X.gn>=e.tk.length)return;X.gb=null;
-  if(e.tiles[i]==e.tk[X.gn]){X.gu.push(i);X.gn++;X.gm=0;if(X.gn>=e.tk.length){SND.ok();hap('ok');sayLater(()=>say(e.full,1),600)}else{SND.tap();sayTile(e.tiles[i],e.full)}}
+  if(e.tiles[i]==e.tk[X.gn]){X.gu.push(i);X.gn++;X.gm=0;if(X.gn>=e.tk.length){SND.ok();hap('ok');sayLater(()=>say(e.full,1),600)}else{SND.tap();aft(()=>sayTile(e.tiles[i],e.full))}}
   else{X.gm++;X.gw=e.tiles[i];X.gb=i;SND.pop();hap('bad')}}
 function check(){
   const e=X.q[X.i];let ok=false,right='';
@@ -7113,13 +7115,13 @@ const A={
   voice:d=>{ST.voice=d.v;save();loadVoices();say('歡迎到我家來玩')},
   rate:d=>{ST.rate=+d.v;save();say('歡迎到我家來玩')},
   sel:d=>{if(!X.fb){X.sel=+d.i;SND.tap();const e=X.q[X.i];if(e.kind=='listen'||e.kind=='e2h'){const t=e.opts[X.sel];setTimeout(()=>say(t,1),60)}}},
-  tile:d=>{if(!X.fb&&!X.tiles.includes(+d.i)){X.mark=null;if(X.keep){const g=X.tiles.indexOf(-1);if(g<0)return;X.tiles[g]=+d.i;X.hintT=-1}else X.tiles.push(+d.i);SND.tap();sayTile(X.q[X.i].tiles[+d.i],X.q[X.i].full)}},
+  tile:d=>{if(!X.fb&&!X.tiles.includes(+d.i)){X.mark=null;if(X.keep){const g=X.tiles.indexOf(-1);if(g<0)return;X.tiles[g]=+d.i;X.hintT=-1}else X.tiles.push(+d.i);SND.tap();const e=X.q[X.i];aft(()=>sayTile(e.tiles[+d.i],e.full))}},
   gtile:d=>cxTap(+d.i),hint:()=>{hintGo()},
   untile:d=>{if(!X.fb&&Date.now()-(window.dragT||0)>400)cxUn(+d.i)},
   check:()=>{if(tooSoon(X.ct||0,300))return;const x=X;x.ct=performance.now();requestAnimationFrame(()=>{x.ct=performance.now()});check()},
   cont:()=>{if(tooSoon()||X.fb&&tooSoon(X.ct||0,300))return;cont()},
-  ml:d=>{const M=X.m;M.sl=+d.i;M.bad=null;SND.tap();say(hk(W[M.sl]),1);mtry()},
-  mr:d=>{const M=X.m;M.sr=+d.i;M.bad=null;SND.tap();mtry()},
+  ml:d=>{const M=X&&X.m,i=+d.i;if(!M||X.fb||M.done.includes(i))return;M.sl=i;M.bad=null;SND.tap();aft(()=>say(hk(W[i]),1));mtry()},
+  mr:d=>{const M=X&&X.m;if(!M||X.fb||M.dr.includes(+d.i))return;M.sr=+d.i;M.bad=null;SND.tap();mtry()},
   quit:()=>{try{voStop()}catch(e){}if(X&&X.end){sesLeave();return}const k=X&&!X.res&&X.nodeId&&rsGet(X.nodeId);X=null;if(k)toast('Your place is saved. Tap the step again to go on.',2600)},
   ck:d=>{const k=+d.v;if(!ckReady(k)){const a=4*k-3,b=Math.min(4*k,B2X);let miss=[];for(let n=a;n<=b&&n<=B2X;n++)if(!lesDone(n)){const L=LES[n],left=L.PATH.filter(x=>!ST.done.includes(x.id)).length;miss.push(`L${n} (${left} step${left>1?'s':''} left)`)}toast(a>B2X?'This review opens when those lessons are added.':`Finish Lessons ${a}–${b} to unlock this review. Still to do: ${miss.join(', ')}`,4500);return}if(!ckWords(k).length){toast('This checkpoint is not ready yet.',3000);return}ST.mast=ST.mast||{};S.ck=k},
   ckclose:()=>{S.ck=null},ckgo:()=>ckStart('all'),ckweak:()=>ckStart('weak'),
@@ -7143,6 +7145,23 @@ const A={
   qchest:()=>{const Q=quests();if(Q.claimed)return;Q.claimed=true;const fz=Math.random()<.3&&fzGive();S.today=0;X={q:[],i:0,correct:0,tries:0,rew:[{t:'chest',xp:20,open:false,fz}],ri:0};save()},
   weak:()=>{const q=lessonWeak();if(!q.length){toast('No weak words to review right now. Nice!',3000);return}S.today=0;startSession(q,'Weak words',null);X.review=true},
 };
+/* matching and choosing: only the tiles that changed get new colors. The page is not built again, so a quick next tap is never lost */
+function mPaint(){const M=X.m;sesEl.querySelectorAll('.mcols .opt').forEach(b=>{const i=+b.dataset.i,l=b.dataset.act=='ml',dn=(l?M.done:M.dr).includes(i),c={ok:dn,gone:dn,sel:!dn&&(l?M.sl:M.sr)===i,bad:!!M.bad&&M.bad[l?0:1]===i};for(const k in c)if(b.classList.contains(k)!==c[k]){b.classList.toggle(k,c[k]);b.classList.remove('still')}})}
+function selPaint(){sesEl.querySelectorAll('.sbody [data-act=sel]').forEach(b=>b.classList.toggle('sel',+b.dataset.i===X.sel));const g=sesEl.querySelector('.foot .go[data-act=check]');if(g)g.disabled=X.sel===null}
+function mTap(a,d){A[a](d);if(X&&X.m&&!X.fb)mPaint();else render()}
+/* these tiles answer when the finger lifts, each finger on its own: two quick thumbs both count */
+const TP=new Map();let TPD=null;const TPS='#ses [data-act=ml],#ses [data-act=mr],#ses [data-act=tile],#ses [data-act=gtile]';
+function tpUp(ev){const r=TP.get(ev.pointerId);if(!r)return;TP.delete(ev.pointerId);if(Math.hypot(ev.clientX-r.x,ev.clientY-r.y)>14||performance.now()-r.t>900||!X||X!==r.X||X.i!==r.n)return;
+  TPD={t:performance.now(),x:ev.clientX,y:ev.clientY};TAPT=ev.timeStamp||performance.now();spd(r.a,ev.timeStamp);if(r.a=='ml'||r.a=='mr')mTap(r.a,{i:r.i});else{A[r.a]({i:r.i});render()}}
+document.addEventListener('pointerdown',ev=>{if(ev.pointerType=='mouse'||!ev.target.closest)return;const b=ev.target.closest(TPS);if(!b||b.disabled||b.classList.contains('used')||b.classList.contains('gone'))return;TP.set(ev.pointerId,{a:b.dataset.act,i:b.dataset.i,x:ev.clientX,y:ev.clientY,t:performance.now(),X,n:X&&X.i});b.addEventListener('pointerup',tpUp,{once:true})});
+document.addEventListener('pointerup',tpUp);document.addEventListener('pointercancel',ev=>TP.delete(ev.pointerId));
+/* speed log, only on the Test site: how long each tap takes on this phone, and every freeze. See it at dev/?speed */
+const SPL=(()=>{if(!ONDEV)return null;let L=[];try{L=JSON.parse(localStorage.getItem('mcspd')||'[]')}catch(e){}return L})();let spLast='';
+function spAdd(o){SPL.push(o);if(SPL.length>300)SPL.splice(0,SPL.length-300);clearTimeout(spAdd.t);spAdd.t=setTimeout(()=>{try{localStorage.setItem('mcspd',JSON.stringify(SPL))}catch(e){}},1500)}
+function spd(a,ts){if(!SPL)return;const t=performance.now(),q=X&&X.q&&X.q[X.i],n=a+(q?' · '+q.type+(q.kind?' '+q.kind:''):''),v=AEL&&!AEL.paused&&!AEL.ended?1:0,b=lbIsLive()?1:0;spLast=n;requestAnimationFrame(()=>setTimeout(()=>{const e=performance.now();if(!document.hidden&&e-t<20000)spAdd({n,w:Math.round(ts&&t>ts?t-ts:0),p:Math.round(e-t),v,b})},0))}
+if(SPL){let l=performance.now();setInterval(()=>{const n=performance.now(),g=n-l-200;l=n;if(g>300&&g<20000&&!document.hidden&&n-(spd.h||0)>3000)spAdd({n:'FREEZE after '+(spLast||'start'),w:0,p:Math.round(g),v:AEL&&!AEL.paused?1:0,b:lbIsLive()?1:0})},200);document.addEventListener('visibilitychange',()=>{spd.h=performance.now()});
+  if(/[?&]speed/.test(location.search))setTimeout(()=>{const s=L=>{const a=L.map(x=>x.w+x.p).sort((x,y)=>x-y);return a.length?`${a[a.length>>1]} ms normal, ${a[a.length-1]} ms slowest (${a.length} taps)`:'none yet'},T=SPL.filter(x=>!x.n.startsWith('FREEZE')),F=SPL.filter(x=>x.n.startsWith('FREEZE')),row=x=>`<tr><td>${x.w+x.p}</td><td>${esc(x.n)}${x.v?' · voice':''}${x.b?' · 3D':''}</td></tr>`,top=L=>L.slice().sort((x,y)=>y.w+y.p-x.w-x.p).slice(0,9).map(row).join('');
+    const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99999;background:#fff;color:#222;overflow:auto;padding:60px 18px 30px;font:600 14px/1.5 -apple-system,sans-serif';d.innerHTML=`<b style="font-size:20px">Speed on this phone</b><p>All taps: ${s(T)}<br>While a voice plays: ${s(T.filter(x=>x.v))}<br>With 3D Bao: ${s(T.filter(x=>x.b))}<br>Freezes: ${F.length}</p><b>Slowest taps (ms)</b><table>${top(T)}</table><br><b>Longest freezes (ms)</b><table>${top(F)||'<tr><td>none</td></tr>'}</table><p><button style="padding:12px 18px;font:inherit" id="spx">Close</button> <button style="padding:12px 18px;font:inherit" id="spc">Clear</button></p>`;document.body.appendChild(d);d.querySelector('#spx').onclick=()=>d.remove();d.querySelector('#spc').onclick=()=>{SPL.length=0;localStorage.removeItem('mcspd');d.remove()}},800)}
 function mtry(){
   const M=X.m;if(M.sl===null||M.sr===null)return;
   if(M.sl==M.sr||!X.q[X.i].pic&&sameE(W[M.sl].e,W[M.sr].e)){M.done.push(M.sl);M.dr.push(M.sr);SND.pop();M.sl=M.sr=null;if(M.done.length==M.L.length){X.tries++;X.correct++;X.streak++;SND.ok();X.fb={ok:true,right:'',e:{type:'match'}}}}
@@ -7154,10 +7173,13 @@ document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-act]');
   if(!b||ev.target.closest('summary'))return;
   /* the second half of a double tap does nothing at all: it must not stop the voice either */
+  if(TPD&&performance.now()-TPD.t<600&&Math.hypot(ev.clientX-TPD.x,ev.clientY-TPD.y)<16)return; /* already done when the finger lifted */
+  spd(b.dataset.act,ev.timeStamp);
   if(X&&(b.dataset.act=='cont'||b.dataset.act=='cheergo'?tooSoon()||X.fb&&tooSoon(X.ct||0,300):b.dataset.act=='check'&&tooSoon(X.ct||0,300)))return;
   if(!KEEPAUD.has(b.dataset.act))hush();
   if(b.tagName=='A')ev.preventDefault();
   const f=A[b.dataset.act];if(!f)return;
+  if(X&&!X.fb&&b.dataset.act=='sel'){f(b.dataset);selPaint();return}if(X&&X.m&&(b.dataset.act=='ml'||b.dataset.act=='mr')){mTap(b.dataset.act,b.dataset);return}
   const rn=renderSes.n;f(b.dataset);
   if(b.dataset.act=='dflip'||b.dataset.act=='jumpcur')return;if(X&&render.k!=null&&renderSes.n!==rn){navSync();return}if(!['say','slow','cline','rplay','rslow'].includes(b.dataset.act)||S.conv)render();
 });
