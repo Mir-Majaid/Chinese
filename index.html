@@ -999,7 +999,7 @@ svg.bao.boing .bd{animation:boing .6s cubic-bezier(.3,1.6,.5,1)!important}svg.ba
 .rdbar{justify-content:flex-start;align-items:center;gap:8px;margin:0 0 12px;padding:0;background:none}
 .rdp{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 14px;border:0;border-radius:22px;background:var(--bl);color:#fff;font:800 16px/1 inherit;font-family:inherit;cursor:pointer}.rdp svg{width:22px;height:22px}.rdp.slo{width:44px;padding:0;justify-content:center;background:var(--sel);color:var(--blD)}.rdp:active{transform:scale(.96)}
 .rdn{margin-left:auto;font-size:13px;font-weight:700;color:var(--mute)}
-.pc.reading{margin:0 0 12px;padding:16px 18px 18px;border-radius:24px;background:#fffaf0;background:light-dark(#fffaf0,var(--card));box-shadow:0 2px 14px rgba(190,130,30,.12);box-shadow:0 2px 14px light-dark(rgba(190,130,30,.12),transparent)}
+.pc.reading{margin:0 0 12px;padding:16px 18px 18px;border-radius:24px;background:#fff;background:light-dark(#fff,var(--card));box-shadow:0 1px 10px rgba(0,0,0,.08);box-shadow:0 1px 10px light-dark(rgba(0,0,0,.08),transparent)}
 .reading .rda,.reading .rl{font-size:21px;line-height:1.95;margin:0;text-align:justify;text-justify:inter-character;text-wrap:pretty;font-weight:600}
 .reading .rda{text-indent:2em;margin:0 0 10px}.reading .rda:last-of-type{margin-bottom:0}.reading rt{text-indent:0}
 .reading .rda .rdl{border-radius:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
@@ -1007,7 +1007,7 @@ svg.bao.boing .bd{animation:boing .6s cubic-bezier(.3,1.6,.5,1)!important}svg.ba
 .reading .kw{color:#b8620a;color:light-dark(#b8620a,#ffc56e);background:linear-gradient(transparent 68%,rgba(255,196,60,.42) 68%);background:linear-gradient(transparent 68%,light-dark(rgba(255,196,60,.42),rgba(255,196,60,.22)) 68%);font-weight:700}
 .rpy .exw{white-space:normal}.reading.rpy .rl{text-align:left}.reading .tr{color:#7a6848;color:light-dark(#7a6848,#c9b792)}.reading.rpy .rda,.reading.rpy .rl{line-height:2.3}.rdt .nm rt{font-size:11px}
 .rdt{display:flex;flex-direction:column;gap:12px}.rdt .rbx{max-width:90%;align-self:flex-start}.rdt .rbx.r{align-self:flex-end}
-.rdt .rdl{display:block;padding:9px 14px 10px;border-radius:6px 20px 20px 20px;background:#fff;background:light-dark(#fff,rgba(255,255,255,.07));font-size:20px;line-height:1.7;font-weight:600;text-wrap:pretty;margin:0;box-shadow:0 1px 5px rgba(150,100,20,.12);box-shadow:0 1px 5px light-dark(rgba(150,100,20,.12),transparent)}.rdt .r .rdl{border-radius:20px 6px 20px 20px;background:#ffeec9;background:light-dark(#ffeec9,rgba(255,196,60,.16))}
+.rdt .rdl{display:block;padding:9px 14px 10px;border-radius:6px 20px 20px 20px;background:#f4f4f6;background:light-dark(#f4f4f6,rgba(255,255,255,.07));font-size:20px;line-height:1.7;font-weight:600;text-wrap:pretty;margin:0}.rdt .r .rdl{border-radius:20px 6px 20px 20px;background:#ffeec9;background:light-dark(#ffeec9,rgba(255,196,60,.16))}
 .rdt .rdl.cur{background:#fff6df;background:light-dark(#fff6df,rgba(255,220,140,.2))}
 .rdt .nm{display:block;font-size:14px;font-weight:800;line-height:1.5;color:#b8620a;color:light-dark(#b8620a,#ffc56e)}.rdt .r .nm{color:#2f7d6b;color:light-dark(#2f7d6b,#7fd8c2)}
 .rdt .tr{margin:5px 8px 0;font-size:15px}
@@ -5752,10 +5752,19 @@ AUDL.forEach(audGet);
 /* one voice player, used again for every word and sentence. A new player for each tap filled up the iPhone: it got slow and then silent */
 /* stopping the phone's own voice makes an iPhone wait, so it is only done when that voice was used */
 try{if(window.speechSynthesis){const T=speechSynthesis,sp=T.speak.bind(T),cn=T.cancel.bind(T);let on=0;T.speak=u=>{on=1;sp(u)};T.cancel=()=>{if(on){on=0;cn()}}}}catch(e){}
-let AE1=null;function clipEl(b){if(!AE1){AE1=new Audio();AE1.preload='auto';AE1.setAttribute('playsinline','')}const a=AE1;a.onended=null;try{a.pause()}catch(e){}a.src='data:audio/mpeg;base64,'+b;return a}
+/* on a computer the speaker or the Bluetooth headphone sleeps when nothing plays, and the first half second of the next word is lost. So while the app is used a signal far too quiet to hear keeps it awake; after a longer pause the voice waits until it is awake */
+let KA=null,vT=0,kaO=0;const PCS=!/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent));
+function kaOff(){clearTimeout(kaO);if(KA){try{KA.s.stop();KA.s.disconnect()}catch(e){}KA=null}}
+function kaOn(){if(!PCS||document.hidden)return 0;try{if(!TC||TC.state=='closed')return 0;clearTimeout(kaO);kaO=setTimeout(kaOff,150000);
+  if(!KA||KA.c!==TC){kaOff();kaO=setTimeout(kaOff,150000);const n=TC.sampleRate,b=TC.createBuffer(1,n,n),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()-.5)*3.4e-4;const s=TC.createBufferSource();s.buffer=b;s.loop=true;s.connect(TC.destination);s.start();KA={c:TC,s,t:performance.now()}}
+  if(TC.state!='running'){TC.resume();KA.t=performance.now()}
+  return Math.max(0,550-(performance.now()-KA.t))}catch(e){return 0}}
+function vPlay(a){clearTimeout(vT);const d=kaOn();if(!(d>0))return a.play();return new Promise((r,j)=>{vT=setTimeout(()=>{const p=a.play();if(p&&p.then)p.then(r,j);else r()},d)})}
+['pointerdown','keydown'].forEach(n=>document.addEventListener(n,()=>kaOn(),{passive:true}));document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(vT);kaOff()}});
+let AE1=null;function clipEl(b){clearTimeout(vT);if(!AE1){AE1=new Audio();AE1.preload='auto';AE1.setAttribute('playsinline','')}const a=AE1;a.onended=null;try{a.pause()}catch(e){}a.src='data:audio/mpeg;base64,'+b;return a}
 /* the picture changes first, then the voice starts. Only the voice of the last quick tap plays */
 let AFN=0;function aft(f){const n=++AFN,g=AGEN;if(!AE1||!AE1._ok||document.hidden){f();return}requestAnimationFrame(()=>setTimeout(()=>{if(n===AFN&&g===AGEN)f()},0))}
-function stopClip(){try{if(AEL){AEL.onended=null;AEL.pause()}}catch(e){}}
+function stopClip(){clearTimeout(vT);try{if(AEL){AEL.onended=null;AEL.pause()}}catch(e){}}
 let SGEN=0;
 /* one-character words with two readings: 還 hái / huán, 得 děi / de ... have a recording for each reading */
 const AMB='還得種地當假教長蚵仔',hk=w=>w.ls==202&&AUD[w.h+'@t']?w.h+'@t':w.h.length==1&&AMB.includes(w.h)?w.h+'@'+w.p:w.h;
@@ -5766,7 +5775,7 @@ const iKey=t=>{const k='I|'+akey(t);return !/[|@]/.test(t)&&AUD[k]&&(S.book=='0'
 function sayClip(t,rate,onend){const b=AUD[iKey(t)||(/[|@]/.test(t)&&AUD[t]?t:String(t).includes('|')?t:akey(t))];if(!b)return false;SGEN++;
   try{if(hasTTS())speechSynthesis.cancel()}catch(e){}stopClip();
   AEL=clipEl(b);const r=rate||ST.rate||.9;AEL.playbackRate=r<.6?.8:Math.min(1.35,r*1.25);try{AEL.preservesPitch=true}catch(e){}
-  if(onend)AEL.onended=onend;const pr=AEL.play();if(pr&&pr.then){const a=AEL;pr.then(()=>{a._ok=1},()=>{})}return true}
+  if(onend)AEL.onended=onend;const pr=vPlay(AEL);if(pr&&pr.then){const a=AEL;pr.then(()=>{a._ok=1},()=>{})}return true}
 /* word tiles of a book sentence: play that word cut from the book recording */
 const tileKey=(t,full)=>{const fk=akey(full||''),tk=akey(t);if(!tk)return null;const rk=tk+'@'+rdOf(t,full);if(AUD[rk])return rk;if(S.book=='3'&&AUD['M|'+tk])return 'M|'+tk;if(fk&&AUD[fk+'|'+tk])return fk+'|'+tk;if(AUD[tk])return tk;return Object.keys(AUD).find(k=>k.endsWith('|'+tk))||null};
 function sayTile(t,full){const k=tileKey(t,full);if(k){stopClip();if(sayClip(k))return}say(t)}
@@ -5786,7 +5795,7 @@ function readAll(rate){const was=!!RD;AGEN++;rdStop();stopClip();try{if(speechSy
     const next=()=>{if(fin||RD!==R0||R0.stop)return;fin=true;cancelAnimationFrame(R0.raf);sync();mark(n);p.classList.remove('cur');R0.i++;setTimeout(go,300)};
     const key=akey(txt),TM2=AUD['T|'+key]?AUD['T|'+key].split(',').map(Number):null;
     if(!AUD[key]&&R0.w!==R0.i){const wt=sayWait(txt);if(wt){R0.w=R0.i;wt.then(()=>{if(RD===R0&&!R0.stop)go()});return}}
-    if(AUD[key]){stopClip();AEL=clipEl(AUD[key]);const pr=rate<.6?.8:Math.min(1.35,rate*1.25);AEL.playbackRate=pr;clip=AEL;AEL.onended=next;const q=AEL.play();if(q&&q.catch)q.catch(next);tick();return}
+    if(AUD[key]){stopClip();AEL=clipEl(AUD[key]);const pr=rate<.6?.8:Math.min(1.35,rate*1.25);AEL.playbackRate=pr;clip=AEL;AEL.onended=next;/* some recordings are read faster than others: none goes above this many characters in a second */{const A=AEL,ix=R0.i,hn=n-off,cap=rate<.6?2.4:rate<.8?2.8:rate<1?3.3:4,fit=()=>{const d=A.duration;if(AEL===A&&RD===R0&&R0.i===ix&&hn>3&&d>.6&&isFinite(d))A.playbackRate=Math.max(.7,Math.min(pr,cap*(d-.1)/hn))};A.readyState>0?fit():A.addEventListener('loadedmetadata',fit,{once:true})}const q=vPlay(AEL);if(q&&q.catch)q.catch(next);tick();return}
     if(!hasTTS()){rdStop();noVoice(txt);return}
     try{loadVoices();const u=new SpeechSynthesisUtterance(ttsFix(txt));R0.u=u;const v=VO;u.lang=v?v.lang:'zh-TW';if(v)u.voice=v;u.rate=rate;
       u.onboundary=e=>{if(e.charIndex!=null){bidx=[...txt.slice(0,e.charIndex+1)].filter(isHan).length-1}};
@@ -5871,7 +5880,13 @@ function hushAll(){try{if(MGN){MGN.disconnect();MGN=null}}catch(e){}try{window.s
 document.addEventListener('playing',e=>{const a=e.target;if(a&&a._rq){const late=Date.now()-a._rq>1500||document.hidden;a._rq=0;if(late)try{a.pause()}catch(_){}}},true);
 const ss=window.speechSynthesis;if(ss){const sk=ss.speak.bind(ss);ss.speak=u=>{if(document.hidden)return;sk(u)}}}catch(e){}})();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hushAll();tcOld=1;AE1=null}});addEventListener('pagehide',hushAll);
-function fire(k,v){if(document.hidden)return;
+/* iPhone: the fast sound engine can go silent while it still says that it runs. So there every effect goes through one normal player, like the voices do. It is opened by the first tap and used again for each sound */
+const IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent),FXU={};let FXA=null;
+function fxUrl(k){if(!FXU[k]){const b=atob(SDATA[k]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);FXU[k]=URL.createObjectURL(new Blob([u],{type:'audio/mpeg'}))}return FXU[k]}
+function fire(k,v){if(document.hidden)return;if(!IOS||!SDATA[k]||/^c\d/.test(k)){fireW(k,v);return}
+  try{if(!FXA){FXA=new Audio();FXA.preload='auto';FXA.setAttribute('playsinline','')}const a=FXA,s=fxUrl(k);if(a.src!=s)a.src=s;else if(a.currentTime)a.currentTime=0;a.volume=v==null?1:v;const r=a.play();if(r&&r.catch)r.catch(e=>{if(e&&e.name!='AbortError')fireW(k,v)})}catch(e){fireW(k,v)}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)FXA=null});
+function fireW(k,v){if(document.hidden)return;
   try{if(TC&&BUF[k]&&TC.state=='running'){const s=TC.createBufferSource(),g=TC.createGain();g.gain.value=v==null?1:v;s.buffer=BUF[k];s.connect(g).connect(MG());s.start(0);return}}catch(e){}
   wake();playS(k,v)}
 ['pointerdown','touchstart'].forEach(ev=>document.addEventListener(ev,wake,{passive:true,capture:true}));
@@ -6102,7 +6117,7 @@ window.__sl=!!ST.book&&ST.book!='3';setLesson(ST.book=='0'?(ST.cl0||201):(ST.boo
 const S={tab:'learn',sc:(ST.book=='3'?'3':'1'),gv:'path',conv:null,view:'course',book:ST.book||'1'};
 let X=null;
 /* auto update: if the site has a newer build, reload to it (not during a lesson or on the login screen) */
-const BUILD='b1f4ffe9';let VCt=0;
+const BUILD='bd4618b0';let VCt=0;
 function vcheck(){if(!/github\.io$/.test(location.hostname)||Date.now()-VCt<60000)return;VCt=Date.now();
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b==BUILD)return;
     let tried='';try{tried=sessionStorage.getItem('vcb')||''}catch(e){}if(tried==j.b)return;
@@ -6647,6 +6662,10 @@ function wordAt(x,y){let n=null,o=0;
   const tw=document.createTreeWalker(blk,NodeFilter.SHOW_TEXT),chars=[],pos=[];let at=-1;
   while(tw.nextNode()){const t=tw.currentNode;if(t.parentElement.closest('rt'))continue;const v=t.nodeValue;for(let i=0;i<v.length;i++){if(t===n&&(i==o||(i==o-1&&at<0)))at=chars.length;chars.push(v[i]);pos.push([t,i])}}
   if(t0chk(n,o,x,y)===false&&at>0)at--;
+  /* the browser gives the nearest gap between two characters, often the one before: take the character that is really under the finger or the mouse */
+  if(at>=0&&!el.closest('ruby')){let bd=1e9,b=at;const box=k=>{const [nd,ix]=pos[k],ru=nd.parentElement.closest('ruby');if(ru)return ru.getBoundingClientRect();const g=document.createRange();g.setStart(nd,ix);g.setEnd(nd,ix+1);return g.getBoundingClientRect()};
+    for(let k=Math.max(0,at-3);k<=Math.min(chars.length-1,at+3);k++){const r=box(k);if(!r.width)continue;const d=(x<r.left?r.left-x:x>r.right?x-r.right:0)+4*(y<r.top?r.top-y:y>r.bottom?y-r.bottom:0)+(isHan(chars[k])?0:.5);if(d<bd-.01||Math.abs(d-bd)<=.01&&k==at){bd=d;b=k}}
+    at=b}
   if(at<0||!/[㐀-鿿]/.test(chars[at]||''))return null;const txt=chars.join('');
   const hi=[];chars.forEach((c,i)=>{if(isHan(c))hi.push(i)});const H=hi.map(i=>chars[i]).join(''),q=hi.indexOf(at),big=!!(n.parentElement.closest('.bigzh'));
   const out=(w,a,L)=>({w,big,rects:(()=>{const R=[];for(let k=a;k<a+L;k++){const [nd,ix]=pos[hi[k]],ru=nd.parentElement.closest('ruby');let r;if(ru)r=ru.getBoundingClientRect();else{const g=document.createRange();g.setStart(nd,ix);g.setEnd(nd,ix+1);r=g.getBoundingClientRect()}const l=R[R.length-1];if(l&&Math.abs(l.t-r.top)<6&&Math.abs(l.b-r.bottom)<6){l.r=Math.max(l.r,r.right);l.l=Math.min(l.l,r.left)}else R.push({l:r.left,r:r.right,t:r.top,b:r.bottom})}return R})()});
@@ -7153,7 +7172,7 @@ const A={
   fabcards:()=>{S.deck={ids:(S.book=='3'?SVV():P.all).map(w=>w.id),i:0,flip:false,anim:1}},
   lockl:d=>{if(isGuest()){GT.m=TRIAL?'wait':'promo';gateShow();return}toast(lockMsg(S.book,+d.v),3500)},
   tab:d=>{if(d.v=='learn'&&S.tab=='learn')S.view='course';if(d.v=='learn'&&S.tab=='grammar')S.view='lesson';if(d.v=='search'){S.fq=1;if(S.tab=='search')S.mq=''}S.tab=d.v;S.wq='';window.__tabbed=1;try{history.replaceState(null,'','#'+d.v)}catch(e){}scrollTo(0,0);toastEl.hidden=true},
-  say:d=>say(d.t),slow:d=>say(d.t,0,.55),rplay:()=>readAll(Math.max(.85,ST.rate||.9)),rslow:()=>readAll(.5),
+  say:d=>say(d.t),slow:d=>say(d.t,0,.55),rplay:()=>readAll(Math.max(.7,ST.rate||.9)),rslow:()=>readAll(.5),
   hapset:d=>{ST.hap=d.v;save();if(d.v=='on')hap();setTimeout(hzFill,50)},
   topic:d=>{S.topic=d.v||null;S.view='course';scrollTo(0,0)},
   theme:d=>{ST.theme=d.v;save();applyTheme()},
