@@ -83,7 +83,9 @@ class Show{
   /* gets everything ready without stopping the page: the graphics chip works beside it */
   prep(){const T=new Set();this.scene.traverse(o=>{const m=o.material;if(m)[].concat(m).forEach(q=>{if(q.map&&q.map.image)T.add(q.map)})});const L=[...T];
     const up=()=>new Promise(r=>{const f=()=>{const x=L.pop();if(!x)return r();try{this.r.initTexture(x)}catch(e){}setTimeout(f,24)};f()});
-    return(this.r.compileAsync?this.r.compileAsync(this.scene,this.cam):Promise.resolve()).then(up)}
+    /* one small hidden picture of the live Bao now, or the first question would have to wait for it */
+    const first=()=>new Promise(r=>setTimeout(()=>{try{if(!this.raf&&this.mode!='live'&&!this.cv.isConnected){this.live({w:126,h:118},null,'happy',this.b.ok||'none');this.stop()}}catch(e){}r()},40));
+    return(this.r.compileAsync?this.r.compileAsync(this.scene,this.cam):Promise.resolve()).then(up).then(first)}
   play(el,v,k){this.stop();this.mode='show';this.b.shape(0);this.cv.className='bao3d';this.cam.fov=24;this.cam.updateProjectionMatrix();el.appendChild(this.cv);const w=Math.max(200,el.clientWidth);this.size(w,Math.round(w*1.02));this.outfit(k);this.reset(v);let last=0;const go=n=>{if(!this.cv.isConnected){this.raf=0;return}const d=last?Math.min(.05,(n-last)/1000):0;last=n;this.draw(d);this.raf=requestAnimationFrame(go)};this.draw(0);this.raf=requestAnimationFrame(go)}
 }
 Show.prototype.sky=function(o){return function(...a){return typeof a[0]=='number'?this.sky_(...a):o.call(this)}}(Show.prototype.sky);

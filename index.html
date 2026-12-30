@@ -394,6 +394,7 @@ h1.pg{font-size:34px;margin:6px 0 14px;font-weight:800;letter-spacing:-.01em}
 .clk button.on{border-color:var(--g);background:var(--sys);color:#a8650e}
 #splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;background:radial-gradient(120% 80% at 50% 30%,#ffd56b 0%,#ffa94d 45%,#ff7a59 100%);transition:opacity .4s;font-family:"Nunito",ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif}
 #splash.out{opacity:0;pointer-events:none}
+.spl #app *{animation-play-state:paused!important}
 #splash .bb{position:absolute;bottom:-40px;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.28);animation:spbub linear infinite}
 @keyframes spbub{from{transform:translateY(0)}to{transform:translateY(-115vh)}}
 #splash .spin{position:relative;text-align:center;padding:24px}
@@ -5787,7 +5788,7 @@ let ADM={rows:null,acc:null,err:'',busy:false,pend:0,ed:{},open:{}};
 async function admLoad(){ADM.busy=true;ADM.err='';render();try{const r=await syApi('/rest/v1/progress?select=user_id,email,updated_at,data&order=updated_at.desc');if(!r.ok){ADM.err='Could not load users ('+r.status+'). Has the admin SQL been run in Supabase?';ADM.rows=null}else ADM.rows=await r.json();
   const a=await syApi('/rest/v1/access?select=*&order=created_at.desc');if(a.ok){ADM.acc=await a.json();if(!Array.isArray(ADM.acc))ADM.acc=[];ADM.pend=ADM.acc.filter(x=>x.status=='pending').length}else{ADM.acc=null;if(!ADM.err)ADM.err='Approvals are not set up yet ('+a.status+'). Run the approval SQL in Supabase.'}}catch(e){ADM.err='No internet connection.'}ADM.busy=false;render()}
 /* red count for the developer: how many users wait for approval */
-async function admPend(){if(!isDev()||PREV)return;try{const r=await syApi('/rest/v1/access?select=user_id&status=eq.pending');if(r.ok){const j=await r.json();ADM.pend=Array.isArray(j)?j.length:0;render()}}catch(e){}}
+async function admPend(){if(!isDev()||PREV)return;try{const r=await syApi('/rest/v1/access?select=user_id&status=eq.pending');if(r.ok){const j=await r.json();const was=ADM.pend;ADM.pend=Array.isArray(j)?j.length:0;if(was!==ADM.pend&&(was||ADM.pend))render()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&SY.rt&&isDev())admPend();if(document.visibilityState=='visible'&&TRIAL)accFetch().then(st=>{if(st=='approved'&&TRIAL){TRIAL=0;toast('Your account is approved. The next lessons are open.',4500);if(!X)render()}})});
 async function admSet(id,patch,msg){ADM.busy=true;render();try{const r=await syApi('/rest/v1/access?user_id=eq.'+id,{m:'PATCH',b:Object.assign({decided_at:new Date().toISOString()},patch),h:{Prefer:'return=minimal'}});if(!r.ok){ADM.busy=false;ADM.err='Could not save ('+r.status+').';render();return}toast(msg)}catch(e){ADM.busy=false;ADM.err='No internet connection.';render();return}delete ADM.ed[id];ADM.open[id]=false;admLoad()}
 const admBooks=a=>ADM.ed[a.user_id]||(ADM.ed[a.user_id]=JSON.parse(JSON.stringify(a.books||(a.status=='pending'?DEFBOOKS():{'1':{show:true,open:0},'2':{show:true,open:0},'3':{show:true,open:0}}))));
@@ -5816,7 +5817,7 @@ function syView(){
   return `<h3 style="margin:16px 0 6px">Sync</h3><div class="pc"><p class="muted" style="margin:0 0 8px">Use the same email on your phone and PC to keep your progress together.</p><input id="syem" class="syi" type="email" autocomplete="email" placeholder="Email" value="${esc(SY.draft||'')}"><input id="sypw" class="syi" type="password" autocomplete="current-password" placeholder="Password (6+ characters)"><div style="display:flex;gap:8px;margin-top:6px"><button class="go" data-act="syin">Sign in</button><button class="go ghost" data-act="syup">Create account</button></div>${SYm?`<p class="muted" style="margin:10px 0 0">${esc(SYm)}</p>`:''}</div>`}
 
 if(!ST.mg15){ST.minGoal=15;ST.mg15=1;save()}
-const ds=d=>d.toLocaleDateString('en-CA');const today=()=>ds(new Date());const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ds(d)};
+const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const today=()=>ds(new Date());const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ds(d)};
 function streak(){/* like Duolingo: a frozen day keeps the streak alive but does not add a day */const S=new Set(ST.days),F=new Set(ST.frozen||[]);let n=0,d=new Date();if(!S.has(today()))d.setDate(d.getDate()-1);for(let i=0;i<4000;i++){const k=ds(d);if(S.has(k))n++;else if(!F.has(k))break;d.setDate(d.getDate()-1)}return n}
 
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -5874,12 +5875,15 @@ const AUDP={}; /* files on their way */
 const AUDK={},AUDU={};let AUDT=0;
 function audTrim(n){if(X||S.conv)return;const keep=['0','200',String(CL>200?200:CL),String(n)],old=Object.keys(AUDK).filter(k=>!keep.includes(k)).sort((a,b)=>(AUDU[a]||0)-(AUDU[b]||0));
   while(old.length>2){const k=old.shift(),ks=AUDK[k];delete AUDK[k];const on=new Set();for(const q in AUDK)for(const z of AUDK[q])on.add(z);for(const z of ks)if(!on.has(z))delete AUD[z];AUDD[k]=0}}
-function audGet(n){AUDD[n]=1;AUDU[n]=++AUDT;try{const p=AUDP[n]=fetch(audUrl(n)).then(r=>r.ok?r.json():{}).then(j=>{Object.assign(AUD,j);AUDK[n]=Object.keys(j);audTrim(n)}).catch(()=>{AUDD[n]=0}).then(()=>{if(AUDP[n]===p)delete AUDP[n]})}catch(e){}}
+/* the first time a lesson is opened its words come first in a small file (aud/w), the whole lesson follows; a lesson that is already saved on the phone is read at once */
+const AUDW=new Set([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,302,309,312,313,314,316,317,318]);
+function audFirst(n){if(!AUDW.has(+n))return Promise.resolve();return (window.caches?caches.match(new URL(audUrl(n),location.href).href).catch(()=>0):Promise.resolve(0)).then(hit=>hit?0:fetch('aud/w/L'+n+'.json').then(r=>r.ok?r.json():{}).then(j=>{for(const k in j)if(!AUD[k])AUD[k]=j[k]})).catch(()=>{})}
+function audGet(n){AUDD[n]=1;AUDU[n]=++AUDT;try{const p=AUDP[n]=audFirst(n).then(()=>fetch(audUrl(n),{priority:'low'})).then(r=>r.ok?r.json():{}).then(j=>{Object.assign(AUD,j);AUDK[n]=Object.keys(j);audTrim(n)}).catch(()=>{AUDD[n]=0}).then(()=>{if(AUDP[n]===p)delete AUDP[n]})}catch(e){}}
 function audLoad(n){if(!AUDD[n])audGet(n);else AUDU[n]=++AUDT}
 /* the recording may still be loading, or be in another lesson's file: fetch it and wait a moment before using the device voice */
 let AFI=null;
 function sayWait(t){const k=akey(t);if(!k||AUD[k]||S.book=='0'&&AUD['I|'+k])return null;if(!AFI){AFI=new Map();W.forEach(w=>[w.h,w.x].forEach(x=>{const q=akey(x||'');if(q&&!AFI.has(q))AFI.set(q,sFile(w))}))}
-  const f=AFI.get(k);if(f!=null)audLoad(f);const ps=Object.values(AUDP);return ps.length?Promise.race([f!=null&&AUDP[f]||Promise.all(ps),new Promise(r=>setTimeout(r,5000))]):null}
+  const f=AFI.get(k);if(f!=null)audLoad(f);if(!Object.keys(AUDP).length)return null;/* goes on as soon as this one recording is there */const t0=Date.now();return new Promise(r=>{const iv=setInterval(()=>{if(AUD[k]||S.book=='0'&&AUD['I|'+k]||(f!=null?!AUDP[f]:!Object.keys(AUDP).length)||Date.now()-t0>7000){clearInterval(iv);r()}},50)})}
 AUDL.forEach(audGet);
 /* one voice player, used again for every word and sentence. A new player for each tap filled up the iPhone: it got slow and then silent */
 /* stopping the phone's own voice makes an iPhone wait, so it is only done when that voice was used */
@@ -6035,8 +6039,8 @@ setTimeout(function(){if(window.__noSplash)return;
   const d=document.createElement('div');d.id='splash';
   const bub=Array.from({length:14},(_,k)=>`<i class="bb" style="left:${(k*7.3+Math.random()*6)%100}%;width:${10+Math.random()*26}px;animation-delay:${(-Math.random()*8).toFixed(1)}s;animation-duration:${(6+Math.random()*5).toFixed(1)}s"></i>`).join('');
   d.innerHTML=`${bub}<div class="spin"><div class="sprays"></div><div class="spbao">${bao('cheer')}</div><h1>Let's learn Chinese!</h1><p>Modern Chinese · Topics</p><button id="spgo" type="button">Let's go!</button></div>`;
-  const add=()=>{document.body.appendChild(d);
-    let shut=false;const close=ev=>{if(shut)return;shut=true;if(ev&&ev.cancelable)ev.preventDefault();try{wake();welcome()}catch(e){}
+  const add=()=>{document.body.appendChild(d);document.documentElement.classList.add('spl');
+    let shut=false;const close=ev=>{if(shut)return;shut=true;document.documentElement.classList.remove('spl');if(ev&&ev.cancelable)ev.preventDefault();try{wake();welcome()}catch(e){}
       try{if(!X&&(S.tab!='learn'||S.view!='course'||S.menu||S.today)){S.tab='learn';S.view='course';S.menu=false;S.today=0;S.scrolled=0;setTimeout(render,0)}}catch(e){}
       d.classList.add('go');const c=['#ff5a5a','#ffd34a','#58cc02','#62bdf4','#b07cf0','#fff'];
       for(let k=0;k<34;k++){const f=document.createElement('i');f.className='cf';const a=Math.random()*Math.PI*2,r=120+Math.random()*190;
@@ -6092,7 +6096,8 @@ document.addEventListener('pointermove',ev=>{if(!LB.el)return;lbAwake();lbLook(e
   const h=lbOver(ev.target);if(h!==LB.hov){LB.hov=h;lbTick()}
   const n=Date.now(),s=Math.sign(ev.movementX||0);if(s&&Math.abs(ev.movementX)>6&&s!==LB.dx){LB.dx=s;LB.sh.push(n);LB.sh=LB.sh.filter(t=>n-t<900);if(LB.sh.length>=7){LB.sh=[];lbHold('dizzy',1700)}}
 },{passive:true});
-document.addEventListener('pointerdown',ev=>{if(!LB.el)return;if(lbIsLive())BAO3D.hold(180); /* a tap comes first, Bao draws on a moment later */lbAwake();lbLook(ev.clientX,ev.clientY);const t=ev.target;
+document.addEventListener('click',()=>{if(LB.el&&lbIsLive())BAO3D.hold(320)},true);
+document.addEventListener('pointerdown',ev=>{if(!LB.el)return;if(lbIsLive())BAO3D.hold(300); /* a tap comes first, Bao draws on a moment later */lbAwake();lbLook(ev.clientX,ev.clientY);const t=ev.target;
   if(t.closest&&t.closest('.speak svg.bao'))lbHold('giggle',1100);else if(t.closest&&t.closest('.sbody .opt,.sbody .tile'))setTimeout(()=>lbHold('nod',900),0);
   if(ev.pointerType!='mouse'){clearTimeout(LB.bk);LB.bk=setTimeout(()=>{LB.tx=LB.ty=0;lbGo();setTimeout(()=>{LB.seen=0;lbPose()},500)},1800)}},{passive:true});
 document.addEventListener('keydown',()=>{if(LB.el)lbAwake()});
@@ -6249,7 +6254,7 @@ window.__sl=!!ST.book&&ST.book!='3';setLesson(ST.book=='0'?(ST.cl0||201):(ST.boo
 const S={tab:'learn',sc:(ST.book=='3'?'3':'1'),gv:'path',conv:null,view:'course',book:ST.book||'1'};
 let X=null;
 /* auto update: if the site has a newer build, reload to it (not during a lesson or on the login screen) */
-const BUILD='be39186c';let VCt=0;
+const BUILD='bfa169b5';let VCt=0;
 function vcheck(){if(!/github\.io$/.test(location.hostname)||Date.now()-VCt<60000)return;VCt=Date.now();
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b==BUILD)return;
     let tried='';try{tried=sessionStorage.getItem('vcb')||''}catch(e){}if(tried==j.b)return;
@@ -6388,7 +6393,7 @@ function cheerShow(t){X.cheerNow=t;try{fire('cheer')}catch(e){}setTimeout(()=>{t
 /* the live 3D Bao (bao3d.js, made with three.js) sits beside the question; a run of right answers gives him a show, another one each time. Loaded quietly when a lesson starts */
 /* getting him ready takes a moment, so it waits until nobody taps and no voice plays */
 function b3prep(k){k=+k||0;if(!X){B3=9;return}if(k<24&&(performance.now()-TAPT<800||AEL&&!AEL.paused&&!AEL.ended))return void setTimeout(b3prep,250,k+1);try{BAO3D.prep().then(()=>{B3=2;lbLive()},()=>{B3=3})}catch(e){B3=3}}
-let B3=0;function load3(){if(B3==9){B3=1;setTimeout(b3prep,900);return}if(B3||B3off)return;B3=1;const s=document.createElement('script');s.src='bao3d.js?h=53d5667b';s.async=true;s.onload=()=>setTimeout(b3prep,900);s.onerror=()=>{B3=3;setTimeout(()=>{B3=0},30000);s.remove()};document.head.appendChild(s)}
+let B3=0;function load3(){if(B3==9){B3=1;setTimeout(b3prep,900);return}if(B3||B3off)return;B3=1;const s=document.createElement('script');s.src='bao3d.js?h=dc863650';s.async=true;s.onload=()=>setTimeout(b3prep,900);s.onerror=()=>{B3=3;setTimeout(()=>{B3=0},30000);s.remove()};document.head.appendChild(s)}
 function show3(){const el=sesEl.querySelector('.funw');if(!el)return;try{if(X.shown)return void BAO3D.into(el);X.shown=1;let n=0;try{n=+localStorage.getItem('baoShow')||0;localStorage.setItem('baoShow',n+1)}catch(e){n=X.streak}BAO3D.play(el,BAO3D.shows[n%3],outfitNow())}catch(e){B3=3;X.show3=0;el.outerHTML=`<div class="fixm">${bao('cheer','hop p-love',0,'joy3')}</div>`}}
 /* a phone that is too slow, or lost the 3D picture, shows the normal pictures */
 let B3off=0;try{const q=JSON.parse(localStorage.getItem('b3slow')||'0');if(q&&q.d==today()&&q.n>1)B3off=1}catch(e){}const lbOff=()=>document.querySelectorAll('.blw.on').forEach(w=>w.classList.remove('on'));
@@ -7472,6 +7477,8 @@ document.addEventListener('keydown',ev=>{
 const fromHash=()=>{if(!window.__tabbed)return;const h=location.hash.slice(1);if(['learn','practice','words','search','grammar','sound'].includes(h))S.tab=h;render()};
 window.addEventListener('hashchange',fromHash);
 try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+/* a computer or an Android phone has to load the Chinese font: the characters of the open lesson come quietly before you open its words. Apple has its own font */
+if(!/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)&&document.fonts&&document.fonts.load)setTimeout(()=>{try{const s=[...new Set(W.filter(w=>sFile(w)==CL).map(w=>w.h).join(''))].join('');if(s)['700','900'].forEach(k=>document.fonts.load(k+' 24px "Noto Sans TC"',s).catch(()=>{}))}catch(e){}},3500);
 S.tab='learn';render();
 })();
 

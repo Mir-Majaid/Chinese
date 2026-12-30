@@ -3,7 +3,7 @@ export const V=(x=0,y=0,z=0)=>new Vector3(x,y,z),PI=Math.PI,cl=(x,a=0,b=1)=>Math
 export const phys=(color,o={})=>new MeshPhysicalMaterial(Object.assign({color,roughness:.4,metalness:0,envMapIntensity:1},o));
 export const A=1,BY=.84,C=.92;
 export const front=(x,y,o=0)=>{const z=C*Math.sqrt(Math.max(0,1-x*x/(A*A)-y*y/(BY*BY))),n=V(x/(A*A),y/(BY*BY),z/(C*C)).normalize();return V(x,y,z).addScaledVector(n,o)};
-export function renderer(ratio){const r=new WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance',preserveDrawingBuffer:!!window.__keep});r.setPixelRatio(ratio);r.setClearColor(0,0);r.toneMapping=NeutralToneMapping;r.toneMappingExposure=1.1;r.shadowMap.enabled=true;r.shadowMap.type=PCFShadowMap;return r}
+export function renderer(ratio){const r=new WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance',preserveDrawingBuffer:!!window.__keep});r.debug.checkShaderErrors=false;r.setPixelRatio(ratio);r.setClearColor(0,0);r.toneMapping=NeutralToneMapping;r.toneMappingExposure=1.1;r.shadowMap.enabled=true;r.shadowMap.type=PCFShadowMap;return r}
 export function lights(r,scene){
   const s=new Scene(),box=(c,i,x,y,z,w,h)=>{const m=new Mesh(new PlaneGeometry(w,h),new MeshBasicMaterial({color:new Color(c).multiplyScalar(i),side:DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m)};
   s.add(new Mesh(new SphereGeometry(20,24,16),new MeshBasicMaterial({color:new Color('#d6dade').multiplyScalar(.62),side:BackSide})));
