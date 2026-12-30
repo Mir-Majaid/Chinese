@@ -5897,10 +5897,12 @@ function kaOn(){if(!PCS||document.hidden)return 0;try{if(!TC||TC.state=='closed'
   return Math.max(0,550-(performance.now()-KA.t))}catch(e){return 0}}
 function vPlay(a){clearTimeout(vT);const d=kaOn();if(!(d>0))return a.play();return new Promise((r,j)=>{vT=setTimeout(()=>{const p=a.play();if(p&&p.then)p.then(r,j);else r()},d)})}
 ['pointerdown','keydown'].forEach(n=>document.addEventListener(n,()=>kaOn(),{passive:true}));document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(vT);kaOff()}});
-let AE1=null;function clipEl(b){clearTimeout(vT);if(!AE1){AE1=new Audio();AE1.preload='auto';AE1.setAttribute('playsinline','')}const a=AE1;a.onended=null;try{a.pause()}catch(e){}a.src='data:audio/mpeg;base64,'+b;return a}
-/* the picture changes first, then the voice starts. Only the voice of the last quick tap plays */
-let AFN=0;function aft(f){const n=++AFN,g=AGEN;if(!AE1||!AE1._ok||document.hidden){f();return}requestAnimationFrame(()=>setTimeout(()=>{if(n===AFN&&g===AGEN)f()},0))}
-function stopClip(){clearTimeout(vT);try{if(AEL){AEL.onended=null;AEL.pause()}}catch(e){}}
+let AE1=null;function clipEl(b){clearTimeout(vT);if(!AE1){AE1=new Audio();AE1.preload='auto';AE1.setAttribute('playsinline','')}const a=AE1;CLN++;a.onended=null;if(!IOS)try{a.pause()}catch(e){}a.src='data:audio/mpeg;base64,'+b;return a}
+/* the picture changes first, then the voice starts. Only the voice of the last quick tap plays. Starting a voice makes an iPhone wait, so it does not start while a finger is on a tile, and during quick taps it waits a moment for the next one */
+function later(f){if(document.hidden){f();return}let d=0;const go=()=>{if(!d){d=1;f()}};requestAnimationFrame(()=>setTimeout(go,0));setTimeout(go,120)}
+let AFN=0,AFT=0;function aft(f){const n=++AFN,g=AGEN,t=performance.now(),quick=t-AFT<450;AFT=t;if(!AE1||!AE1._ok||document.hidden){f();return}let k=0;const go=()=>{if(n!==AFN||g!==AGEN)return;if(TP.size&&k++<10){setTimeout(go,30);return}f()};if(quick)setTimeout(go,130);else later(go)}
+/* the old voice becomes quiet right after the picture; when a new one starts before that, it takes its place anyway */
+let CLN=0;function stopClip(){clearTimeout(vT);const a=AEL;if(!a)return;a.onended=null;if(a.paused||a.ended)return;const n=++CLN,q=()=>{if(n===CLN)try{a.pause()}catch(e){}};if(!IOS||document.hidden)q();else later(q)}
 let SGEN=0;
 /* one-character words with two readings: 還 hái / huán, 得 děi / de ... have a recording for each reading */
 const AMB='還得種地當假教長蚵仔',hk=w=>w.ls==202&&AUD[w.h+'@t']?w.h+'@t':w.h.length==1&&AMB.includes(w.h)?w.h+'@'+w.p:w.h;
@@ -6016,12 +6018,15 @@ function hushAll(){try{if(MGN){MGN.disconnect();MGN=null}}catch(e){}try{window.s
 document.addEventListener('playing',e=>{const a=e.target;if(a&&a._rq){const late=Date.now()-a._rq>1500||document.hidden;a._rq=0;if(late)try{a.pause()}catch(_){}}},true);
 const ss=window.speechSynthesis;if(ss){const sk=ss.speak.bind(ss);ss.speak=u=>{if(document.hidden)return;sk(u)}}}catch(e){}})();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hushAll();tcOld=1;AE1=null}});addEventListener('pagehide',hushAll);
-/* iPhone: the fast sound engine can go silent while it still says that it runs. So there every effect goes through one normal player, like the voices do. It is opened by the first tap and used again for each sound */
-const IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent),FXU={};let FXA=null;
+/* iPhone: the fast sound engine can go silent while it still says that it runs. So there every effect goes through a normal player, like the voices do: one for all, opened by the first tap, and one for the pop, which comes often and stays loaded.
+   Starting a player makes an iPhone wait, so the screen answers the tap first and the sound follows one picture later */
+const IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent),FXU={};let FXA=null,FXP=null;
 function fxUrl(k){if(!FXU[k]){const b=atob(SDATA[k]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);FXU[k]=URL.createObjectURL(new Blob([u],{type:'audio/mpeg'}))}return FXU[k]}
+function fxNew(){const a=new Audio();a.preload='auto';a.setAttribute('playsinline','');return a}
 function fire(k,v){if(document.hidden)return;if(!IOS||!SDATA[k]||/^c\d/.test(k)){fireW(k,v);return}
-  try{if(!FXA){FXA=new Audio();FXA.preload='auto';FXA.setAttribute('playsinline','')}const a=FXA,s=fxUrl(k);if(a.src!=s)a.src=s;else if(a.currentTime)a.currentTime=0;a.volume=v==null?1:v;const r=a.play();if(r&&r.catch)r.catch(e=>{if(e&&e.name!='AbortError')fireW(k,v)})}catch(e){fireW(k,v)}}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)FXA=null});
+  try{const own=k=='pop',a=own?FXP||(FXP=fxNew()):FXA||(FXA=fxNew()),n=a._n=(a._n||0)+1,go=()=>{if(document.hidden||a._n!==n||a!==(own?FXP:FXA))return;try{const s=fxUrl(k);if(a.src!=s)a.src=s;else if(a.currentTime&&!a.ended)a.currentTime=0;a.volume=v==null?1:v;const r=a.play();if(r&&r.then)r.then(()=>{a._ok=1},e=>{if(e&&e.name!='AbortError')fireW(k,v)})}catch(e){fireW(k,v)}};
+    if(a._ok)later(go);else go()}catch(e){fireW(k,v)}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)FXA=FXP=null});
 function fireW(k,v){if(document.hidden)return;
   try{if(TC&&BUF[k]&&TC.state=='running'){const s=TC.createBufferSource(),g=TC.createGain();g.gain.value=v==null?1:v;s.buffer=BUF[k];s.connect(g).connect(MG());s.start(0);return}}catch(e){}
   wake();playS(k,v)}
@@ -6254,7 +6259,7 @@ window.__sl=!!ST.book&&ST.book!='3';setLesson(ST.book=='0'?(ST.cl0||201):(ST.boo
 const S={tab:'learn',sc:(ST.book=='3'?'3':'1'),gv:'path',conv:null,view:'course',book:ST.book||'1'};
 let X=null;
 /* auto update: if the site has a newer build, reload to it (not during a lesson or on the login screen) */
-const BUILD='bfa169b5';let VCt=0;
+const BUILD='b2443bda';let VCt=0;
 function vcheck(){if(!/github\.io$/.test(location.hostname)||Date.now()-VCt<60000)return;VCt=Date.now();
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b==BUILD)return;
     let tried='';try{tried=sessionStorage.getItem('vcb')||''}catch(e){}if(tried==j.b)return;
@@ -7309,7 +7314,7 @@ const A={
   fabcards:()=>{S.deck={ids:(S.book=='3'?SVV():P.all).map(w=>w.id),i:0,flip:false,anim:1}},
   lockl:d=>{if(isGuest()){GT.m=TRIAL?'wait':'promo';gateShow();return}toast(lockMsg(S.book,+d.v),3500)},
   tab:d=>{if(d.v=='learn'&&S.tab=='learn')S.view='course';if(d.v=='learn'&&S.tab=='grammar')S.view='lesson';if(d.v=='search'){S.fq=1;if(S.tab=='search')S.mq=''}S.tab=d.v;S.wq='';window.__tabbed=1;try{history.replaceState(null,'','#'+d.v)}catch(e){}scrollTo(0,0);toastEl.hidden=true},
-  say:d=>say(d.t),slow:d=>say(d.t,0,.55),rplay:()=>readAll(Math.max(.7,ST.rate||.9)),rslow:()=>readAll(.5),
+  say:d=>aft(()=>say(d.t)),slow:d=>aft(()=>say(d.t,0,.55)),rplay:()=>readAll(Math.max(.7,ST.rate||.9)),rslow:()=>readAll(.5),
   hapset:d=>{ST.hap=d.v;save();if(d.v=='on')hap();setTimeout(hzFill,50)},
   topic:d=>{S.topic=d.v||null;S.view='course';scrollTo(0,0)},
   theme:d=>{ST.theme=d.v;save();applyTheme()},
@@ -7344,7 +7349,7 @@ const A={
     const q=d.v=='quiz'?pick(pool,12).map(w=>anyMC(w,pool)):d.v=='listen'?lessonListen(sc,10,pool):d.v=='match'?[0,1,2].map(()=>match(pickM(pool,5))):lessonSent(pick(pool.filter(w=>w.seg&&w.seg.includes('/')),6).map(w=>w.id));
     startSession(q,{quiz:'Quiz',listen:'Listening',match:'Match',build:'Sentences'}[d.v],null);X.again=['pr',{v:d.v}]},
   gv:d=>{S.gv=d.v;scrollTo(0,0)},
-  fcflip:()=>{X.flip=!X.flip;SND.tap();if(X.flip)say(hk(X.q[X.i].w),1)},
+  fcflip:()=>{X.flip=!X.flip;SND.tap();if(X.flip)aft(()=>say(hk(X.q[X.i].w),1))},
   rvstart:()=>{rvStart()},
   wv:d=>{S.wv=d.v;S.wq='';scrollTo(0,0)},wqx:()=>{S.wq=''},wnext:()=>{const n=B0N.find(n=>n>CL&&P&&LES[n].V1.length);if(n&&unl0(n-200)){setLesson(n)}else A.lockl({v:(n||202)-200})},
   rvdel:d=>{rvDel(d.v);toast('Removed from review')},
@@ -7356,7 +7361,7 @@ const A={
   dprev:()=>{const D=S.deck;if(D.i>0){D.i--;D.flip=false;D.dir='l';SND.tap()}},
   dshuf:()=>{const D=S.deck;D.ids=shuf(D.ids);D.i=0;D.flip=false},
   dclose:()=>{S.deck=null},
-  cline:d=>{const l=DIAL[+d.d].l[+d.i];if(S.conv&&!X){S.conv.cur=+d.i;S.conv.max=Math.max(S.conv.max==null?-1:S.conv.max,+d.i);S.conv.playing=false}say(l[1],0,null,null,l[0])},
+  cline:d=>{const l=DIAL[+d.d].l[+d.i];if(S.conv&&!X){S.conv.cur=+d.i;S.conv.max=Math.max(S.conv.max==null?-1:S.conv.max,+d.i);S.conv.playing=false}aft(()=>say(l[1],0,null,null,l[0]))},
   cen:()=>{S.conv.en=!S.conv.en},
   cplay:()=>{const C=S.conv;C.playing=!C.playing;if(C.playing)playAll(0);else{try{speechSynthesis.cancel()}catch(e){}stopClip();C.cur=null}},
   cpick:()=>{S.conv.pick=!S.conv.pick;S.conv.playing=false;try{speechSynthesis.cancel()}catch(e){}stopClip();},
@@ -7364,7 +7369,7 @@ const A={
   cclose:()=>{S.conv=null;try{speechSynthesis.cancel()}catch(e){}stopClip();},
   voice:d=>{ST.voice=d.v;save();loadVoices();say('歡迎到我家來玩')},
   rate:d=>{ST.rate=+d.v;save();say('歡迎到我家來玩')},
-  sel:d=>{if(X.q[X.i].kind=='line'){lineTap(+d.i);return}if(!X.fb){X.sel=+d.i;SND.tap();const e=X.q[X.i];if(e.kind=='listen'||e.kind=='e2h'){const t=e.opts[X.sel];setTimeout(()=>say(t,1),60)}}},
+  sel:d=>{if(X.q[X.i].kind=='line'){lineTap(+d.i);return}if(!X.fb){X.sel=+d.i;SND.tap();const e=X.q[X.i];if(e.kind=='listen'||e.kind=='e2h'){const t=e.opts[X.sel];aft(()=>say(t,1))}}},
   tile:d=>{if(!X.fb&&!X.tiles.includes(+d.i)){X.mark=null;if(X.keep){const g=X.tiles.indexOf(-1);if(g<0)return;X.tiles[g]=+d.i;X.hintT=-1}else X.tiles.push(+d.i);SND.tap();const e=X.q[X.i];aft(()=>sayTile(e.tiles[+d.i],e.full))}},
   gtile:d=>cxTap(+d.i),hint:()=>{hintGo()},
   untile:d=>{if(!X.fb&&Date.now()-(window.dragT||0)>400)cxUn(+d.i)},
