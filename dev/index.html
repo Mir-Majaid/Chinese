@@ -1144,6 +1144,18 @@ button.sb{border:0;font-family:inherit;cursor:pointer;min-height:26px;line-heigh
 .mr.mr+.mr::before{left:50px}.vset .mr[data-act=voice]+.mr::before{left:14px}.mn .mr.on{background:#fff0d9;background:light-dark(#fff0d9,#3d3223)}.mn .mr.on em{color:var(--mink);font-weight:900}
 .drawer.mn .who .av{background:#fff0d9;background:light-dark(#fff0d9,#3d3223);color:var(--orD)}
 .drawer.mn.mn{gap:18px;word-spacing:.12em;letter-spacing:.005em}.mn .mr{word-spacing:inherit;letter-spacing:inherit;min-height:62px;padding:11px 14px;gap:14px}.mn .mr small{margin-top:4px}.mn .mr.mr+.mr::before{left:52px}.mn .mpg p{gap:8px}.mn .mpg .bar{margin-top:11px}.mn .who small{margin-top:3px}.drawer.mn .who b{font-size:14px;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mn .mout{padding:0}
+.skp{border:0;background:none;padding:0;cursor:pointer;line-height:0}
+/* streak moment, in time with its sound: claps at .30 .68 1.06 1.25 1.44 s, the fire flares up at 1.86 s */
+.skm{display:grid;justify-items:center}.skf{position:relative;height:160px;display:grid;place-items:end center}.skg{transform-origin:50% 96%;animation:skg 2.3s both}.skg .rfire{display:block}
+@keyframes skg{0%,12%{transform:scale(.34)}16%{transform:scale(.5,.46)}20%,28.5%{transform:scale(.44)}32.5%{transform:scale(.62,.57)}37%,45%{transform:scale(.55)}49%{transform:scale(.72,.67)}53%{transform:scale(.65)}57%{transform:scale(.8,.75)}61%{transform:scale(.73)}65%{transform:scale(.88,.83)}70%,79%{transform:scale(.8)}86%{transform:scale(1.16,1.22)}93%{transform:scale(.97)}100%{transform:none}}
+.skr{position:absolute;left:50%;bottom:62px;width:0;height:0}.skr b{position:absolute;left:-3px;top:-9px;width:6px;height:18px;border-radius:3px;background:#ffc94a;opacity:0;transform:rotate(var(--a)) translateY(-60px);animation:skr .7s 1.86s ease-out both}.skr b:nth-child(even){background:#ff9a3d}
+@keyframes skr{0%{opacity:0;transform:rotate(var(--a)) translateY(-44px) scaleY(.3)}25%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(-104px) scaleY(1)}}
+.skn{position:relative;font-size:68px;font-weight:900;line-height:1.05;color:var(--tint)}.skn .o{position:absolute;inset:0;text-align:center;opacity:0;animation:sko .25s 1.76s ease-in both}.skn .n{display:block;animation:skp .55s 1.86s cubic-bezier(.3,1.7,.5,1) both}
+@keyframes sko{from{opacity:.45;transform:none}to{opacity:0;transform:translateY(-22px) scale(.7)}}@keyframes skp{from{opacity:0;transform:translateY(20px) scale(.5)}to{opacity:1;transform:none}}
+.done .skt{margin:0;animation:skp .5s 2s ease-out both}.skb{margin-top:6px}.skb svg.bao{width:120px;height:112px;animation:skc 2.3s both!important;transform-origin:50% 92%}
+@keyframes skc{0%,11%,19%,28%,36%,45%,51%,53.5%,60%,62%,70%,80%,100%{transform:none}14%,31%,47.5%,56%,64%{transform:scale(1.07,.92)}87%{transform:translateY(-12px) scale(.97,1.05)}94%{transform:scale(1.04,.96)}}
+svg.bao[data-clap]{animation:clapb .42s ease-in-out .9s 6!important;transform-origin:50% 92%}@keyframes clapb{0%,100%{transform:none}35%{transform:scale(1.05,.94)}70%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.skg,.skr b,.skn span,.done .skt,.skb svg.bao,svg.bao[data-clap]{animation:none!important}}
 /* voice page: the same rows as the menu, in the page's own colours */
 .vset{--mtile:var(--card);--mline:var(--line);--mchip:rgba(90,60,30,.08);--mchip:light-dark(rgba(90,60,30,.08),rgba(200,170,130,.16));--mmut:var(--mute);--mink:var(--ink);display:flex;flex-direction:column;gap:14px}.vset .mr.on{background:none}
 .vtry{display:grid;justify-items:center;gap:8px;text-align:center}.vtry>div{display:flex;gap:12px;align-items:center}.vtry p{margin:4px 0 0}.vtry .say.big{width:84px;height:84px;border-radius:24px}.vtry .say.big svg{width:42px;height:42px}
@@ -6053,7 +6065,7 @@ let SPR=0;['pointerdown','touchstart'].forEach(ev=>document.addEventListener(ev,
 /* low-latency engine: clips decoded once, started the instant a finger touches */
 let TC;const BUF={};let lastOpen=0;
 try{TC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){TC=null}
-function sndLoad(n){fetch('snd.json?h=329ea8ed').then(r=>r.ok?r.json():Promise.reject()).then(j=>{Object.assign(SDATA,j);if(TC)Object.keys(SDATA).forEach(k=>{try{const bin=atob(SDATA[k]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+function sndLoad(n){fetch('snd.json?h=2a1eafcf').then(r=>r.ok?r.json():Promise.reject()).then(j=>{Object.assign(SDATA,j);if(TC)Object.keys(SDATA).forEach(k=>{try{const bin=atob(SDATA[k]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
     const r=TC.decodeAudioData(u.buffer,b=>{BUF[k]=b},()=>{});if(r&&r.catch)r.catch(()=>{})}catch(e){}})}).catch(()=>{if(n<6)setTimeout(()=>sndLoad(n+1),4000)})}
 sndLoad(0);
 /* little synth sound effects for the intro slides */
@@ -6108,8 +6120,9 @@ function fxUrl(k){if(!FXU[k]){const b=atob(SDATA[k]),u=new Uint8Array(b.length);
 function fire(k,v){if(document.hidden)return;if(!IOS||!SDATA[k]||/^c\d/.test(k)){fireW(k,v);return}
   try{if(!FXA){FXA=new Audio();FXA.preload='auto';FXA.setAttribute('playsinline','')}const a=FXA,s=fxUrl(k);if(a.src!=s)a.src=s;else if(a.currentTime)a.currentTime=0;a.volume=v==null?1:v;const r=a.play();if(r&&r.catch)r.catch(e=>{if(e&&e.name!='AbortError')fireW(k,v)})}catch(e){fireW(k,v)}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)FXA=null});
+let LNG=null;function lngOff(){try{if(LNG){LNG.gain.setTargetAtTime(0,TC.currentTime,.09);LNG=null}else if(FXA&&!FXA.paused&&(FXA.src==FXU.done||FXA.src==FXU.streak))FXA.pause()}catch(e){}}
 function fireW(k,v){if(document.hidden)return;
-  try{if(TC&&BUF[k]&&TC.state=='running'){const s=TC.createBufferSource(),g=TC.createGain();g.gain.value=v==null?1:v;s.buffer=BUF[k];s.connect(g).connect(MG());s.start(0);return}}catch(e){}
+  try{if(TC&&BUF[k]&&TC.state=='running'){const s=TC.createBufferSource(),g=TC.createGain();g.gain.value=v==null?1:v;s.buffer=BUF[k];s.connect(g).connect(MG());s.start(0);if(k=='done'||k=='streak')LNG=g;return}}catch(e){}
   wake();playS(k,v)}
 ['pointerdown','touchstart'].forEach(ev=>document.addEventListener(ev,wake,{passive:true,capture:true}));
 let opened=0;
@@ -6136,7 +6149,7 @@ setTimeout(function(){if(window.__noSplash)return;
   if(document.body)add();else addEventListener('DOMContentLoaded',add)},0);
 const SND={
   tap(){return;const c=['5','2'].includes(ST.click)?'0':(ST.click||'0');fire('c'+c,1)},
-  open(){fire('open',1)},ok(){fire('ok')},bad(){fire('bad')},pop(){fire('pop')},win(){fire('win')}
+  open(){fire('open',1)},ok(){const n=X&&X.streak>0?(X.streak-1)%5+1:1,k='ok'+n;fire(n>1&&SDATA[k]?k:'ok')},bad(){fire('bad')},pop(){fire('pop')},win(){fire('win')},done(){fire(SDATA.done?'done':'win')},streak(){fire(SDATA.streak?'streak':'win')}
 };
 
 
@@ -6344,14 +6357,14 @@ window.__sl=!!ST.book&&ST.book!='3';setLesson(ST.book=='0'?(ST.cl0||201):(ST.boo
 const S={tab:'learn',sc:(ST.book=='3'?'3':'1'),gv:'path',conv:null,view:'course',book:ST.book||'1'};
 let X=null;
 /* auto update: if the site has a newer build, reload to it (not during a lesson or on the login screen) */
-const BUILD='3677136c';let VCt=0;
+const BUILD='5a3cc69b';let VCt=0;
 function vcheck(){if(!/github\.io$/.test(location.hostname)||Date.now()-VCt<60000)return;VCt=Date.now();
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b==BUILD)return;
     let tried='';try{tried=sessionStorage.getItem('vcb')||''}catch(e){}if(tried==j.b)return;
     const go=()=>{try{sessionStorage.setItem('vcb',j.b);save()}catch(e){}location.replace(location.pathname+'?v='+j.b)};
     const busy=()=>X||S.conv||S.deck||S.ck||document.getElementById('gate')||/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'');
     if(busy()){const t=setInterval(()=>{if(!busy()){clearInterval(t);go()}},3000)}else go()}).catch(()=>{})}
-if('serviceWorker' in navigator&&(/github\.io$/.test(location.hostname)||window.__sw))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{let k='';try{k=localStorage.getItem('mcsw2')||''}catch(e){}if(k)return;/* first visit: put the voices that are already here into the offline copy */setTimeout(()=>{if(!navigator.serviceWorker.controller)return;[BSH,'snd.json?h=329ea8ed'].forEach(u=>fetch(u).catch(()=>{}));Object.keys(AUDD).filter(n=>AUDD[n]).forEach(n=>fetch(audUrl(n)).catch(()=>{}));try{localStorage.setItem('mcsw2','1')}catch(e){}},5000)}).catch(()=>{})});
+if('serviceWorker' in navigator&&(/github\.io$/.test(location.hostname)||window.__sw))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{let k='';try{k=localStorage.getItem('mcsw2')||''}catch(e){}if(k)return;/* first visit: put the voices that are already here into the offline copy */setTimeout(()=>{if(!navigator.serviceWorker.controller)return;[BSH,'snd.json?h=2a1eafcf'].forEach(u=>fetch(u).catch(()=>{}));Object.keys(AUDD).filter(n=>AUDD[n]).forEach(n=>fetch(audUrl(n)).catch(()=>{}));try{localStorage.setItem('mcsw2','1')}catch(e){}},5000)}).catch(()=>{})});
 setTimeout(vcheck,2500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')vcheck()});
 const app=document.getElementById('app'),sesEl=document.getElementById('ses');
 
@@ -6498,7 +6511,7 @@ let PGT=0,TAPT=0;const tooSoon=(t=PGT,ms=300)=>!window.__rb&&TAPT-t<ms,pgNow=()=
 function cheerGo(){if(!X||!X.cheerNow)return;X.cheerNow=null;if(X.i<X.q.length)enter();renderSes()}
 function cont(){hush();if(X.tip){X.tip=0;ST.tipn=(ST.tipn||0)+1;save()}X.i++;{const nx=X.q[X.i];if(nx&&(nx.type=='slide'||nx.type=='movie'))setTimeout(()=>slideAudio(nx),120)}if(X.q[X.i]&&X.q[X.i].retry&&!X.fixShown){X.fixShown=1;X.cheer=null;X.q.splice(X.i,0,{type:'fix'})}
   if(X.i<X.q.length&&X.cheer){const t=X.cheer;X.cheer=null;cheerShow(t);renderSes();return}
-  X.cheer=null;if(X.i<X.q.length)enter();else{sesDone();if(X.end.ok){SND.win();setTimeout(confetti,120)}else fire('pop')}renderSes()}
+  X.cheer=null;if(X.i<X.q.length)enter();else{sesDone();if(X.end.ok){SND.done();setTimeout(confetti,120)}else fire('pop')}renderSes()}
 
 /* ---------- end of a session: save the result, then show it ---------- */
 const pathOf=(b,n)=>b=='0'&&n==FTN?FTP.steps:b=='3'?PARTS3[n-1].steps.filter(x=>!x.opt):LES[(b=='0'?200:b=='1'?100:0)+n].PATH;
@@ -6521,13 +6534,13 @@ function sesDone(){if(!X||X.end)return;
   E.miss=[...new Map(X.q.filter(e=>e.retry&&e.w&&W[e.w.id]).map(e=>[e.w.id,e.w])).values()].slice(0,4);
   const xp=X.xp+(id||X.review?5+Math.floor(Math.random()*11):0);addXP(xp);E.xp=xp;
   ST.stat.lessons++;if(acc==100)ST.stat.perfect++;ev('lesson',1);if(acc>=90)ev('perfect',1);
-  E.news=[];if(hit==2){const n=streak(),fz=n>0&&n%7==0&&fzGive();E.news.push(['🔥',`${n} day streak`+(fz?' · streak freeze ❄':'')])}else if(hit==1)E.news.push(['⏱️','Daily goal reached']);
+  E.news=[];if(hit==2){const n=streak(),fz=n>0&&n%7==0&&fzGive();E.strk={t:'streak',n,fz}}else if(hit==1)E.news.push(['⏱️','Daily goal reached']);
   const l1=LV(ST.xp);if(l1>l0){let fz=false;for(let n=l0+1;n<=l1;n++)if(lvFreeze(n)&&fzGive())fz=true;const o=OUTFITS.find(o=>o[2]>l0&&o[2]<=l1&&o[2]>1);E.news.push(['⭐',`Level ${l1}`+(o?` · new for Bao: ${o[1]}`:'')+(fz?' · streak freeze ❄':'')])}
   {const B=newBadges().map(b=>b[1]);if(B.length)E.news.push(['🏅',(B.length>1?'New badges: ':'New badge: ')+B.slice(0,3).join(', ')+(B.length>3?` and ${B.length-3} more`:'')])}
   if(X.qdone)E.news.push(['🎁','Daily quests done · open your chest in Today']);
   if(E.next&&E.next.book)try{audLoad(E.next.book=='3'?300+E.next.n:E.next.book=='0'?200:(E.next.book=='1'?100:0)+E.next.n)}catch(e){}
   if(id)rsDel(id);save()}
-function sesLeave(){if(!X)return;CFG++;const E=X.end;S.jd=E&&E.ok&&!E.was?X.nodeId:null;X=null;toCur();if(S.jd)setTimeout(()=>{S.jd=null},1600)}
+function sesLeave(){if(!X)return;lngOff();CFG++;const E=X.end;S.jd=E&&E.ok&&!E.was?X.nodeId:null;X=null;toCur();if(S.jd)setTimeout(()=>{S.jd=null},1600)}
 /* the map always shows the step or lesson that is next */
 function toCur(){setTimeout(()=>{if(X||S.tab!='learn')return;const e=document.getElementById('ucur')||document.getElementById('cur');if(!e){if(S.view=='lesson')scrollTo({top:0});return}const r=e.getBoundingClientRect();if(r.top<150||r.bottom>innerHeight-190)e.scrollIntoView({block:'center',behavior:S.jd?'smooth':'auto'})},60)}
 function goLesson(b,n){if(S.book!=b)A.book({v:b});if(b=='3')S.topic=tpOf(n)[0].k;A.openl({v:n})}
@@ -6538,7 +6551,7 @@ function endView(){const E=X.end,nx=E.next,pct=E.of?Math.round(100*Math.min(E.go
   const miss=E.miss.length&&(!E.ok||pct<100)?`<div class="misw"><small>Look at these again</small>${E.miss.map(w=>`<div class="wl"><span class="h">${w.h}</span><span class="m"><span class="p">${w.p}</span><br>${esc(w.e.replace(/\s*\(M:[^)]*\)/,''))}</span>${sayBtn(hk(w))}</div>`).join('')}</div>`:'';
   const b1=!E.ok?['again','Try again']:E.promo&&!TRIAL?['gsignup','Create a free account']:nx?['nextgo',nx.step?`<small>${nx.ft?'Next':'Next step'}</small>${esc(nx.lab)}`:nx.nb?`<small>Next book</small>${esc(BOOKS.find(b=>b.id==nx.book).n)}`:`<small>Next lesson</small>${esc(nx.lab)}`]:['finish','Continue'];
   const b2=!E.ok?['finish',X.nodeId=='B0_test'?'Back to the map':'Back to the lesson']:E.promo&&!TRIAL?['finish','Not now']:nx?['finish','Back to the map']:X.again?['again','Practise again']:null;
-  return `<div class="ses endv ${E.ok?'':'no'}"><div class="sbody"><div class="wrap center done">${bao(E.ok?'cheer':'think',E.ok?'hop':'')}<h1>${T}</h1>${sub?`<p class="muted ensub">${sub}</p>`:''}<div class="boxes">${box('CORRECT',pct,pct>=90?'#58cc02':pct>=70?'#f5a524':'#ff7a6b','%')}${box('XP',E.xp,'#1cb0f6','','+')}</div>${E.news.length?`<div class="news">${E.news.map(([i,t],k)=>`<span><i>${i}</i>${esc(t)}</span>`).join('')}</div>`:''}${miss}${X.sm?`<p class="muted sxn">Your missed sentences are saved in Practice, under “Fix my sentences”.</p>`:''}</div></div><div class="foot"><div class="wrap"><button class="go ${nx&&E.ok?'nx':''}" data-act="${b1[0]}">${b1[1]}</button>${b2?`<button class="go2" data-act="${b2[0]}">${b2[1]}</button>`:''}</div></div></div>`}
+  return `<div class="ses endv ${E.ok?'':'no'}"><div class="sbody"><div class="wrap center done">${E.ok?bao('cheer','p-clap',0,'clap').replace('<svg class="bao','<svg data-clap class="bao'):bao('think')}<h1>${T}</h1>${sub?`<p class="muted ensub">${sub}</p>`:''}<div class="boxes">${box('CORRECT',pct,pct>=90?'#58cc02':pct>=70?'#f5a524':'#ff7a6b','%')}${box('XP',E.xp,'#1cb0f6','','+')}</div>${E.news.length?`<div class="news">${E.news.map(([i,t],k)=>`<span><i>${i}</i>${esc(t)}</span>`).join('')}</div>`:''}${miss}${X.sm?`<p class="muted sxn">Your missed sentences are saved in Practice, under “Fix my sentences”.</p>`:''}</div></div><div class="foot"><div class="wrap"><button class="go ${nx&&E.ok?'nx':''}" data-act="${b1[0]}">${b1[1]}</button>${b2?`<button class="go2" data-act="${b2[0]}">${b2[1]}</button>`:''}</div></div></div>`}
 /* numbers count up once */
 function countUp(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;sesEl.querySelectorAll('.cup').forEach((el,k)=>{const n=+el.dataset.n,t0=performance.now()+250+k*250;el.textContent='0';const st=t=>{if(!el.isConnected)return;const p=Math.min(1,Math.max(0,(t-t0)/650));el.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st);setTimeout(()=>{if(el.isConnected)el.textContent=n},250+k*250+900)})}
 /* ---------- the place inside a step is kept: ✕, a phone call or a closed app loses nothing ---------- */
@@ -6935,9 +6948,12 @@ function lessonWeak(){const ids=dueWeak().slice(0,15),ws=ids.map(i=>W[i]);const 
 const secT=()=>ST.secDay[today()]||0,minT=()=>Math.floor(secT()/60);
 function goalRing(sz){const p=Math.min(1,secT()/(ST.minGoal*60)),r=sz/2-4,C=2*Math.PI*r;return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${p>=1?'#f5a524':'#f5a524'}" stroke-width="5" stroke-linecap="round" opacity="${p>0?1:0}" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 ${sz/2} ${sz/2})"/></svg>`}
 const CHEST=(open)=>`<svg viewBox="0 0 120 100" width="170" aria-hidden="true">${open?'<g class="rays" fill="#ffe08a" opacity=".7"><path d="M60 40 40 0h40z"/><path d="M60 40 10 14l12-12z" opacity=".6"/><path d="M60 40l50-26-12-12z" opacity=".6"/></g>':''}<rect x="18" y="46" width="84" height="46" rx="8" fill="#c8742a"/><rect x="18" y="46" width="84" height="10" fill="#a95d1c"/><rect x="54" y="46" width="12" height="46" fill="#ffc94a"/>${open?'<path d="M18 46 26 18h68l8 28z" fill="#e08a3a" transform="rotate(-14 18 46)"/><circle cx="60" cy="40" r="9" fill="#ffe08a"/>':'<path d="M18 50V36q0-16 16-16h52q16 0 16 16v14z" fill="#e08a3a"/><rect x="54" y="20" width="12" height="30" fill="#ffc94a"/><rect x="52" y="44" width="16" height="12" rx="3" fill="#ffe08a"/>'}</svg>`;
+/* the day counted: after the result page the streak has its own moment, then the learner goes where he wanted to go */
+function strkGo(act){const r=X&&X.end&&X.end.strk;if(!r)return false;X.end.strk=null;X.rew=[r];X.ri=0;X.then=act;lngOff();SND.streak();setTimeout(()=>{if(X&&X.rew&&X.rew[0]===r)confetti()},lbQuiet.matches?0:1880);return true}
 function rewardView(r){
   const wrap=(body,btn,act)=>`<div class="ses"><div class="sbody"><div class="wrap center done" style="padding-top:50px">${body}</div></div><div class="foot"><div class="wrap"><button class="go" data-act="${act||'finish'}">${btn||'Continue'}</button></div></div></div>`;
-  if(r.t=='streak')return wrap(`<div class="bigflame">${FLAME(130)}</div><p class="bign">${r.n}</p><h1 style="color:#ffc800">day streak!</h1><p class="muted">You studied ${ST.minGoal} minutes today. ${r.fz?'You earned a streak freeze ❄ for a full week!':'Come back tomorrow to keep it going.'}</p>${weekDots()}`);
+  if(r.t=='streak'){const sp='<i class="skr">'+[0,1,2,3,4,5,6,7].map(k=>`<b style="--a:${k*45}deg"></b>`).join('')+'</i>';
+    return wrap(`<div class="skm"><div class="skf">${sp}<div class="skg">${FLAME(150)}</div></div><div class="skn"><span class="o">${Math.max(0,r.n-1)}</span><span class="n">${r.n}</span></div><h1 class="skt">day streak!</h1><div class="skb">${bao('cheer','p-clap',0,'clap')}</div></div>${weekDots()}<p class="muted">${r.fz?'You earned a streak freeze ❄ for a full week!':'Come back tomorrow to keep it going.'}</p>`)}
   if(r.t=='goal')return wrap(`<div class="ringbig">${goalRing(150)}<b>${minT()}<small>/${ST.minGoal} min</small></b></div><h1>Daily goal reached!</h1><p class="muted">Great work today.</p>`);
   if(r.t=='level')return wrap(`${bao('cheer','hop')}<p class="bign" style="color:#f5a524">Level ${r.n}</p><h1>Level up!</h1><p class="muted">${(OUTFITS.find(o=>o[2]==r.n)||[])[1]?`New outfit for Bao: <b>${OUTFITS.find(o=>o[2]==r.n)[1]}</b>`:r.fz?'':'Keep going!'}${r.fz?'<br>You earned a streak freeze ❄':''}</p>`);
   if(r.t=='badge'){const i=BADGES.indexOf(r.b);return wrap(`<div class="bdgbig">${badgeIcon(r.b,i,1)}</div><h1>New badge!</h1><p class="qh" style="margin:4px 0">${r.b[1]}</p><p class="muted">${r.b[2]}</p>`)}
@@ -6951,7 +6967,7 @@ function histRows(){let h='';for(let i=0;i<14;i++){const d=new Date();d.setDate(
 function streakView(){const n=streak(),dn=secT()>=ST.minGoal*60;
   const s=new Set(ST.days),f=new Set(ST.frozen);let cal='';for(let i=27;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=ds(d);cal+=`<span class="${s.has(k)?'on':f.has(k)?'fz':''} ${i==0?'td':''}" title="${k}"></span>`}
   return `<div class="ses light enter"><div class="wrap sh"><button class="x" data-act="tclose" aria-label="Close">${IC.cross}</button><b class="grow" style="font-size:18px">Streak</b></div><div class="sbody"><div class="wrap">
-  <div class="tcard stv"><div class="sk2">${FLAME(74)}<b>${n}</b></div><p class="tt">day${n==1?'':'s'} in a row</p><p class="tiny">${dn?'Today is done. Come back tomorrow!':`Study ${ST.minGoal} minutes today to ${n?'keep your streak':'start a streak'}.`}</p></div>
+  <div class="tcard stv"><div class="sk2">${n>0||isDev()?`<button class="skp" data-act="skplay" aria-label="Play the streak moment">${FLAME(74)}</button>`:FLAME(74)}<b>${n}</b></div><p class="tt">day${n==1?'':'s'} in a row</p><p class="tiny">${dn?'Today is done. Come back tomorrow!':`Study ${ST.minGoal} minutes today to ${n?'keep your streak':'start a streak'}.`}</p></div>
   <p class="gh">Last 4 weeks</p><div class="tcard stv"><div class="cal">${cal}</div><p class="tiny" style="margin-top:9px">Yellow = you studied · Blue = streak freeze</p></div>
   <p class="gh">Streak freeze</p><div class="tcard stv lf"><b>❄ ${ST.freezes}</b><span>${ST.freezes?'If you miss a day, a freeze saves your streak by itself.':'You have none now. You get one at some levels and every 7 days in a row.'}</span></div>
   <p class="gh">Streak record</p><div class="grp"><div class="recs"><div><b>${streak()}</b><small>Current</small></div><div><b>${Math.max(ST.bestStreak||0,streak())}</b><small>Best</small></div><div><b>${Math.round(Object.values(ST.secDay).reduce((a,b)=>a+b,0)/60)}</b><small>Total min</small></div><div><b>${ST.days.length}</b><small>Days</small></div></div>${histRows()}</div>
@@ -7485,9 +7501,10 @@ const A={
   quit:()=>{try{voStop()}catch(e){}if(X&&X.end){sesLeave();return}const k=X&&!X.res&&X.nodeId&&rsGet(X.nodeId);X=null;if(k)toast('Your place is saved. Tap the step again to go on.',2600)},
   ck:d=>{const k=+d.v;if(!ckReady(k)){const a=4*k-3,b=Math.min(4*k,B2X);let miss=[];for(let n=a;n<=b&&n<=B2X;n++)if(!lesDone(n)){const L=LES[n],left=L.PATH.filter(x=>!ST.done.includes(x.id)).length;miss.push(`L${n} (${left} step${left>1?'s':''} left)`)}toast(a>B2X?'This review opens when those lessons are added.':`Finish Lessons ${a}–${b} to unlock this review. Still to do: ${miss.join(', ')}`,4500);return}if(!ckWords(k).length){toast('This checkpoint is not ready yet.',3000);return}ST.mast=ST.mast||{};S.ck=k},
   ckclose:()=>{S.ck=null},ckgo:()=>ckStart('all'),ckweak:()=>ckStart('weak'),
-  finish:()=>{if(X&&X.rew){X.ri++;if(X.ri>=X.rew.length)X=null;else if(X.rew[X.ri].t!='chest')SND.win();return}sesLeave()},
-  again:()=>{const id=X.nodeId,g=X.again;X=null;if(g){A[g[0]](g[1]);return}if(id)A.node({id,fresh:1})},
-  nextgo:()=>{const n=X.end&&X.end.next;sesLeave();S.jd=null;if(!n)return;if(n.step)A.node({id:n.step.id});else goLesson(n.book,n.n)},
+  skplay:()=>{const r={t:'streak',n:Math.max(1,streak())};S.today=0;X={q:[],i:0,correct:0,tries:0,rew:[r],ri:0,then:'skback'};SND.streak();setTimeout(()=>{if(X&&X.rew&&X.rew[0]===r)confetti()},lbQuiet.matches?0:1880)},skback:()=>{X=null;CFG++;S.today='s'},
+  finish:()=>{if(strkGo('finish'))return;if(X&&X.rew&&X.then){const a=X.then;X.rew=null;X.then=0;lngOff();return A[a]()}if(X&&X.rew){X.ri++;if(X.ri>=X.rew.length)X=null;else if(X.rew[X.ri].t!='chest')SND.win();return}sesLeave()},
+  again:()=>{if(strkGo('again'))return;const id=X.nodeId,g=X.again;lngOff();X=null;if(g){A[g[0]](g[1]);return}if(id)A.node({id,fresh:1})},
+  nextgo:()=>{if(strkGo('nextgo'))return;const n=X.end&&X.end.next;sesLeave();S.jd=null;if(!n)return;if(n.step)A.node({id:n.step.id});else goLesson(n.book,n.n)},
   resgo:()=>{X.res=0;X.anim=0;sLoad(X.q);enter()},
   resnew:()=>{const id=X.nodeId;rsDel(id);X=null;A.node({id,fresh:1})},
   txt:()=>{S.txt=1},txtx:()=>{S.txt=0},
