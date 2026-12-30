@@ -1145,17 +1145,27 @@ button.sb{border:0;font-family:inherit;cursor:pointer;min-height:26px;line-heigh
 .drawer.mn .who .av{background:#fff0d9;background:light-dark(#fff0d9,#3d3223);color:var(--orD)}
 .drawer.mn.mn{gap:18px;word-spacing:.12em;letter-spacing:.005em}.mn .mr{word-spacing:inherit;letter-spacing:inherit;min-height:62px;padding:11px 14px;gap:14px}.mn .mr small{margin-top:4px}.mn .mr.mr+.mr::before{left:52px}.mn .mpg p{gap:8px}.mn .mpg .bar{margin-top:11px}.mn .who small{margin-top:3px}.drawer.mn .who b{font-size:14px;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mn .mout{padding:0}
 .skp{border:0;background:none;padding:0;cursor:pointer;line-height:0}
-/* streak moment, in time with its sound: claps at .30 .68 1.06 1.25 1.44 s, the fire flares up at 1.86 s */
-.skm{display:grid;justify-items:center}.skf{position:relative;height:160px;display:grid;place-items:end center}.skg{transform-origin:50% 96%;animation:skg 2.3s both}.skg .rfire{display:block}
-@keyframes skg{0%,12%{transform:scale(.34)}16%{transform:scale(.5,.46)}20%,28.5%{transform:scale(.44)}32.5%{transform:scale(.62,.57)}37%,45%{transform:scale(.55)}49%{transform:scale(.72,.67)}53%{transform:scale(.65)}57%{transform:scale(.8,.75)}61%{transform:scale(.73)}65%{transform:scale(.88,.83)}70%,79%{transform:scale(.8)}86%{transform:scale(1.16,1.22)}93%{transform:scale(.97)}100%{transform:none}}
-.skr{position:absolute;left:50%;bottom:62px;width:0;height:0}.skr b{position:absolute;left:-3px;top:-9px;width:6px;height:18px;border-radius:3px;background:#ffc94a;opacity:0;transform:rotate(var(--a)) translateY(-60px);animation:skr .7s 1.86s ease-out both}.skr b:nth-child(even){background:#ff9a3d}
-@keyframes skr{0%{opacity:0;transform:rotate(var(--a)) translateY(-44px) scaleY(.3)}25%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(-104px) scaleY(1)}}
-.skn{position:relative;font-size:68px;font-weight:900;line-height:1.05;color:var(--tint)}.skn .o{position:absolute;inset:0;text-align:center;opacity:0;animation:sko .25s 1.76s ease-in both}.skn .n{display:block;animation:skp .55s 1.86s cubic-bezier(.3,1.7,.5,1) both}
-@keyframes sko{from{opacity:.45;transform:none}to{opacity:0;transform:translateY(-22px) scale(.7)}}@keyframes skp{from{opacity:0;transform:translateY(20px) scale(.5)}to{opacity:1;transform:none}}
-.done .skt{margin:0;animation:skp .5s 2s ease-out both}.skb{margin-top:6px}.skb svg.bao{width:120px;height:112px;animation:skc 2.3s both!important;transform-origin:50% 92%}
-@keyframes skc{0%,11%,19%,28%,36%,45%,51%,53.5%,60%,62%,70%,80%,100%{transform:none}14%,31%,47.5%,56%,64%{transform:scale(1.07,.92)}87%{transform:translateY(-12px) scale(.97,1.05)}94%{transform:scale(1.04,.96)}}
+/* streak moment, in time with its music: soft notes at .10 .30 .50 .69 .87 s, the lantern lights up at 1 s, the last chord is at 1.9 s */
+.ses.sky{background:#fff;color:#fff;overflow:hidden;align-items:stretch}.sky .skN{position:absolute;inset:0;background:linear-gradient(180deg,#10133f 0%,#2a2766 42%,#6d4085 74%,#d9775f 100%);animation:sfd .7s ease-out both}
+@keyframes sfd{from{opacity:0}}.sst{position:absolute;inset:0 0 40% 0;background-image:radial-gradient(circle,#fff 0 1px,transparent 1.6px),radial-gradient(circle,#ffe9b0 0 1.2px,transparent 1.8px),radial-gradient(circle,#fff 0 .8px,transparent 1.4px);background-size:137px 173px,211px 191px,89px 127px;background-position:12px 20px,70px 60px,33px 9px;opacity:.75}.sst.b{background-position:60px 71px,20px 101px,8px 44px;animation:stw 3.2s ease-in-out infinite alternate}@keyframes stw{from{opacity:.15}to{opacity:.8}}
+.smn{position:absolute;right:13%;top:7%;width:38px;height:38px;border-radius:50%;box-shadow:inset -11px -4px 0 0 #ffeec2;transform:rotate(18deg)}
+.shl{position:absolute;left:0;right:0;bottom:0;width:100%;height:27%;animation:shu .8s ease-out both}@keyframes shu{from{transform:translateY(40%);opacity:0}}
+.skC{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;padding-top:calc(6vh + env(safe-area-inset-top));text-align:center;z-index:2}
+.skL{position:relative;width:150px;height:174px;flex:none;animation:slr 2s 1.2s cubic-bezier(.4,0,.2,1) both,slf 5s 3.3s ease-in-out infinite}@keyframes slr{from{transform:translateY(13vh)}to{transform:none}}@keyframes slf{0%,100%{transform:none}30%{transform:translateY(-7px) rotate(1.6deg)}70%{transform:translateY(-3px) rotate(-1.6deg)}}
+.sgl{position:absolute;inset:-85px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,190,90,.62),rgba(255,150,70,.24) 48%,transparent);animation:sgw .95s .97s ease-out both,sgp 2.6s 2s ease-in-out infinite}@keyframes sgw{0%{opacity:0;transform:scale(.2)}35%{opacity:1;transform:scale(1.35)}100%{opacity:1;transform:none}}@keyframes sgp{50%{opacity:.72}}
+.skW{position:absolute;inset:0;transform-origin:50% 100%;animation:sli .6s .97s cubic-bezier(.3,1.35,.5,1) both}@keyframes sli{0%{opacity:0;transform:scale(.35,.05)}30%{opacity:1}100%{opacity:1;transform:none}}.lnt{width:100%;height:100%;display:block}
+.lnn{position:absolute;inset:0 0 14px;display:grid;place-items:center;font-weight:900;line-height:1;color:#a93a12;animation:lnp .5s 1.35s cubic-bezier(.3,1.7,.5,1) both}@keyframes lnp{from{opacity:0;transform:scale(.3)}}
+.skF{position:absolute;left:50%;bottom:-4px;margin-left:-48px;transform-origin:50% 94%;animation:sfg 1.24s both}.skF .rfire{display:block}
+@keyframes sfg{0%{transform:scale(.3)}30%{transform:scale(.52,.55)}55%{transform:scale(.72,.7)}78%{transform:scale(.95,.93)}86%{transform:scale(1.18,1.26)}100%{transform:scale(.3)}}
+.sky h1{margin:20px 0 0;font-size:34px;font-weight:900;color:#ffe08a;animation:stx .5s 1.6s ease-out both}.sky .wk{margin-top:14px;animation:stx .5s 1.85s ease-out both}.sky .wk span{color:#e6dcff}.sky .wk i{background:rgba(255,255,255,.2)}.sky .wk .on i{background:#ffc94a;box-shadow:0 0 12px rgba(255,190,80,.7)}.sky .wk .fz i{background:#8fd2ff}.skC p{margin:14px 24px 0;font-size:16px;font-weight:700;line-height:1.4;color:#f3eaff;text-wrap:balance;animation:stx .5s 2.1s ease-out both}@keyframes stx{from{opacity:0;transform:translateY(14px)}}
+.sln{position:absolute;z-index:1;opacity:var(--o);animation:sup 2.8s cubic-bezier(.22,.6,.3,1) both}.sln svg{width:100%;height:100%;display:block;overflow:visible;animation:slf 6s ease-in-out infinite}@keyframes sup{from{opacity:0;transform:translate(var(--r),95vh) scale(1.5)}18%{opacity:1}to{opacity:var(--o);transform:none}}
+.skB{position:relative;z-index:2;flex:none;height:112px;display:grid;justify-items:center;align-items:end}.skB svg.bao{width:120px;height:112px;transform-origin:50% 92%;animation:skc 1.24s both,skj .9s 1.85s ease-in-out 2!important}
+@keyframes skj{0%,100%{transform:none}30%{transform:translateY(-16px) scale(.97,1.05)}60%{transform:scale(1.05,.95)}}
+@keyframes skc{0%,100%{transform:none}35%{transform:scale(1.03,.97)}70%{transform:scale(1.06,.94)}87%{transform:translateY(-12px) scale(.97,1.05)}94%{transform:scale(1.03,.97)}}
+.sky .foot{position:relative;z-index:2;border:0;background:none}
+@media(max-height:700px){.skC{padding-top:calc(3vh + env(safe-area-inset-top))}.skL{width:120px;height:139px}.lnn{zoom:.8}.sky h1{margin-top:12px;font-size:28px}.skB{height:78px}.skB svg.bao{width:84px;height:78px}}
 svg.bao[data-clap]{animation:clapb .42s ease-in-out .9s 6!important;transform-origin:50% 92%}@keyframes clapb{0%,100%{transform:none}35%{transform:scale(1.05,.94)}70%{transform:translateY(-3px)}}
-@media (prefers-reduced-motion:reduce){.skg,.skr b,.skn span,.done .skt,.skb svg.bao,svg.bao[data-clap]{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.sky *,svg.bao[data-clap]{animation:none!important}.skF{transform:scale(.3)}}
 /* voice page: the same rows as the menu, in the page's own colours */
 .vset{--mtile:var(--card);--mline:var(--line);--mchip:rgba(90,60,30,.08);--mchip:light-dark(rgba(90,60,30,.08),rgba(200,170,130,.16));--mmut:var(--mute);--mink:var(--ink);display:flex;flex-direction:column;gap:14px}.vset .mr.on{background:none}
 .vtry{display:grid;justify-items:center;gap:8px;text-align:center}.vtry>div{display:flex;gap:12px;align-items:center}.vtry p{margin:4px 0 0}.vtry .say.big{width:84px;height:84px;border-radius:24px}.vtry .say.big svg{width:42px;height:42px}
@@ -6065,7 +6075,7 @@ let SPR=0;['pointerdown','touchstart'].forEach(ev=>document.addEventListener(ev,
 /* low-latency engine: clips decoded once, started the instant a finger touches */
 let TC;const BUF={};let lastOpen=0;
 try{TC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){TC=null}
-function sndLoad(n){fetch('snd.json?h=2a1eafcf').then(r=>r.ok?r.json():Promise.reject()).then(j=>{Object.assign(SDATA,j);if(TC)Object.keys(SDATA).forEach(k=>{try{const bin=atob(SDATA[k]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+function sndLoad(n){fetch('snd.json?h=7d9ce3d4').then(r=>r.ok?r.json():Promise.reject()).then(j=>{Object.assign(SDATA,j);if(TC)Object.keys(SDATA).forEach(k=>{try{const bin=atob(SDATA[k]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
     const r=TC.decodeAudioData(u.buffer,b=>{BUF[k]=b},()=>{});if(r&&r.catch)r.catch(()=>{})}catch(e){}})}).catch(()=>{if(n<6)setTimeout(()=>sndLoad(n+1),4000)})}
 sndLoad(0);
 /* little synth sound effects for the intro slides */
@@ -6357,14 +6367,14 @@ window.__sl=!!ST.book&&ST.book!='3';setLesson(ST.book=='0'?(ST.cl0||201):(ST.boo
 const S={tab:'learn',sc:(ST.book=='3'?'3':'1'),gv:'path',conv:null,view:'course',book:ST.book||'1'};
 let X=null;
 /* auto update: if the site has a newer build, reload to it (not during a lesson or on the login screen) */
-const BUILD='5a3cc69b';let VCt=0;
+const BUILD='55d78b09';let VCt=0;
 function vcheck(){if(!/github\.io$/.test(location.hostname)||Date.now()-VCt<60000)return;VCt=Date.now();
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b==BUILD)return;
     let tried='';try{tried=sessionStorage.getItem('vcb')||''}catch(e){}if(tried==j.b)return;
     const go=()=>{try{sessionStorage.setItem('vcb',j.b);save()}catch(e){}location.replace(location.pathname+'?v='+j.b)};
     const busy=()=>X||S.conv||S.deck||S.ck||document.getElementById('gate')||/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'');
     if(busy()){const t=setInterval(()=>{if(!busy()){clearInterval(t);go()}},3000)}else go()}).catch(()=>{})}
-if('serviceWorker' in navigator&&(/github\.io$/.test(location.hostname)||window.__sw))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{let k='';try{k=localStorage.getItem('mcsw2')||''}catch(e){}if(k)return;/* first visit: put the voices that are already here into the offline copy */setTimeout(()=>{if(!navigator.serviceWorker.controller)return;[BSH,'snd.json?h=2a1eafcf'].forEach(u=>fetch(u).catch(()=>{}));Object.keys(AUDD).filter(n=>AUDD[n]).forEach(n=>fetch(audUrl(n)).catch(()=>{}));try{localStorage.setItem('mcsw2','1')}catch(e){}},5000)}).catch(()=>{})});
+if('serviceWorker' in navigator&&(/github\.io$/.test(location.hostname)||window.__sw))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{let k='';try{k=localStorage.getItem('mcsw2')||''}catch(e){}if(k)return;/* first visit: put the voices that are already here into the offline copy */setTimeout(()=>{if(!navigator.serviceWorker.controller)return;[BSH,'snd.json?h=7d9ce3d4'].forEach(u=>fetch(u).catch(()=>{}));Object.keys(AUDD).filter(n=>AUDD[n]).forEach(n=>fetch(audUrl(n)).catch(()=>{}));try{localStorage.setItem('mcsw2','1')}catch(e){}},5000)}).catch(()=>{})});
 setTimeout(vcheck,2500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')vcheck()});
 const app=document.getElementById('app'),sesEl=document.getElementById('ses');
 
@@ -6949,11 +6959,25 @@ const secT=()=>ST.secDay[today()]||0,minT=()=>Math.floor(secT()/60);
 function goalRing(sz){const p=Math.min(1,secT()/(ST.minGoal*60)),r=sz/2-4,C=2*Math.PI*r;return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${p>=1?'#f5a524':'#f5a524'}" stroke-width="5" stroke-linecap="round" opacity="${p>0?1:0}" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 ${sz/2} ${sz/2})"/></svg>`}
 const CHEST=(open)=>`<svg viewBox="0 0 120 100" width="170" aria-hidden="true">${open?'<g class="rays" fill="#ffe08a" opacity=".7"><path d="M60 40 40 0h40z"/><path d="M60 40 10 14l12-12z" opacity=".6"/><path d="M60 40l50-26-12-12z" opacity=".6"/></g>':''}<rect x="18" y="46" width="84" height="46" rx="8" fill="#c8742a"/><rect x="18" y="46" width="84" height="10" fill="#a95d1c"/><rect x="54" y="46" width="12" height="46" fill="#ffc94a"/>${open?'<path d="M18 46 26 18h68l8 28z" fill="#e08a3a" transform="rotate(-14 18 46)"/><circle cx="60" cy="40" r="9" fill="#ffe08a"/>':'<path d="M18 50V36q0-16 16-16h52q16 0 16 16v14z" fill="#e08a3a"/><rect x="54" y="20" width="12" height="30" fill="#ffc94a"/><rect x="52" y="44" width="16" height="12" rx="3" fill="#ffe08a"/>'}</svg>`;
 /* the day counted: after the result page the streak has its own moment, then the learner goes where he wanted to go */
-function strkGo(act){const r=X&&X.end&&X.end.strk;if(!r)return false;X.end.strk=null;X.rew=[r];X.ri=0;X.then=act;lngOff();SND.streak();setTimeout(()=>{if(X&&X.rew&&X.rew[0]===r)confetti()},lbQuiet.matches?0:1880);return true}
+function strkGo(act){const r=X&&X.end&&X.end.strk;if(!r)return false;X.end.strk=null;X.rew=[r];X.ri=0;X.then=act;lngOff();SND.streak();return true}
+/* sky lanterns (天燈): only transform and opacity move, and the little ones are one shared drawing */
+const LANT='<path d="M17 14Q50 2 83 14L92 98Q50 112 8 98Z" fill="url(#lnG)"/><path d="M50 8v98M33 9.5L27 104M67 9.5l6 94.5" stroke="#c9541c" stroke-opacity=".28" stroke-width="1.6" fill="none"/><path d="M8 98Q50 112 92 98l-1 7Q50 118 9 105Z" fill="#b8481a"/>';
+function skyView(r){const n=r.n,k=Math.min(n-1,24),rd=i=>{const x=Math.sin(i*91.7+4.3)*43758.5;return x-Math.floor(x)};let L='';
+  /* a free place for every lantern: not on the big one, the text, the moon or each other */
+  const PT=[],ok=(x,y)=>x>1&&x<95&&!(y<54&&x>12&&x<84&&!(y<27&&(x<19||x>79)))&&!(x>74&&y<14);
+  for(let i=0;i<k;i++){let best=null,bd=-1;for(let q=0;q<60;q++){const x=2+rd(i*61+q)*92,y=4+rd(i*37+q*3+500)*62;if(!ok(x,y))continue;let d=99;PT.forEach(([u,v])=>{d=Math.min(d,Math.hypot((x-u)*.5,y-v))});if(d>bd){bd=d;best=[x,y]}}
+    const [x,y]=best||[4,60],far=rd(i+50),z=Math.round(17+(1-far)*17);PT.push([x,y]);
+    L+=`<i class="sln" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;width:${z}px;height:${Math.round(z*1.16)}px;--o:${(.5+.5*(1-far)).toFixed(2)};--r:${Math.round(rd(i+3)*60-30)}px;animation-delay:${(1.15+i*Math.min(.12,1.2/k)).toFixed(2)}s"><svg viewBox="0 0 100 116" style="animation-delay:-${(rd(i+20)*5).toFixed(1)}s"><use href="#lnS"/></svg></i>`}
+  return `<div class="ses sky"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lnG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8f3c"/><stop offset=".55" stop-color="#ffb851"/><stop offset="1" stop-color="#ffe9a0"/></linearGradient><symbol id="lnS" viewBox="0 0 100 116">${LANT}</symbol></defs></svg>
+   <div class="skN"><i class="sst"></i><i class="sst b"></i><i class="smn"></i></div>${L}
+   <svg class="shl" viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true"><path d="M0 62Q60 18 120 52T240 40T400 58V150H0Z" fill="#2b2f6b"/><path d="M0 96Q90 58 200 84T400 80V150H0Z" fill="#1d2050"/></svg>
+   <div class="skC"><div class="skL"><i class="sgl"></i><div class="skW"><svg class="lnt" viewBox="0 0 100 116" aria-hidden="true"><use href="#lnS"/></svg><b class="lnn" style="font-size:${n>99?46:n>9?58:68}px">${n}</b></div><div class="skF">${FLAME(120)}</div></div>
+    <h1>day streak!</h1>${weekDots()}<p>${r.fz?'You earned a streak freeze ❄ for a full week!':n>1?'One lantern for every day. Come back tomorrow for the next one.':'Your first lantern. Come back tomorrow for the next one.'}</p></div>
+   <div class="skB">${bao('cheer','p-cheer',0,'cheer')}</div>
+   <div class="foot"><div class="wrap"><button class="go" data-act="finish">Continue</button></div></div></div>`}
 function rewardView(r){
   const wrap=(body,btn,act)=>`<div class="ses"><div class="sbody"><div class="wrap center done" style="padding-top:50px">${body}</div></div><div class="foot"><div class="wrap"><button class="go" data-act="${act||'finish'}">${btn||'Continue'}</button></div></div></div>`;
-  if(r.t=='streak'){const sp='<i class="skr">'+[0,1,2,3,4,5,6,7].map(k=>`<b style="--a:${k*45}deg"></b>`).join('')+'</i>';
-    return wrap(`<div class="skm"><div class="skf">${sp}<div class="skg">${FLAME(150)}</div></div><div class="skn"><span class="o">${Math.max(0,r.n-1)}</span><span class="n">${r.n}</span></div><h1 class="skt">day streak!</h1><div class="skb">${bao('cheer','p-clap',0,'clap')}</div></div>${weekDots()}<p class="muted">${r.fz?'You earned a streak freeze ❄ for a full week!':'Come back tomorrow to keep it going.'}</p>`)}
+  if(r.t=='streak')return skyView(r);
   if(r.t=='goal')return wrap(`<div class="ringbig">${goalRing(150)}<b>${minT()}<small>/${ST.minGoal} min</small></b></div><h1>Daily goal reached!</h1><p class="muted">Great work today.</p>`);
   if(r.t=='level')return wrap(`${bao('cheer','hop')}<p class="bign" style="color:#f5a524">Level ${r.n}</p><h1>Level up!</h1><p class="muted">${(OUTFITS.find(o=>o[2]==r.n)||[])[1]?`New outfit for Bao: <b>${OUTFITS.find(o=>o[2]==r.n)[1]}</b>`:r.fz?'':'Keep going!'}${r.fz?'<br>You earned a streak freeze ❄':''}</p>`);
   if(r.t=='badge'){const i=BADGES.indexOf(r.b);return wrap(`<div class="bdgbig">${badgeIcon(r.b,i,1)}</div><h1>New badge!</h1><p class="qh" style="margin:4px 0">${r.b[1]}</p><p class="muted">${r.b[2]}</p>`)}
@@ -7501,7 +7525,7 @@ const A={
   quit:()=>{try{voStop()}catch(e){}if(X&&X.end){sesLeave();return}const k=X&&!X.res&&X.nodeId&&rsGet(X.nodeId);X=null;if(k)toast('Your place is saved. Tap the step again to go on.',2600)},
   ck:d=>{const k=+d.v;if(!ckReady(k)){const a=4*k-3,b=Math.min(4*k,B2X);let miss=[];for(let n=a;n<=b&&n<=B2X;n++)if(!lesDone(n)){const L=LES[n],left=L.PATH.filter(x=>!ST.done.includes(x.id)).length;miss.push(`L${n} (${left} step${left>1?'s':''} left)`)}toast(a>B2X?'This review opens when those lessons are added.':`Finish Lessons ${a}–${b} to unlock this review. Still to do: ${miss.join(', ')}`,4500);return}if(!ckWords(k).length){toast('This checkpoint is not ready yet.',3000);return}ST.mast=ST.mast||{};S.ck=k},
   ckclose:()=>{S.ck=null},ckgo:()=>ckStart('all'),ckweak:()=>ckStart('weak'),
-  skplay:()=>{const r={t:'streak',n:Math.max(1,streak())};S.today=0;X={q:[],i:0,correct:0,tries:0,rew:[r],ri:0,then:'skback'};SND.streak();setTimeout(()=>{if(X&&X.rew&&X.rew[0]===r)confetti()},lbQuiet.matches?0:1880)},skback:()=>{X=null;CFG++;S.today='s'},
+  skplay:()=>{const r={t:'streak',n:isDev()?Math.max(12,streak()):Math.max(1,streak())};S.today=0;X={q:[],i:0,correct:0,tries:0,rew:[r],ri:0,then:'skback'};SND.streak()},skback:()=>{X=null;CFG++;S.today='s'},
   finish:()=>{if(strkGo('finish'))return;if(X&&X.rew&&X.then){const a=X.then;X.rew=null;X.then=0;lngOff();return A[a]()}if(X&&X.rew){X.ri++;if(X.ri>=X.rew.length)X=null;else if(X.rew[X.ri].t!='chest')SND.win();return}sesLeave()},
   again:()=>{if(strkGo('again'))return;const id=X.nodeId,g=X.again;lngOff();X=null;if(g){A[g[0]](g[1]);return}if(id)A.node({id,fresh:1})},
   nextgo:()=>{if(strkGo('nextgo'))return;const n=X.end&&X.end.next;sesLeave();S.jd=null;if(!n)return;if(n.step)A.node({id:n.step.id});else goLesson(n.book,n.n)},
