@@ -1,4 +1,4 @@
-import {Scene,PerspectiveCamera,Group,Mesh,SphereGeometry,LatheGeometry,TorusGeometry,CylinderGeometry,PlaneGeometry,Vector2,Color,MeshBasicMaterial,DoubleSide} from 'three';
+import {Scene,PerspectiveCamera,Group,Mesh,SphereGeometry,LatheGeometry,TorusGeometry,CylinderGeometry,PlaneGeometry,Vector2,Color,MeshBasicMaterial,DoubleSide,Shape,ExtrudeGeometry} from 'three';
 import {V,PI,cl,mix,sm,phys,renderer,lights,limb,radial} from './bun.js';
 import {Model,add,tex} from './model.js';
 import {STATES,DOWN} from './poses.js';
@@ -109,3 +109,15 @@ BAO3D.walk=(u,yaw,k,w,h)=>{const o=get(),b=o.b;o.stop();if(!o.wk){o.wk=1;BAO3D.s
   const H=i=>{const z=(i?s:-s),d=DOWN(i?1:-1,0).clone();d.z+=.30*z;d.y+=.10*Math.abs(z);return d};b.hand(0,H(0),0);b.hand(1,H(1),0);
   b.feet.forEach((f,i)=>{const p=a+(i?PI:0),fs=Math.sin(p),fc=Math.cos(p),up=Math.max(0,fc);f.position.z=.2+.30*fs;f.position.y=.22*up-.13;f.rotation.x=.55*Math.max(0,-fs)*(up>0?1:.4)-.35*Math.max(0,fs)*up;f.position.x=.33*(i?1:-1)});
   b.faceIs('happy',0,0);o.sh[0].visible=false;o.r.render(o.scene,o.cam);return o.cv.toDataURL('image/png')};
+/* Bao sits on a small wooden chair: u = 0..1 of one calm swing of the feet, bl = eyes closed */
+const chair=o=>{if(o.chr)return o.chr;const G=o.chr=new Group(),w=phys('#c98544',{roughness:.45,clearcoat:.35}),d=phys('#a9682f',{roughness:.5,clearcoat:.3}),r=phys('#e8433a',{roughness:.6,sheen:.5,sheenColor:new Color('#ff9a80')});
+  const box=(x,y,z,W,H,D,m,rr=.05)=>{const s=new Shape(),a=W/2,b=H/2,q=Math.min(rr,a*.9,b*.9);s.moveTo(-a+q,-b);s.lineTo(a-q,-b);s.quadraticCurveTo(a,-b,a,-b+q);s.lineTo(a,b-q);s.quadraticCurveTo(a,b,a-q,b);s.lineTo(-a+q,b);s.quadraticCurveTo(-a,b,-a,b-q);s.lineTo(-a,-b+q);s.quadraticCurveTo(-a,-b,-a+q,-b);const g=new ExtrudeGeometry(s,{depth:D-.06,bevelEnabled:true,bevelThickness:.03,bevelSize:.02,bevelSegments:4,curveSegments:10});g.translate(0,0,-(D-.06)/2);const e=new Mesh(g,m);e.position.set(x,y,z);e.castShadow=e.receiveShadow=true;G.add(e);return e};
+  box(0,.80,-.02,1.62,.13,1.35,w,.06);box(0,.90,-.02,1.42,.10,1.16,r,.05);
+  [[-.70,.56],[.70,.56],[-.70,-.60],[.70,-.60]].forEach(([x,z])=>box(x,.38,z,.15,.76,.15,d,.04));box(0,.32,.56,1.28,.09,.09,d,.03);[-.70,.70].forEach(x=>box(x,.32,0,.09,.09,1.1,d,.03));
+  [-.78,.78].forEach(x=>box(x,1.75,-.66,.15,1.95,.14,d,.05));box(0,2.55,-.66,1.72,.32,.14,w,.12);box(0,2.05,-.66,1.5,.16,.10,w,.05);
+  o.scene.add(G);return G};
+BAO3D.sit=(u,yaw,bl,k,w,h)=>{const o=get(),b=o.b;o.stop();if(!o.wk){o.wk=1;BAO3D.still('happy',.1,'none',w,h,0)}const G=chair(o);G.visible=true;o.outfit(k);o.size(w,h);const c=o.cam;c.fov=17;c.position.set(0,3.0,13.3);c.lookAt(0,1.80,0);c.updateProjectionMatrix();
+  const a=u*2*PI,s=Math.sin(a);G.rotation.y=yaw;o.root.position.set(0,.93+.86*(1-.02+.012*Math.cos(a)),0);o.jmp.scale.set(1,1,1);o.spin.rotation.set(0,yaw,.028*s);o.scene.updateMatrixWorld(true);
+  const H=i=>{const d=DOWN(i?1:-1,0).clone();d.x*=.86;d.y-=.06;d.z=.62;return d};b.hand(0,H(0),0);b.hand(1,H(1),0);
+  b.feet.forEach((f,i)=>{const p=Math.sin(a+(i?PI:0));f.position.set(.34*(i?1:-1),-.10+.05*Math.abs(p),.92+.10*p);f.rotation.x=-.42-.32*p});
+  b.faceIs('happy',bl,0);o.sh[0].visible=false;o.r.render(o.scene,o.cam);return o.cv.toDataURL('image/png')};
