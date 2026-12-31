@@ -121,3 +121,21 @@ BAO3D.sit=(u,yaw,bl,k,w,h)=>{const o=get(),b=o.b;o.stop();if(!o.wk){o.wk=1;BAO3D
   const H=i=>{const d=DOWN(i?1:-1,0).clone();d.x*=.86;d.y-=.06;d.z=.62;return d};b.hand(0,H(0),0);b.hand(1,H(1),0);
   b.feet.forEach((f,i)=>{const p=Math.sin(a+(i?PI:0));f.position.set(.34*(i?1:-1),-.10+.05*Math.abs(p),.92+.10*p);f.rotation.x=-.42-.32*p});
   b.faceIs('happy',bl,0);o.sh[0].visible=false;o.r.render(o.scene,o.cam);return o.cv.toDataURL('image/png')};
+/* Bao sits on the ground, without a chair */
+BAO3D.floor=(u,yaw,bl,k,w,h)=>{const o=get(),b=o.b;o.stop();if(!o.wk){o.wk=1;BAO3D.still('happy',.1,'none',w,h,0)}if(o.chr)o.chr.visible=false;o.outfit(k);o.size(w,h);const c=o.cam;c.fov=17;c.position.set(0,3.0,11.0);c.lookAt(0,1.20,0);c.updateProjectionMatrix();
+  const a=u*2*PI,s=Math.sin(a);o.root.position.set(0,.80+.012*Math.cos(a),0);o.jmp.scale.set(1.015-.006*Math.cos(a),.985+.010*Math.cos(a),1.015);o.spin.rotation.set(-.03,yaw,.03*s);o.scene.updateMatrixWorld(true);
+  const H=i=>{const d=DOWN(i?1:-1,0).clone();d.x*=.90;d.y-=.20;d.z=.60;return d};b.hand(0,H(0),0);b.hand(1,H(1),0);
+  b.feet.forEach((f,i)=>{const p=Math.sin(a+(i?PI:0));f.position.set(.37*(i?1:-1),.16+.02*p,1.0);f.rotation.set(-1.02-.16*p,(i?.30:-.30),0)});
+  b.faceIs('happy',bl,0);o.sh[0].visible=false;o.r.render(o.scene,o.cam);return o.cv.toDataURL('image/png')};
+/* the sitting Bao in parts: 0 = everything without the feet, 1 = the same with closed eyes, 2 and 3 = one foot alone. The app moves the parts, so the movement is smooth and needs only one small picture */
+BAO3D.part=(n,yaw,k,w,h)=>{const o=get(),b=o.b;BAO3D.floor(.25,yaw,n==1?1:0,k,w,h);const L=[];const show=(x,v)=>{L.push([x,x.visible]);x.visible=v};
+  b.feet.forEach((f,i)=>{f.position.set(.37*(i?1:-1),.16,1.0);f.rotation.set(-1.02,(i?.30:-.30),0)});o.spin.rotation.set(-.03,yaw,0);o.jmp.scale.set(1.012,.988,1.012);o.scene.updateMatrixWorld(true);
+  if(n<2)b.feet.forEach(f=>show(f,false));else{const keep=new Set();b.feet[n-2].traverse(x=>keep.add(x));o.scene.traverse(x=>{if(x.isMesh&&!keep.has(x))show(x,false)});show(b.feet[3-n],false)}
+  o.r.render(o.scene,o.cam);const u=o.cv.toDataURL('image/png');L.forEach(([x,v])=>x.visible=v);return u};
+/* sitting with real legs: they come out from under the jacket and go into the shoes. n: 0 all, 1 closed eyes (both without legs), 2 and 3 one leg with its shoe, cut where the jacket covers it, 4 = everything together */
+const legs=o=>{if(o.lg)return o.lg;const m=phys('#33415e',{roughness:.7,sheen:.5,sheenColor:new Color('#8fa3c8')}),c=phys('#fffaf0',{roughness:.7});return o.lg=[-1,1].map(s=>{const G=new Group();G.add(limb([V(.25*s,.27,.45),V(.36*s,.32,.88),V(.50*s,.22,1.30)],.225,.165,m));const q=new Mesh(new TorusGeometry(.155,.028,12,36),c);q.position.set(.500*s,.222,1.30);q.rotation.set(.24,.32*s,0);G.add(q);o.b.g.add(G);return G})};
+BAO3D.sit2=(n,yaw,k,w,h)=>{const o=get(),b=o.b;BAO3D.floor(.25,yaw,n==1?1:0,k,w,h);const LG=legs(o);LG.forEach(g=>g.visible=true);const c=o.cam;c.position.set(0,3.7,11.6);c.lookAt(0,1.00,.3);c.updateProjectionMatrix();
+  b.feet.forEach((f,i)=>{const s=i?1:-1;f.position.set(.545*s,.17,1.40);f.rotation.set(-.95,.32*s,0)});o.root.position.y=.80;o.spin.rotation.set(-.05,yaw,0);o.jmp.scale.set(1.012,.988,1.012);o.scene.updateMatrixWorld(true);
+  const back=[];const vis=(x,v)=>{back.push(()=>x.visible=!v);x.visible=v};
+  if(n<2){b.feet.forEach(f=>vis(f,false));LG.forEach(g=>vis(g,false))}else if(n<4){const i=n-2,keep=new Set();[b.feet[i],LG[i]].forEach(q=>q.traverse(x=>keep.add(x)));vis(b.feet[1-i],false);vis(LG[1-i],false);const M=new Set();o.scene.traverse(x=>{if(!x.isMesh||keep.has(x)||!x.visible)return;for(let q=x;q;q=q.parent)if(q===b.feet[1-i]||q===LG[1-i])return;if(x.material===b.gold)return void vis(x,false);[].concat(x.material).forEach(m=>M.add(m))});M.forEach(m=>{const v=m.colorWrite;m.colorWrite=false;back.push(()=>m.colorWrite=v)})}
+  o.scene.updateMatrixWorld(true);o.r.render(o.scene,o.cam);const u=o.cv.toDataURL('image/png');const hip=[-1,1].map(s=>{const p=b.g.localToWorld(V(.30*s,.28,.66)).project(o.cam);return[(p.x+1)*50,(1-p.y)*50]});back.forEach(f=>f());LG.forEach(g=>g.visible=false);return JSON.stringify([u,hip])};
