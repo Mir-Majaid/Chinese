@@ -1105,6 +1105,13 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var
 /* messages: inside a lesson they sit over the top line, not over the question */
 .toast{animation:toIn .3s cubic-bezier(.2,1.2,.3,1);cursor:pointer}@keyframes toIn{from{opacity:0;transform:translate(-50%,-14px)}}body:has(.ses) .toast{top:calc(8px + env(safe-area-inset-top))}
 /* movement: a new question slides in, its choices follow; pages fade */
+/* Back button in a lesson: look at the questions before, nothing can be changed there */
+.bkb{flex:none;display:inline-flex;align-items:center;gap:2px;border:2px solid var(--line);border-bottom-width:3px;background:var(--card);color:#6f6f78;color:light-dark(#6f6f78,#b9c4ca);border-radius:12px;padding:5px 10px 5px 5px;font-weight:800;font-size:12.5px;line-height:1.2;font-family:inherit;cursor:pointer;position:relative;margin-left:-6px}
+.bkb::before{content:"";position:absolute;inset:-9px -4px}.bkb svg{width:15px;height:15px;display:block}.bkb:disabled{opacity:.35}
+.pmk.bkm{color:#6f6f78;color:light-dark(#6f6f78,#b9c4ca)}.pmk.bkm span{background:#8a8a94}.pmk.bkm svg{width:15px;height:15px;display:block}
+.bkin{animation:bkIn .22s ease-out}@keyframes bkIn{from{opacity:0;transform:translateX(-18px)}}.bkin.fw{animation-name:bkFw}@keyframes bkFw{from{opacity:0;transform:translateX(18px)}}
+.sbody.bkv .opt,.sbody.bkv .tile{cursor:default;pointer-events:none}.sbody.bkv .mcols .opt{opacity:1}
+@media(max-width:350px){.bkb{padding:5px 7px;font-size:0;gap:0}}@media (prefers-reduced-motion:reduce){.bkin{animation:none}}
 .qin{animation:qIn .3s cubic-bezier(.2,.8,.3,1)}@keyframes qIn{from{opacity:0;transform:translateX(28px)}}
 .qin .opts>.opt{animation:qUp .34s cubic-bezier(.2,.9,.3,1) backwards}.qin .opts>.opt:nth-child(1){animation-delay:.05s}.qin .opts>.opt:nth-child(2){animation-delay:.09s}.qin .opts>.opt:nth-child(3){animation-delay:.13s}.qin .opts>.opt:nth-child(4){animation-delay:.17s}@keyframes qUp{from{opacity:0;transform:translateY(14px)}}
 .qin .card>.bigzh{animation:enPop .4s .06s cubic-bezier(.3,1.3,.5,1) backwards}
@@ -6497,7 +6504,7 @@ window.__sl=!!ST.book&&ST.book!='3';setLesson(ST.book=='0'?(ST.cl0||201):(ST.boo
 const S={tab:'learn',sc:(ST.book=='3'?'3':'1'),gv:'path',conv:null,view:'course',book:ST.book||'1'};
 let X=null;
 /* auto update: if the site has a newer build, reload to it (not during a lesson or on the login screen) */
-const BUILD='db70f3e2';let VCt=0;
+const BUILD='d7d63c7f';let VCt=0;
 function vcheck(){if(!/github\.io$/.test(location.hostname)||Date.now()-VCt<60000)return;VCt=Date.now();
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b==BUILD)return;
     let tried='';try{tried=sessionStorage.getItem('vcb')||''}catch(e){}if(tried==j.b)return;
@@ -6516,7 +6523,7 @@ function saySeq(e,to){const x0=X,i0=X.i;let k=e.from;const go=()=>{if(X!==x0||X.
 function lineTap(i){const e=X.q[X.i];if(X.fb||X.lw.includes(i))return;const ok=i==e.ans;hap(ok?'ok':'bad');
   if(!ok){X.lw.push(i);X.streak=0;SND.bad();return}
   X.tries++;if(!X.lw.length){X.correct++;X.first=(X.first||0)+1;X.streak++;ST.stat.bestCombo=Math.max(ST.stat.bestCombo,X.streak);ev('correct',1);ev('combo',X.streak)}
-  save();SND.ok();X.fb={ok:true,right:e.opts[e.ans],e};const x0=X,i0=X.i,l=DIAL[e.d].l[e.i],busy=()=>document.hidden||AEL&&!AEL.paused&&!AEL.ended;
+  save();SND.ok();X.fb={ok:true,right:e.opts[e.ans],e};const x0=X,i0=X.i,l=DIAL[e.d].l[e.i],busy=()=>document.hidden||X&&X.bk!=null||AEL&&!AEL.paused&&!AEL.ended;
   const next=()=>{if(X!==x0||X.i!==i0||!X.fb)return;if(busy()){setTimeout(next,400);return}cont();navSync()};
   sayLater(()=>say(l[1],1,null,()=>setTimeout(next,450),l[0]),450);setTimeout(next,3200+l[1].length*330)}
 const lessonCards=ws=>shuf(ws).map(w=>({type:'fc',w}));
@@ -6649,7 +6656,7 @@ const lbIsLive=()=>B3==2&&!B3off&&LB.el&&LB.el.parentNode.classList.contains('on
 /* a new page takes no tap in its first 0.3 seconds, so a quick second tap cannot skip it. The moment of the tap itself counts, also when a slow phone handles it late */
 let PGT=0,TAPT=0;const tooSoon=(t=PGT,ms=300)=>!window.__rb&&TAPT-t<ms,pgNow=()=>{PGT=performance.now();requestAnimationFrame(()=>{PGT=performance.now()})};
 function cheerGo(){if(!X||!X.cheerNow)return;X.cheerNow=null;if(X.i<X.q.length)enter();renderSes()}
-function cont(){hush();if(X.tip){X.tip=0;ST.tipn=(ST.tipn||0)+1;save()}X.i++;{const nx=X.q[X.i];if(nx&&(nx.type=='slide'||nx.type=='movie'))setTimeout(()=>slideAudio(nx),120)}if(X.q[X.i]&&X.q[X.i].retry&&!X.fixShown){X.fixShown=1;X.cheer=null;X.q.splice(X.i,0,{type:'fix'})}
+function cont(){hush();if(X.tip){X.tip=0;ST.tipn=(ST.tipn||0)+1;save()}bkAdd();X.i++;{const nx=X.q[X.i];if(nx&&(nx.type=='slide'||nx.type=='movie'))setTimeout(()=>slideAudio(nx),120)}if(X.q[X.i]&&X.q[X.i].retry&&!X.fixShown){X.fixShown=1;X.cheer=null;X.q.splice(X.i,0,{type:'fix'})}
   if(X.i<X.q.length&&X.cheer){const t=X.cheer;X.cheer=null;cheerShow(t);renderSes();return}
   X.cheer=null;if(X.i<X.q.length)enter();else{sesDone();if(X.end.ok){SND.done();setTimeout(confetti,120)}else fire('pop')}renderSes()}
 
@@ -6881,6 +6888,19 @@ function fireLoop(){
 new MutationObserver(()=>fireOn()).observe(document.body,{childList:true,subtree:true});
 
 function fireOn(){if(!FIRE.on&&document.querySelector('canvas.fire')){FIRE.on=true;requestAnimationFrame(fireLoop)}}
+/* ---------- Back: look at an earlier question again. X.log keeps each finished question with the answer that was given; X.bk = the one on the screen now (null = the lesson itself) ---------- */
+const BKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+function bkAdd(){const e=X.q[X.i];if(!e||['start','fix','movie'].includes(e.type))return;const s={flip:true,mark:null,keep:null,hintT:-1,hb:null,out:null};['sel','fb','tiles','lw','gn','gu','gm','gw','gb','streak','tries'].forEach(k=>s[k]=Array.isArray(X[k])?[...X[k]]:X[k]);
+  if(X.m&&e.type=='match')s.m={L:[...X.m.L],R:[...X.m.L],sl:null,sr:null,done:[...X.m.L],dr:[...X.m.L],bad:null}; /* the pairs stand side by side */(X.log=X.log||[]).push({e,s})}
+const cntTx=i=>(n=>Math.min(i+1,n)+'/'+n)(X.q[0]&&X.q[0].tl?X.q.filter(q=>q.tl&&!q.retry).length:X.q.length);
+const bkBtn=()=>X.log&&X.log.length&&!X.cheerNow?`<button class="bkb" data-act="bkp" aria-label="See the question before" ${X.bk===0?'disabled':''}>${BKI}Back</button>`:'';
+function bkRender(){const L=X.log[X.bk],keep={i:X.i},dir=X.bkd;X.bkd=0;let body='',ft='';for(const k in L.s)keep[k]=X[k];
+  wpySet(L.e);try{Object.assign(X,L.s);X.i=Math.max(0,X.q.indexOf(L.e));body=exView(L.e)||'';ft=X.fb?footer():''}finally{Object.assign(X,keep);WPY=null}
+  sesEl.innerHTML=`<div class="ses"><div class="wrap sh"><button class="x" data-act="quit" aria-label="Quit">${IC.cross}</button>${bkBtn()}<span class="cnt2">${cntTx(X.q.indexOf(L.e))}</span>${timerPill()}${gearBtn()}<div class="pbar"><i style="width:${Math.max(3,X.pbw||0)}%"><b class="ph"></b></i></div></div><div class="sbody bkv"><div class="wrap${dir?' bkin'+(dir>0?' fw':''):''}"><div class="pmk bkm"><span>${BKI}</span>Looking back</div>${body}</div></div>${ft||'<div class="foot"><div class="wrap"><button class="go"></button></div></div>'}</div>`;
+  /* only the sound buttons work here */
+  sesEl.querySelectorAll('.sbody [data-act],.foot [data-act]').forEach(b=>{if(!['say','slow','rplay','rslow'].includes(b.dataset.act)){b.removeAttribute('data-act');if(b.classList.contains('txtb')||b.classList.contains('hbtn')||b.classList.contains('vor'))b.remove()}});
+  sesEl.querySelectorAll('.fbao,.sbody .msgslot').forEach(b=>b.remove());sesEl.querySelectorAll('.gone').forEach(b=>b.classList.remove('gone'));sesEl.querySelectorAll('.foot').forEach(b=>b.classList.add('still'));
+  const g=sesEl.querySelector('.foot .go');g.disabled=false;g.dataset.act='bkn';g.textContent='Continue'}
 /* a tap redraws the question: only what changed may move, everything else stays still */
 const SEEN={k:null,m:null};
 const seenEls=()=>[...sesEl.querySelectorAll('.opt,.tile,.foot,.fbao,.gsl>span,.cx,.pmk,.combo')];
@@ -6920,6 +6940,7 @@ function renderSes(){
   if(X.rew){sesEl.innerHTML=rewardView(X.rew[X.ri]);return}
   if(X.res){sesEl.innerHTML=resView();X.anim=0;return}
   if(X.i>=X.q.length){sesDone();if(X.end.el&&X.end.el.isConnected)return;sesEl.innerHTML=endView();X.end.el=sesEl.firstElementChild;countUp();return}
+  if(X.bk!=null&&X.log&&X.log[X.bk]){bkRender();return}
   const cur=X.q[X.i];requestAnimationFrame(()=>{if(cur&&(cur.type=='chat'||cur.kind=='line')){const b=sesEl.querySelector('.sbody');if(b){/* show the choices, but never push the last line of the other person out of sight */const m=[...b.querySelectorAll('.bub2.hl')][0],mx=b.scrollHeight-b.clientHeight,y=m?m.getBoundingClientRect().top-b.getBoundingClientRect().top+b.scrollTop-10:mx;b.scrollTop=Math.min(mx,y)}}});
   const en=X.anim?' enter':'';X.anim=0;
   if(PB.x!==X){PB.x=X;PB.w=0;PB.k=''}
@@ -6929,7 +6950,7 @@ function renderSes(){
   requestAnimationFrame(()=>{const i=sesEl.querySelector('.pbar i');if(i&&pbFrom!==pbW)i.setAttribute('style',pbS(pbW))});
   wpySet(X.cheerNow?null:X.q[X.i]);
   const nq=X.i>0&&!(SEEN.x===X&&SEEN.k===[X.i,!!X.cheerNow].join());if(!(SEEN.x===X&&SEEN.k===[X.i,!!X.cheerNow].join()))pgNow();seenOld();
-  sesEl.innerHTML=`<div class="ses${en}"><div class="wrap sh"><button class="x" data-act="quit" aria-label="Quit">${IC.cross}</button><div class="pbar ${pbC}"><i style="${pbS(pbFrom===pbW?pbW:pbFrom)}"><b class="ph"></b></i></div><span class="cnt2">${(n=>Math.min(X.i+1,n)+'/'+n)(X.q[0]&&X.q[0].tl?X.q.filter(q=>q.tl&&!q.retry).length:X.q.length)}</span>${X.streak>=5?`<span class="combo">×2</span>`:''}${timerPill()}${gearBtn()}</div><div class="sbody"><div class="wrap${nq?' qin':''}">${X.cheerNow?`<div class="fixv cheerv" data-act="cheergo"><div class="fixb">${esc(X.cheerNow)}</div>${X.show3?'<div class="funw"></div>':`<div class="fixm">${bao('cheer','hop p-love',0,'joy3')}</div>`}</div>`:X.q[X.i]&&X.q[X.i].retry?`<div class="pmk"><span>↻</span>Previous mistake</div>`:''}${X.cheerNow?'':exView(X.q[X.i])}</div></div>${X.cheerNow?`<div class="foot"><div class="wrap"><button class="go" data-act="cheergo">Continue</button></div></div>`:footer()}</div>`;WPY=null;
+  sesEl.innerHTML=`<div class="ses${en}"><div class="wrap sh"><button class="x" data-act="quit" aria-label="Quit">${IC.cross}</button><div class="pbar ${pbC}"><i style="${pbS(pbFrom===pbW?pbW:pbFrom)}"><b class="ph"></b></i></div>${bkBtn()}<span class="cnt2">${cntTx(X.i)}</span>${X.streak>=5?`<span class="combo">×2</span>`:''}${timerPill()}${gearBtn()}</div><div class="sbody"><div class="wrap${nq?' qin':''}">${X.cheerNow?`<div class="fixv cheerv" data-act="cheergo"><div class="fixb">${esc(X.cheerNow)}</div>${X.show3?'<div class="funw"></div>':`<div class="fixm">${bao('cheer','hop p-love',0,'joy3')}</div>`}</div>`:X.q[X.i]&&X.q[X.i].retry?`<div class="pmk"><span>↻</span>Previous mistake</div>`:''}${X.cheerNow?'':exView(X.q[X.i])}</div></div>${X.cheerNow?`<div class="foot"><div class="wrap"><button class="go" data-act="cheergo">Continue</button></div></div>`:footer()}</div>`;WPY=null;
   seenNew();if(X.fb)fbStay();if(X.cheerNow&&X.show3)show3();load3();
   if(S.txt){const q=X.q.find(q=>q.type=='read'&&STORY[q.k].text);if(q){const d=document.createElement('div');d.innerHTML=`<div class="dim" data-act="txtx" style="z-index:44"></div><div class="sheet txts"><div class="grab"></div><h3>${esc(STORY[q.k].t.split(': ')[1]||'Text')}</h3><div class="reading${ST.py?' rpy':''}">${rdBody(q.k)}</div><button class="go" data-act="txtx">Back to the question</button></div>`;sesEl.appendChild(d)}else S.txt=0}
 }
@@ -7764,6 +7785,8 @@ const A={
   gtile:d=>cxTap(+d.i),hint:()=>{hintGo()},
   untile:d=>{if(!X.fb&&Date.now()-(window.dragT||0)>400)cxUn(+d.i)},
   check:()=>{if(tooSoon(X.ct||0,300))return;const x=X;x.ct=performance.now();requestAnimationFrame(()=>{x.ct=performance.now()});check()},
+  bkp:()=>{if(!X||!X.log||!X.log.length)return;X.bk=X.bk==null?X.log.length-1:Math.max(0,X.bk-1);X.bkd=-1;SND.tap()},
+  bkn:()=>{if(!X||X.bk==null)return;X.bk=X.bk<X.log.length-1?X.bk+1:null;X.bkd=X.bk==null?0:1;pgNow()},
   cont:()=>{if(tooSoon()||X.fb&&tooSoon(X.ct||0,300))return;cont()},
   ml:d=>{const M=X&&X.m,i=+d.i;if(!M||X.fb||M.done.includes(i))return;M.sl=i;M.bad=null;SND.tap();aft(()=>say(hk(W[i]),1));mtry()},
   mr:d=>{const M=X&&X.m;if(!M||X.fb||M.dr.includes(+d.i))return;M.sr=+d.i;M.bad=null;SND.tap();mtry()},
@@ -7805,7 +7828,7 @@ const A={
   weak:()=>{const q=lessonWeak();if(!q.length){toast('No weak words to review right now. Nice!',3000);return}S.today=0;startSession(q,'Weak words',null);X.review=true},
 };
 /* matching and choosing: only the tiles that changed get new colors. The page is not built again, so a quick next tap is never lost */
-function mPaint(){const M=X.m;sesEl.querySelectorAll('.mcols .opt').forEach(b=>{const i=+b.dataset.i,l=b.dataset.act=='ml',dn=(l?M.done:M.dr).includes(i),c={ok:dn,gone:dn,sel:!dn&&(l?M.sl:M.sr)===i,bad:!!M.bad&&M.bad[l?0:1]===i};for(const k in c)if(b.classList.contains(k)!==c[k]){b.classList.toggle(k,c[k]);b.classList.remove('still')}})}
+function mPaint(){if(X.bk!=null)return;const M=X.m;sesEl.querySelectorAll('.mcols .opt').forEach(b=>{const i=+b.dataset.i,l=b.dataset.act=='ml',dn=(l?M.done:M.dr).includes(i),c={ok:dn,gone:dn,sel:!dn&&(l?M.sl:M.sr)===i,bad:!!M.bad&&M.bad[l?0:1]===i};for(const k in c)if(b.classList.contains(k)!==c[k]){b.classList.toggle(k,c[k]);b.classList.remove('still')}})}
 function selPaint(){sesEl.querySelectorAll('.sbody [data-act=sel]').forEach(b=>b.classList.toggle('sel',+b.dataset.i===X.sel));const g=sesEl.querySelector('.foot .go[data-act=check]');if(g)g.disabled=X.sel===null}
 function mTap(a,d){A[a](d);if(X&&X.m&&!X.fb)mPaint();else render()}
 /* these tiles answer when the finger lifts, each finger on its own: two quick thumbs both count */
@@ -7847,7 +7870,7 @@ document.addEventListener('click',ev=>{
 /* drag to reorder words in the answer line */
 let DR=null;
 function dragIdx(x,y,sibs){for(let i=0;i<sibs.length;i++){const r=sibs[i].getBoundingClientRect();if(y<r.top||(y<=r.bottom&&x<r.left+r.width/2))return i}return sibs.length}
-document.addEventListener('pointerdown',ev=>{const t=ev.target.closest('.ans .tile');if(!t||!X||X.fb||X.keep)return;DR={el:t,k:+t.dataset.k,x0:ev.clientX,y0:ev.clientY,on:false}});
+document.addEventListener('pointerdown',ev=>{const t=ev.target.closest('.ans .tile');if(!t||!X||X.fb||X.keep||X.bk!=null)return;DR={el:t,k:+t.dataset.k,x0:ev.clientX,y0:ev.clientY,on:false}});
 document.addEventListener('pointermove',ev=>{
   if(!DR)return;
   if(!DR.on){if(Math.hypot(ev.clientX-DR.x0,ev.clientY-DR.y0)<8)return;
@@ -7880,7 +7903,7 @@ document.addEventListener('keydown',ev=>{
   if(S.deck&&!X){if(ev.key=='ArrowRight'||ev.key=='ArrowLeft')hush();if(ev.key=='ArrowRight')A.dnext();else if(ev.key=='ArrowLeft')A.dprev();else if(ev.key==' '){ev.preventDefault();A.dflip();return}else return;render();return}
   if(!X)return;
   if(ev.key=='Enter'){const g=sesEl.querySelector('.go:not(:disabled)');if(g)g.click()}
-  const e=X.q[X.i];
+  if(X.bk!=null)return;const e=X.q[X.i];
   if(e&&e.type=='mc'&&!X.fb&&/^[1-4]$/.test(ev.key)&&e.opts[+ev.key-1]){A.sel({i:String(+ev.key-1)});render()}
 });
 const fromHash=()=>{if(!window.__tabbed)return;const h=location.hash.slice(1);if(['learn','practice','words','search','grammar','sound'].includes(h))S.tab=h;render()};
