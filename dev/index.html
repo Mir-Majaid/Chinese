@@ -6128,7 +6128,7 @@ let HZT=0;new MutationObserver(()=>{clearTimeout(HZT);HZT=setTimeout(hzFill,30)}
 const TTSFIX=[['叻','樂'],['牛肚','牛賭'],['櫛','節'],['煲','包'],['咖哩','嘎里'],['芥蘭','借蘭'],['蚵仔煎','鵝子煎']];const ttsFix=t=>TTSFIX.reduce((a,[x,y])=>a.split(x).join(y),String(t).replace(/@.*/,''));
 /* book audio clips (aud/L<n>.json: hanzi-only key -> base64 mp3) */
 /* the number after ?h= changes only when a voice file changes, so phones keep the files they have */
-const AHV={1:'537fba',2:'bc97f8',3:'2d447c',4:'94d9b7',5:'40f739',6:'647746',7:'9f804c',8:'c6c09f',9:'2b588a',10:'bd0715',11:'5ac56a',12:'d55e26',13:'9ed8a2',14:'4b803f',15:'b2fffb',16:'93e5dc',101:'4a526c',102:'002470',103:'c1ec02',104:'fffad5',105:'8d4378',106:'032981',107:'e8857b',108:'409609',109:'e33a6d',110:'09219a',111:'3fcd09',112:'625939',113:'ed0b2f',114:'12dc33',115:'4cca82',116:'f8cf9d',301:'2e764b',302:'bacbb2',303:'819004',304:'ed2d20',305:'dd2ce0',306:'904cb1',307:'f5d5cf',308:'b85664',309:'e6c680',310:'2f5a0c',311:'ff649d',312:'8a581c',313:'83addd',314:'739246',315:'f72f22',316:'6fc352',317:'8cc4cd',318:'42ac80',319:'7045f1',320:'3ba474',321:'4aafd7',322:'88f149',323:'4147ef',324:'9dbfec',325:'c6020d',326:'b72727',327:'2e2cea',328:'72eb06',329:'e5d10c',330:'34b882',0:'4591f0',200:'76c63a',intro:'dc56a0'},audUrl=n=>'aud/'+(n=='intro'?n:'L'+n)+'.json?h='+(AHV[n]||'');
+const AHV={1:'5fb2b7',2:'a85637',3:'090a23',4:'f6d400',5:'0e95d5',6:'b81065',7:'4ccdd8',8:'183a59',9:'816b87',10:'3a965b',11:'9ee27b',12:'0694e9',13:'2395d8',14:'d08bce',15:'2c7d9b',16:'1aadc3',101:'923bd7',102:'88c5d8',103:'ce0e86',104:'23d7d4',105:'790230',106:'5112e9',107:'1a53a6',108:'e97349',109:'c8cc84',110:'67e5cc',111:'abf28e',112:'8f91a3',113:'ee4d61',114:'d0b608',115:'d9d43a',116:'cdab75',301:'2e764b',302:'bacbb2',303:'819004',304:'ed2d20',305:'dd2ce0',306:'904cb1',307:'f5d5cf',308:'b85664',309:'e6c680',310:'2f5a0c',311:'ff649d',312:'8a581c',313:'83addd',314:'739246',315:'f72f22',316:'6fc352',317:'8cc4cd',318:'42ac80',319:'7045f1',320:'3ba474',321:'4aafd7',322:'88f149',323:'4147ef',324:'9dbfec',325:'c6020d',326:'b72727',327:'2e2cea',328:'72eb06',329:'e5d10c',330:'34b882',0:'9b22d4',200:'76c63a',intro:'dc56a0'},audUrl=n=>'aud/'+(n=='intro'?n:'L'+n)+'.json?h='+(AHV[n]||'');
 const AUD={},AUDL=[0],AUDD={};let AEL=null;
 const akey=t=>String(t).replace(/[^\u3400-\u9fff]/g,'');
 const AUDP={}; /* files on their way */
@@ -6167,7 +6167,8 @@ let CLN=0;function stopClip(){clearTimeout(vT);const a=AEL;if(!a)return;a.onende
 let SGEN=0;
 /* one-character words with two readings: 還 hái / huán, 得 děi / de ... have a recording for each reading */
 const AMB='還得種地當假教長蚵仔',hk=w=>w.ls==202&&AUD[w.h+'@t']?w.h+'@t':w.h.length==1&&AMB.includes(w.h)?w.h+'@'+w.p:w.h;
-function rdOf(t,full){const k=akey(t);if(k.length!=1||!AMB.includes(k)||!full)return '';const m=(String(full).match(/[\u3400-\u9fff]+/g)||[]).find(r=>r.includes(k)),a=m&&PYM[m];return a?a[m.indexOf(k)]||'':m&&PYM[k]?PYM[k][0]:''}
+const AMT=AMB+'不一'; /* on a tile 不 and 一 too: their tone changes with the next word */
+function rdOf(t,full){const k=akey(t);if(k.length!=1||!AMT.includes(k)||!full)return '';const m=(String(full).match(/[\u3400-\u9fff]+/g)||[]).find(r=>r.includes(k)),a=m&&PYM[m];return a?a[m.indexOf(k)]||'':m&&PYM[k]?PYM[k][0]:''}
 const rbT=(t,full)=>{const r=ST.py&&rdOf(t,full);return r?`<ruby>${esc(akey(t))}<rt>${r}</rt></ruby>`:rb(t)};
 /* Chinese Intro words have their own recordings (I|word): one voice, one loudness, slow. The other books keep theirs */
 const iKey=t=>{const k='I|'+akey(t);return !/[|@]/.test(t)&&AUD[k]&&(S.book=='0'||!AUD[akey(t)]&&(say.w||!sayWait(t)))?k:''};
@@ -6177,7 +6178,13 @@ function sayClip(t,rate,onend){const b=AUD[sayKey(t)];if(!b)return false;SGEN++;
   AEL=clipEl(b);const r=rate||ST.rate||.9;AEL.playbackRate=r<.6?.8:Math.min(1.35,r*1.25);try{AEL.preservesPitch=true}catch(e){}
   if(onend)AEL.onended=onend;const pr=vPlay(AEL);if(pr&&pr.then){const a=AEL;pr.then(()=>{a._ok=1},()=>{})}return true}
 /* word tiles of a book sentence: play that word cut from the book recording */
-const tileKey=(t,full)=>{const fk=akey(full||''),tk=akey(t);if(!tk)return null;const rk=tk+'@'+rdOf(t,full);if(AUD[rk])return rk;if(S.book=='3'&&AUD['M|'+tk])return 'M|'+tk;if(fk&&AUD[fk+'|'+tk])return fk+'|'+tk;if(AUD[tk])return tk;return Object.keys(AUD).find(k=>k.endsWith('|'+tk))||null};
+/* one voice in a sentence step: V|sentence names the speakers of its recording (M = Microsoft voice, a b c d = the four speakers of the books, other names = a recording that sounds different), and speaker|word is that word by the same speaker. '=' means: the word card's own recording is by this speaker */
+let VT=null;const vOf=full=>S.book=='3'||(VT=VT||new Set(W.filter(w=>w.ls==0&&w.x).map(w=>akey(w.x)))).has(akey(full||''))?['M']:String(AUD['V|'+akey(full||'')]||'').match(/x\d\d|[a-zM]/g)||[];
+const vKey=(t,full)=>{const tk=akey(t),rd=rdOf(t,full);for(const v of vOf(full))for(const k of rd?[tk+'@'+rd,tk]:[tk]){const c=AUD[v+'|'+k];if(c)return c=='='?tk:v+'|'+k}return null};
+/* the extra words of a sentence step are by the same speaker too: one that is not makes room for another word of the lesson */
+function vMix(e){const V=vOf(e.full);if(!V.length||e.vm||!e.tk)return;e.vm=1;const own=t=>{const k=akey(t),rd=rdOf(t,e.full);return !!(rd&&AUD[V[0]+'|'+k+'@'+rd]||AUD[V[0]+'|'+k]||V[1]&&AUD[V[1]+'|'+k])},c=shuf([...new Set([...(e.cd||[]),...'也了都就有很'])]).filter(t=>!e.tiles.includes(t)&&own(t));
+  e.tiles=e.tiles.map(t=>e.tk.includes(t)||own(t)||!c.length?t:c.pop())}
+const tileKey=(t,full)=>{const fk=akey(full||''),tk=akey(t);if(!tk)return null;const vk=vKey(t,full);if(vk)return vk;const rk=tk+'@'+rdOf(t,full);if(AUD[rk])return rk;if(S.book=='3'&&AUD['M|'+tk])return 'M|'+tk;if(fk&&AUD[fk+'|'+tk])return fk+'|'+tk;if(AUD[tk])return tk;return Object.keys(AUD).find(k=>k.endsWith('|'+tk))||null};
 function sayTile(t,full){const k=tileKey(t,full);if(k){stopClip();if(sayClip(k))return}say(t)}
 /* read a text aloud line by line and highlight each character as it is spoken */
 let RD=null;const isHan=c=>/[\u3400-\u9fff]/.test(c);
@@ -6412,7 +6419,7 @@ function buildW(w,pool){
   let cand=pool.filter(o=>o.id!=w.id).flatMap(o=>(o.seg||'').split('/').map(strip)).filter(x=>x&&!t.includes(x));
   if(typeof tileKey=='function'&&tileKey(t[0],w.x)){const c2=cand.filter(x=>tileKey(x,w.x));if(c2.length>=2)cand=c2}
   const extra=pick([...new Set(cand)],2);
-  return {type:'build',en:w.xe,full:w.x,tiles:shuf([...t,...extra]),ans:t.join(''),tk:t,ls:w.ls,af:sFile(w)};
+  return {type:'build',cd:pick([...new Set(cand)],24),en:w.xe,full:w.x,tiles:shuf([...t,...extra]),ans:t.join(''),tk:t,ls:w.ls,af:sFile(w)};
 }
 function buildG(g,i){const [t,en]=G[g].b[i];const extra=pick(['才','也','把','了','都','就','有','很'].filter(x=>!t.includes(x)),2);return {type:'build',en,full:t.join(''),tiles:shuf([...t,...extra]),ans:t.join(''),tk:t.slice()}}
 function fillG(g,i){const [s,o,a,en]=G[g].f[i];const opts=shuf(o.map((x,k)=>({x,k})));return {type:'mc',kind:'fill',s,en,opts:opts.map(o=>o.x),ans:opts.findIndex(o=>o.k==a)}}
@@ -6538,7 +6545,7 @@ window.__sl=!!ST.book&&ST.book!='3';setLesson(ST.book=='0'?(ST.cl0||201):(ST.boo
 const S={tab:'learn',sc:(ST.book=='3'?'3':'1'),gv:'path',conv:null,view:'course',book:ST.book||'1'};
 let X=null;
 /* auto update: if the site has a newer build, reload to it (not during a lesson or on the login screen) */
-const BUILD='d4ecf9b0';let VCt=0;
+const BUILD='dd81e3ac';let VCt=0;
 function vcheck(){if(!/github\.io$/.test(location.hostname)||Date.now()-VCt<60000)return;VCt=Date.now();
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b==BUILD)return;
     let tried='';try{tried=sessionStorage.getItem('vcb')||''}catch(e){}if(tried==j.b)return;
@@ -6577,6 +6584,7 @@ function prime(t){const x0=X,i0=X&&X.i,g=AGEN;if(!IOS)return;later(()=>{if(X!==x
 function sayLater(f,ms){const x0=X,i0=X&&X.i,g=AGEN;setTimeout(()=>{if(X===x0&&X&&X.i===i0&&AGEN===g)f()},ms)}
 function enter(){
   const e=X.q[X.i];X.sel=null;X.fb=null;X.tiles=[];X.chance=0;X.mark=null;X.keep=null;X.out=null;X.hintT=-1;X.hb=null;X.gn=0;X.gu=[];X.gm=0;X.gw='';X.gb=null;if(!e)return;
+  if(e.type=='build')vMix(e);
   if(e.type=='build'&&e.pre)for(let k=0;k<e.pre;k++){const i=e.tiles.findIndex((t,i)=>t==e.tk[k]&&!X.tiles.includes(i));if(i>=0)X.tiles.push(i)}
   if(e.type=='match')X.m={L:shuf(e.ws.map(w=>w.id)),R:shuf(e.ws.map(w=>w.id)),sl:null,sr:null,done:[],dr:[],bad:null};
   if(e.type=='intro'||e.type=='tone'||(e.type=='mc'&&(e.kind=='listen'||e.kind=='pic'||e.kind=='tl'))){prime(hk(e.w));sayLater(()=>say(hk(e.w),1),WT.v)}
