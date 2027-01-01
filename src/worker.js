@@ -1,5 +1,5 @@
 /* The 3D Bao lives in his own thread: building him, getting his materials ready and every frame happen here, so the page, its taps and its voices never wait for him.
-   page -> {cv,dpr,k} once · {tap} · {live:{w,h},s,k,id} · {state} · {look:[x,y]} · {play,w,k,id} · {hid} · {stop}
+   page -> {cv,dpr,k} once · {tap} · {live:{w,h,rest},s,k,id} · {state} · {look:[x,y]} · {play,w,k,id} · {hid} · {stop}
    here -> 'ready' · {go:id} (the first new picture is on the canvas) · 'slow' · 'lost'
    Loaded in a page instead (only for making pictures) the same file gives window.BAO3D. Build: esbuild src/worker.js --bundle --minify --format=iife --outfile=bao3d.js (three 0.188) */
 import {Show} from './show.js';

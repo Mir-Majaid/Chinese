@@ -131,6 +131,7 @@ h1.pg{font-size:34px;margin:6px 0 14px;font-weight:800;letter-spacing:-.01em}
 .ses{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column}
 /* the page behind a lesson rests, so the phone has all its power for the lesson */
 .inx #app *,.inx #app *::before,.inx #app *::after,.inx .top *,.inx .top *::before,.inx .tabs *{animation-play-state:paused!important}
+.inh #app,.inh .top,.inh .tabs{visibility:hidden}
 .ses.enter{animation:sheet .38s cubic-bezier(.2,.9,.25,1)}
 @keyframes sheet{from{transform:translateY(100%);border-radius:14px 14px 0 0}}
 .b3:active,.act:active,.say:active{transform:scale(.97)}
@@ -488,8 +489,8 @@ h1.pg{font-size:34px;margin:6px 0 14px;font-weight:800;letter-spacing:-.01em}
 .pbar .ph{position:absolute;right:3px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#fff;opacity:.85}
 /* right answer: the bar springs forward, a light travels to the tip, the head pops */
 .pbar i::after{content:"";position:absolute;inset:0;border-radius:99px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent) no-repeat;background-size:35% 100%;background-position:-60% 0;opacity:0;pointer-events:none}
-.pbar.up i::after{animation:prun .9s .1s cubic-bezier(.3,0,.2,1)}
-.pbar.up .ph{animation:phpop .55s .55s cubic-bezier(.34,1.8,.5,1)}
+.pbar.up:not(.tw) i::after{animation:prun .9s .1s cubic-bezier(.3,0,.2,1)}
+.pbar.up:not(.tw) .ph{animation:phpop .55s .55s cubic-bezier(.34,1.8,.5,1)}
 @keyframes prun{0%{opacity:1;background-position:-60% 0}85%{opacity:1}100%{opacity:0;background-position:115% 0}}
 @keyframes phpop{0%{transform:scale(1)}45%{transform:scale(1.6)}100%{transform:scale(1)}}
 /* wrong answer: a short "no" shake, like a wrong passcode, and the colour drains for a moment */
@@ -498,12 +499,21 @@ h1.pg{font-size:34px;margin:6px 0 14px;font-weight:800;letter-spacing:-.01em}
 @keyframes pno{15%{transform:translateX(-5px)}35%{transform:translateX(4px)}55%{transform:translateX(-3px)}75%{transform:translateX(2px)}100%{transform:none}}
 @keyframes pdrain{0%,100%{filter:none}25%{filter:saturate(.15) brightness(1.08)}}
 /* streak of 5+: the fill turns to fire and a slow ember glow moves through it */
-.pbar.hot i{background-image:linear-gradient(90deg,#ffb020 0%,#ff7a1a 45%,#ff4b2b 80%,#e8233a 100%)}
-.pbar.hot i::before{content:"";position:absolute;inset:0;border-radius:99px;background:linear-gradient(90deg,transparent,rgba(255,235,150,.55),transparent) no-repeat;background-size:45% 100%;animation:pember 2.4s linear infinite;pointer-events:none}
+.pbar.hot:not(.tw) i{background-image:linear-gradient(90deg,#ffb020 0%,#ff7a1a 45%,#ff4b2b 80%,#e8233a 100%)}
+.pbar.hot:not(.tw) i::before{content:"";position:absolute;inset:0;border-radius:99px;background:linear-gradient(90deg,transparent,rgba(255,235,150,.55),transparent) no-repeat;background-size:45% 100%;animation:pember 2.4s linear infinite;pointer-events:none}
 @keyframes pember{from{background-position:-70% 0}to{background-position:170% 0}}
+/* in a lesson the bar only slides (transform), so the graphics chip moves it and the page is not drawn again for every picture. u = the gradient, it stands still behind the sliding window */
+.pbar.tw{overflow:hidden}.pbar.tw i{width:100%;min-width:0;overflow:hidden;background:none;transform:translateX(calc(var(--pw)*1% - 100%));transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.pbar.tw u{position:absolute;inset:0;background:linear-gradient(90deg,#ffd54a 0%,#ffb020 40%,#ff8a1a 72%,#ff5f2a 100%);transform:translateX(calc(100% - var(--pw)*1%));transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.pbar.tw i::after,.pbar.tw i::before{content:none}.pbar.tw u::after{content:"";position:absolute;left:0;top:0;bottom:0;width:35%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);opacity:0}
+.pbar.tw.up u::after{animation:prun2 .65s .05s cubic-bezier(.3,0,.2,1)}@keyframes prun2{0%{opacity:1;transform:translateX(-100%)}85%{opacity:1}100%{opacity:0;transform:translateX(calc(var(--pw)*2.857%))}}
+.pbar.tw.up .ph{animation:phpop .4s .35s cubic-bezier(.34,1.8,.5,1)}
+.pbar.tw.hot u{background:linear-gradient(90deg,#ffb020 0%,#ff7a1a 45%,#ff4b2b 80%,#e8233a 100%)}
+.pbar.tw.hot u::before{content:"";position:absolute;left:0;top:0;bottom:0;width:45%;background:linear-gradient(90deg,transparent,rgba(255,235,150,.55),transparent);animation:pember2 2.4s linear infinite}@keyframes pember2{from{transform:translateX(-100%)}to{transform:translateX(calc(var(--pw)*2.222%))}}
+.pbar.tw.done u{background:linear-gradient(90deg,#9be15d,#58cc02 60%,#3fae00)}.pbar.tw.done u::before{display:none}
 /* finished: the whole bar turns green */
 .pbar.done i::before{display:none}
-.pbar.done i{background-image:linear-gradient(90deg,#9be15d,#58cc02 60%,#3fae00);background-size:100% 100%}
+.pbar.done:not(.tw) i{background-image:linear-gradient(90deg,#9be15d,#58cc02 60%,#3fae00);background-size:100% 100%}
 .fixv{display:flex;flex-direction:column;align-items:center;padding-top:9vh;gap:26px}
 .fixb{position:relative;max-width:300px;padding:18px 22px;border:2px solid #e5e5ea;border:2px solid light-dark(#e5e5ea,#3a3a3c);border-radius:20px;font-size:21px;font-weight:800;line-height:1.35;text-align:left;background:#fff;background:light-dark(#fff,#1c1c1e);animation:fixin .5s cubic-bezier(.34,1.5,.6,1) both}
 .fixb::after{content:"";position:absolute;left:50%;bottom:-11px;width:18px;height:18px;margin-left:-9px;background:inherit;border:2px solid #e5e5ea;border:2px solid light-dark(#e5e5ea,#3a3a3c);border-top:0;border-left:0;transform:rotate(45deg)}
@@ -1117,10 +1127,10 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var
 .bkin{animation:bkIn .22s ease-out}@keyframes bkIn{from{opacity:0;transform:translateX(-18px)}}.bkin.fw{animation-name:bkFw}@keyframes bkFw{from{opacity:0;transform:translateX(18px)}}
 .sbody.bkv .opt,.sbody.bkv .tile{cursor:default;pointer-events:none}.sbody.bkv .mcols .opt{opacity:1}
 @media(max-width:350px){.bkb{padding:5px 7px;font-size:0;gap:0}}@media (prefers-reduced-motion:reduce){.bkin{animation:none}}
-.qin{animation:qIn .3s cubic-bezier(.2,.8,.3,1)}@keyframes qIn{from{opacity:0;transform:translateX(28px)}}
-.qin .opts>.opt{animation:qUp .34s cubic-bezier(.2,.9,.3,1) backwards}.qin .opts>.opt:nth-child(1){animation-delay:.05s}.qin .opts>.opt:nth-child(2){animation-delay:.09s}.qin .opts>.opt:nth-child(3){animation-delay:.13s}.qin .opts>.opt:nth-child(4){animation-delay:.17s}@keyframes qUp{from{opacity:0;transform:translateY(14px)}}
-.qin .card>.bigzh{animation:enPop .4s .06s cubic-bezier(.3,1.3,.5,1) backwards}
-.opt.gone{transition:opacity .35s .25s,transform .35s .25s;opacity:.38}
+.qin{animation:qIn .2s cubic-bezier(.2,.8,.3,1)}@keyframes qIn{from{opacity:0;transform:translateX(20px)}}
+.qin .opts>.opt{animation:qUp .2s cubic-bezier(.2,.9,.3,1) backwards}.qin .opts>.opt:nth-child(2){animation-delay:.02s}.qin .opts>.opt:nth-child(3){animation-delay:.04s}.qin .opts>.opt:nth-child(4){animation-delay:.06s}@keyframes qUp{from{opacity:0;transform:translateY(10px)}}
+.qin .card>.bigzh{animation:enPop .25s .02s cubic-bezier(.3,1.3,.5,1) backwards}
+.opt.gone{transition:opacity .25s .1s,transform .25s .1s;opacity:.38}
 /* a finished step pops, then the next one wakes up */
 .un.jd .ub{animation:jdPop .6s cubic-bezier(.3,1.5,.5,1)!important}.un.jd .uck{animation:jdCk .5s .3s cubic-bezier(.3,1.9,.5,1) backwards}.un.jd::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:4px solid #58cc02;pointer-events:none;animation:jdRing .8s .35s ease-out both}
 @keyframes jdPop{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}@keyframes jdCk{from{transform:scale(0) rotate(-60deg)}}@keyframes jdRing{0%{opacity:0;transform:scale(.8)}25%{opacity:1}100%{opacity:0;transform:scale(1.55)}}
@@ -6148,7 +6158,7 @@ function kaOn(){if(!PCS||document.hidden)return 0;try{if(!TC||TC.state=='closed'
   return Math.max(0,550-(performance.now()-KA.t))}catch(e){return 0}}
 function vPlay(a){clearTimeout(vT);const d=kaOn();if(!(d>0))return a.play();return new Promise((r,j)=>{vT=setTimeout(()=>{const p=a.play();if(p&&p.then)p.then(r,j);else r()},d)})}
 ['pointerdown','keydown'].forEach(n=>document.addEventListener(n,()=>kaOn(),{passive:true}));document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(vT);kaOff()}});
-let AE1=null;function clipEl(b){clearTimeout(vT);if(!AE1){AE1=new Audio();AE1.preload='auto';AE1.setAttribute('playsinline','')}const a=AE1;CLN++;a.onended=null;if(!IOS)try{a.pause()}catch(e){}a.src='data:audio/mpeg;base64,'+b;return a}
+let AE1=null,AEP='';function clipEl(b){clearTimeout(vT);const rdy=AEP===b&&AE1;AEP='';if(!AE1){AE1=new Audio();AE1.preload='auto';AE1.setAttribute('playsinline','')}const a=AE1;CLN++;a.onended=null;if(!IOS)try{a.pause()}catch(e){}if(!rdy)a.src='data:audio/mpeg;base64,'+b;return a}
 /* the picture changes first, then the voice starts. Only the voice of the last quick tap plays. Starting a voice makes an iPhone wait, so it does not start while a finger is on a tile, and during quick taps it waits a moment for the next one */
 function later(f){if(document.hidden){f();return}let d=0;const go=()=>{if(!d){d=1;f()}};requestAnimationFrame(()=>setTimeout(go,0));setTimeout(go,120)}
 let AFN=0,AFT=0;function aft(f){const n=++AFN,g=AGEN,t=performance.now(),quick=t-AFT<450;AFT=t;if(!AE1||!AE1._ok||document.hidden){f();return}let k=0;const go=()=>{if(n!==AFN||g!==AGEN)return;if(TP.size&&k++<10){setTimeout(go,30);return}f()};if(quick)setTimeout(go,130);else later(go)}
@@ -6161,7 +6171,8 @@ function rdOf(t,full){const k=akey(t);if(k.length!=1||!AMB.includes(k)||!full)re
 const rbT=(t,full)=>{const r=ST.py&&rdOf(t,full);return r?`<ruby>${esc(akey(t))}<rt>${r}</rt></ruby>`:rb(t)};
 /* Chinese Intro words have their own recordings (I|word): one voice, one loudness, slow. The other books keep theirs */
 const iKey=t=>{const k='I|'+akey(t);return !/[|@]/.test(t)&&AUD[k]&&(S.book=='0'||!AUD[akey(t)]&&(say.w||!sayWait(t)))?k:''};
-function sayClip(t,rate,onend){const b=AUD[iKey(t)||(/[|@]/.test(t)&&AUD[t]?t:String(t).includes('|')?t:akey(t))];if(!b)return false;SGEN++;
+const sayKey=t=>iKey(t)||(/[|@]/.test(t)&&AUD[t]?t:String(t).includes('|')?t:akey(t));
+function sayClip(t,rate,onend){const b=AUD[sayKey(t)];if(!b)return false;SGEN++;
   try{if(hasTTS())speechSynthesis.cancel()}catch(e){}stopClip();
   AEL=clipEl(b);const r=rate||ST.rate||.9;AEL.playbackRate=r<.6?.8:Math.min(1.35,r*1.25);try{AEL.preservesPitch=true}catch(e){}
   if(onend)AEL.onended=onend;const pr=vPlay(AEL);if(pr&&pr.then){const a=AEL;pr.then(()=>{a._ok=1},()=>{})}return true}
@@ -6321,7 +6332,7 @@ document.addEventListener('click',ev=>{
   if(ev.target.closest&&ev.target.closest('.sbody .opt, .sbody .tile')){boing(document.querySelector('.speak svg.bao'),false)}
 },true);
 /* Live Bao: the Bao beside a question watches the pointer, reacts to answers and gets bored, sleepy and wakes up */
-const LB={el:null,q:null,f:'',base:null,hold:0,px:0,py:0,tx:0,ty:0,raf:0,last:Date.now(),seen:0,hov:'',sh:[],dx:0,IDLE:[9000,17000,27000]};
+const LB={el:null,q:null,f:'',base:null,hold:0,px:0,py:0,tx:0,ty:0,raf:0,rt:NaN,last:Date.now(),seen:0,hov:'',sh:[],dx:0,IDLE:[9000,17000,27000]};
 const lbQuiet=matchMedia('(prefers-reduced-motion: reduce)');
 function lbDraw(f){const el=LB.el;if(!el)return;const s=f?BAL[f]||f:LB.base;if(LB.f===f&&el.dataset.s===s)return;LB.f=f;bset(el,s);if(lbIsLive())BAO3D.state(s);lbGo()}
 /* the face that fits this moment. It never depends on whether a hovered or picked choice is right */
@@ -6334,7 +6345,7 @@ function lbPick(){if(!X||!LB.el)return '';if(X.fb&&LB.el.dataset.p)return LB.el.
 function lbHold(f,ms){if(!LB.el||X&&X.fb)return;LB.hf=f;LB.hold=Date.now()+ms;lbDraw(f);setTimeout(lbTick,ms+30)}
 function lbTick(){if(LB.el&&!LB.el.isConnected)LB.el=null;if(LB.el)lbDraw(lbPick())}
 setInterval(()=>{if(LB.el&&!document.hidden)lbTick()},500);
-function lbAttach(){{const f=sesEl.firstElementChild;document.body.classList.toggle('inx',!!f&&f.classList.contains('ses'))}
+function lbAttach(){{const f=sesEl.firstElementChild;const on=!!f&&f.classList.contains('ses'),c=document.body.classList;c.toggle('inx',on);if(!on){clearTimeout(LB.hd);LB.hd=0;c.remove('inh')}else if(!LB.hd)LB.hd=setTimeout(()=>{if(c.contains('inx'))c.add('inh')},600)}
   const el=X?sesEl.querySelector('.speak svg.bao')||sesEl.querySelector('.fbao svg.bao'):null;if(!el){LB.el=null;LB.q=null;return}if(el===LB.el)return;
   const q=X.q[X.i];if(q!==LB.q){LB.q=q;LB.last=Date.now();LB.hold=0;LB.hov=''}
   LB.el=el;LB.f=null;LB.base=el.dataset.s;
@@ -6343,8 +6354,8 @@ function lbAttach(){{const f=sesEl.firstElementChild;document.body.classList.tog
 new MutationObserver(lbAttach).observe(document.getElementById('ses'),{childList:true,subtree:false});
 /* eyes and a small lean towards the pointer */
 function lbPose(){const el=LB.el;if(!el)return;const k=LB.seen?1:0;if(lbIsLive())return BAO3D.look(k*LB.px/7,k*LB.py/5.5);const n=el.querySelector('.bln');if(n)n.style.transform=k?`rotate(${(LB.px*.8).toFixed(2)}deg)`:''}
-function lbGo(){if(!LB.raf)LB.raf=requestAnimationFrame(lbStep)}
-function lbStep(){LB.raf=0;if(!LB.el)return;const a=LB.tx-LB.px,b=LB.ty-LB.py;LB.px+=a*.2;LB.py+=b*.2;lbPose();if(Math.abs(a)+Math.abs(b)>.04)lbGo()}
+function lbGo(){if(!LB.raf){if(performance.now()-LB.rt>200)LB.rt=NaN;LB.raf=requestAnimationFrame(lbStep)}}
+function lbStep(n){const k=1-Math.pow(.8,Math.min(4,Math.max(.5,(n-LB.rt)/16.7||1)));LB.rt=n;LB.raf=0;if(!LB.el)return;const a=LB.tx-LB.px,b=LB.ty-LB.py;LB.px+=a*k;LB.py+=b*k;lbPose();if(Math.abs(a)+Math.abs(b)>.04)lbGo()}
 function lbLook(x,y){if(!LB.el||lbQuiet.matches)return;const r=LB.el.getBoundingClientRect(),dx=x-(r.left+r.width/2),dy=y-(r.top+r.height*.55),d=Math.hypot(dx,dy)||1,k=Math.min(1,d/110);
   LB.tx=dx/d*7*k;LB.ty=dy/d*5.5*k;LB.seen=1;lbGo()}
 function lbAwake(){const w=Date.now()-LB.last;LB.last=Date.now();if(!LB.el||X&&X.fb)return;if(w>LB.IDLE[2])lbHold('wake',900);else if(w>LB.IDLE[0])lbTick()}
@@ -6362,9 +6373,9 @@ document.addEventListener('mouseleave',()=>{LB.tx=LB.ty=0;LB.hov='';lbGo();lbTic
 const fx=document.getElementById('fx'),fctx=fx.getContext('2d');
 let CFG=0;function confetti(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const W_=fx.width=innerWidth*devicePixelRatio,H_=fx.height=innerHeight*devicePixelRatio;fx.style.width=innerWidth+'px';fx.style.height=innerHeight+'px';
-  const cols=['#f5a524','#1cb0f6','#ffc800','#ff4b4b','#ce82ff','#ffc800'],ps=[...Array(140)].map(()=>({x:W_/2+(Math.random()-.5)*W_*.3,y:H_*.42,vx:(Math.random()-.5)*26,vy:-Math.random()*30-10,s:(Math.random()*8+6)*devicePixelRatio,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[Math.floor(Math.random()*6)]}));
-  let n=0;const cg=++CFG;(function f(){fctx.clearRect(0,0,W_,H_);if(cg!==CFG)return;ps.forEach(p=>{p.vy+=1.1;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;fctx.save();fctx.translate(p.x,p.y);fctx.rotate(p.r);fctx.fillStyle=p.c;fctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);fctx.restore()});if(++n<150)requestAnimationFrame(f);else fctx.clearRect(0,0,W_,H_)})();
+  const D=Math.min(2,devicePixelRatio),q=D/devicePixelRatio,W_=fx.width=innerWidth*D,H_=fx.height=innerHeight*D;fx.style.width=innerWidth+'px';fx.style.height=innerHeight+'px';
+  const cols=['#f5a524','#1cb0f6','#ffc800','#ff4b4b','#ce82ff','#ffc800'],ps=[...Array(140)].map(()=>({x:W_/2+(Math.random()-.5)*W_*.3,y:H_*.42,vx:(Math.random()-.5)*26*q,vy:(-Math.random()*30-10)*q,s:(Math.random()*8+6)*D,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[Math.floor(Math.random()*6)]}));
+  let n=0,l=0;const cg=++CFG;requestAnimationFrame(function f(t){const k=l?Math.min(4,Math.max(0,(t-l)/16.7)):1,dx=Math.pow(.985,k);l=t;fctx.clearRect(0,0,W_,H_);if(cg!==CFG)return;ps.forEach(p=>{p.vx*=dx;p.x+=p.vx*k;p.y+=p.vy*k+.55*q*k*(k+1);p.vy+=1.1*q*k;p.r+=p.vr*k;fctx.save();fctx.translate(p.x,p.y);fctx.rotate(p.r);fctx.fillStyle=p.c;fctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);fctx.restore()});n+=k;if(n<150)requestAnimationFrame(f);else fctx.clearRect(0,0,W_,H_)});
 }
 
 function applyTheme(){try{const t=ST.theme||'auto';document.documentElement.style.colorScheme=t=='auto'?'light dark':t;const m=document.querySelector('meta[name=color-scheme]');if(m)m.content=t=='auto'?'light dark':t}catch(e){}}
@@ -6527,7 +6538,7 @@ window.__sl=!!ST.book&&ST.book!='3';setLesson(ST.book=='0'?(ST.cl0||201):(ST.boo
 const S={tab:'learn',sc:(ST.book=='3'?'3':'1'),gv:'path',conv:null,view:'course',book:ST.book||'1'};
 let X=null;
 /* auto update: if the site has a newer build, reload to it (not during a lesson or on the login screen) */
-const BUILD='d3eb3050';let VCt=0;
+const BUILD='d4ecf9b0';let VCt=0;
 function vcheck(){if(!/github\.io$/.test(location.hostname)||Date.now()-VCt<60000)return;VCt=Date.now();
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b==BUILD)return;
     let tried='';try{tried=sessionStorage.getItem('vcb')||''}catch(e){}if(tried==j.b)return;
@@ -6542,7 +6553,7 @@ function bubble(D,i,o){const l=D.l[i],r=l[0]==1;return `<div class="msg ${r?'r':
 /* role play is one flowing chat: the other person speaks, the choices stand right below, the right one becomes your line and the talk goes on */
 function lessonChat(d,role){const D=DIAL[d],Q=[];let from=0;D.l.forEach((l,i)=>{if(l[0]!=role)return;const last=i&&D.l[i-1][1],o=[...new Set(D.l.map(x=>x[1]))].filter(x=>x!=l[1]),far=o.filter(x=>x!=last),opts=shuf([l[1],...pick(far.length>2?far:o,3)]);Q.push({type:'mc',kind:'line',d,i,from,en:l[2],opts,ans:opts.indexOf(l[1])});from=i+1});if(from<D.l.length)Q.push({type:'chat',d,i:D.l.length-1,from});return Q}
 /* the lines of the other person, one after the other */
-function saySeq(e,to){const x0=X,i0=X.i;let k=e.from;const go=()=>{if(X!==x0||X.i!==i0||X.fb||k>to)return;const l=DIAL[e.d].l[k++];say(l[1],1,null,k<=to?()=>setTimeout(go,350):null,l[0])};sayLater(go,250)}
+function saySeq(e,to){const x0=X,i0=X.i;let k=e.from;const go=()=>{if(X!==x0||X.i!==i0||X.fb||k>to)return;const l=DIAL[e.d].l[k++];say(l[1],1,null,k<=to?()=>setTimeout(go,350):null,l[0])};sayLater(go,WT.h)}
 function lineTap(i){const e=X.q[X.i];if(X.fb||X.lw.includes(i))return;const ok=i==e.ans;hap(ok?'ok':'bad');
   if(!ok){X.lw.push(i);X.streak=0;SND.bad();return}
   X.tries++;if(!X.lw.length){X.correct++;X.first=(X.first||0)+1;X.streak++;ST.stat.bestCombo=Math.max(ST.stat.bestCombo,X.streak);ev('correct',1);ev('combo',X.streak)}
@@ -6558,15 +6569,19 @@ function convView(){const C=S.conv,D=DIAL[C.d];
   if(C.pick)return `<div class="ses"><div class="wrap sh"><button class="x" data-act="cpick" aria-label="Back">${IC.cross}</button><span class="grow"></span></div><div class="sbody"><div class="wrap center"><p class="qh">Who do you want to be?</p><div class="who">${[0,1].map(k=>`<button class="b3" data-act="crole" data-v="${k}"><span class="av" style="background:${D.c[k]}">${D.n[k][0]}</span>${D.py[k]}</button>`).join('')}</div><p class="muted" style="margin-top:18px">The app speaks the other person. On your turn, choose your line and say it out loud.</p></div></div></div>`;
   return `<div class="ses"><div class="wrap sh"><button class="x" data-act="cclose" aria-label="Close">${IC.cross}</button><div class="pbar"><i style="width:${Math.max(3,100*((C.max==null?-1:C.max)+1)/D.l.length)}%"></i></div><span class="cnt2">${(C.max==null?-1:C.max)+1}/${D.l.length}</span>${timerPill()}${gearBtn()}</div><div class="sbody"><div class="wrap">${D.l.map((l,i)=>bubble(D,i,{en:ST.en,hl:C.cur===i})).join('')}<p class="muted center" style="margin-top:16px">Tap the speaker to hear a line.</p></div></div><div class="foot"><div class="wrap" style="display:flex;gap:10px"><button class="go blue" data-act="cplay">${C.playing?'Stop':'Play all'}</button><button class="go" data-act="cpick">Role-play</button></div></div></div>`}
 function startSession(q,title,nodeId){try{speechSynthesis.cancel()}catch(e){}stopClip();if(S.conv){S.conv.playing=false;S.conv.cur=null}X={anim:1,q:sLimit(q.map(e=>({...e}))),i:0,sel:null,fb:null,correct:0,tries:0,nodeId,title,m:null,tiles:[],streak:0};enter();renderSes()}
+/* the waits of a lesson, in milliseconds: v = before the new word is said, h = before a sentence, ok / bad = after an answer, so the voice comes when the sound of the answer is over, bao = how long he holds still while a new page moves in */
+const WT={v:100,h:150,ok:450,bad:550,bao:380};
+/* the recording goes into the player right after the new picture, so it starts sooner when its time comes */
+function prime(t){const x0=X,i0=X&&X.i,g=AGEN;if(!IOS)return;later(()=>{if(X!==x0||!X||X.i!==i0||g!==AGEN)return;const b=AUD[sayKey(t)];if(b&&!(AEL&&!AEL.paused&&!AEL.ended)){clipEl(b);AEP=b}})}
 /* play only if the learner is still on the same question */
 function sayLater(f,ms){const x0=X,i0=X&&X.i,g=AGEN;setTimeout(()=>{if(X===x0&&X&&X.i===i0&&AGEN===g)f()},ms)}
 function enter(){
   const e=X.q[X.i];X.sel=null;X.fb=null;X.tiles=[];X.chance=0;X.mark=null;X.keep=null;X.out=null;X.hintT=-1;X.hb=null;X.gn=0;X.gu=[];X.gm=0;X.gw='';X.gb=null;if(!e)return;
   if(e.type=='build'&&e.pre)for(let k=0;k<e.pre;k++){const i=e.tiles.findIndex((t,i)=>t==e.tk[k]&&!X.tiles.includes(i));if(i>=0)X.tiles.push(i)}
   if(e.type=='match')X.m={L:shuf(e.ws.map(w=>w.id)),R:shuf(e.ws.map(w=>w.id)),sl:null,sr:null,done:[],dr:[],bad:null};
-  if(e.type=='intro'||e.type=='tone'||(e.type=='mc'&&(e.kind=='listen'||e.kind=='pic'||e.kind=='tl')))sayLater(()=>say(hk(e.w),1),250);
+  if(e.type=='intro'||e.type=='tone'||(e.type=='mc'&&(e.kind=='listen'||e.kind=='pic'||e.kind=='tl'))){prime(hk(e.w));sayLater(()=>say(hk(e.w),1),WT.v)}
   X.lw=[];if(e.type=='chat')saySeq(e,e.i);if(e.kind=='line')saySeq(e,e.i-1);
-  if(e.kind=='hear')sayLater(()=>say(e.s,1),300);if(e.type=='build'&&e.ear)sayLater(()=>say(e.full,1),300);
+  if(e.kind=='hear'){prime(e.s);sayLater(()=>say(e.s,1),WT.h)}if(e.type=='build'&&e.ear){prime(e.full);sayLater(()=>say(e.full,1),WT.h)}
   X.flip=false;rsSave();
 }
 /* Sentence coach: explains a wrong sentence, rebuilds it step by step, makes it easier when it comes back, and remembers it */
@@ -6643,7 +6658,7 @@ function cxGuide(e){const T=e.tk,n=X.gn||0,end=n>=T.length,nx=T[n],gi=!end&&X.gm
   const msg=end?'Now you have it. Listen once more.':X.gm>=2?`It is ${cxB(nx)}. Tap the glowing word.${r?' '+esc(r):''}`:X.gm==1?`Not ${cxB(X.gw)} yet. ${g?`The next word means “${esc(g)}”.`:r?esc(r):`The next word starts with ${cxB(nx[0])}.`}`:n?'Good. What comes next?':'Tap the first word. I will help you.';
   return `<p class="qh">Let’s fix it together</p><div class="speak">${bao('happy')}<div class="bb">${esc(e.en)}</div></div><div class="gsl zh">${T.map((t,i)=>i<n?`<span class="on">${rb(t)}</span>`:`<span class="${i==n?'cur':''}" style="width:${t.length*22+16}px"></span>`).join('')}</div><p class="gmsg ${X.gm?'no':''}">${msg}</p><div class="bank">${e.tiles.map((t,i)=>`<button class="tile b3 ${X.gu.includes(i)?'used':''} ${gi==i?'hintT':''} ${X.gb===i?'r':''}" data-act="gtile" data-i="${i}">${rbT(t,e.full)}</button>`).join('')}</div>`}
 function cxTap(i){const e=X.q[X.i];if(e.type!='guide'||X.gu.includes(i)||X.gn>=e.tk.length)return;X.gb=null;
-  if(e.tiles[i]==e.tk[X.gn]){X.gu.push(i);X.gn++;X.gm=0;if(X.gn>=e.tk.length){SND.ok();hap('ok');sayLater(()=>say(e.full,1),600)}else{SND.tap();aft(()=>sayTile(e.tiles[i],e.full))}}
+  if(e.tiles[i]==e.tk[X.gn]){X.gu.push(i);X.gn++;X.gm=0;if(X.gn>=e.tk.length){SND.ok();hap('ok');sayLater(()=>say(e.full,1),WT.ok)}else{SND.tap();aft(()=>sayTile(e.tiles[i],e.full))}}
   else{X.gm++;X.gw=e.tiles[i];X.gb=i;SND.pop();hap('bad')}}
 function check(){
   const e=X.q[X.i];let ok=false,right='';
@@ -6658,7 +6673,7 @@ function check(){
   save();
   ok?SND.ok():SND.bad();hap(ok?'ok':'bad');X.fb={ok,right,e,u:e.type=='build'?X.tiles.map(i=>e.tiles[i]):null};
   const spk=e.say?e.say:e.type=='build'?e.full:(e.type=='mc'&&e.w&&e.kind!='listen'?hk(e.w):null);
-  if(spk&&!isMock())sayLater(()=>say(spk,1),700);
+  if(spk&&!isMock()){prime(spk);sayLater(()=>say(spk,1),ok?WT.ok:WT.bad)}
 }
 /* Bao cheers between questions for 3, 5, 8, 10 (then every 5) in a row */
 const CHEER_N={3:'3 in a row! You’re on a roll!',5:'5 in a row! Amazing!',8:'8 in a row! You really know this!',10:'10 in a row! You’re unstoppable!'};
@@ -6667,7 +6682,7 @@ function cheerShow(t){X.cheerNow=t;try{fire('cheer')}catch(e){}setTimeout(()=>{t
    He lives in his own thread (a worker): building him takes a phone many seconds, and there it can never hold up a tap, a voice or a new page. Until he is ready, or on a phone that cannot draw in a worker, the normal pictures of Bao are shown */
 let B3=0,B3n=0;window.BAO3D=null; /* B3: 0 not started, 1 getting ready, 2 ready, 3 pictures only, 9 wait for the next lesson */
 const B3W=!!(window.Worker&&window.OffscreenCanvas&&HTMLCanvasElement.prototype.transferControlToOffscreen);
-function b3new(){const w=new Worker('bao3d.js?h=d5564407'),c=document.createElement('canvas');c.setAttribute('aria-hidden','true');let id=0,cb=null,on=0,md='',ok,no,rdy=0;
+function b3new(){const w=new Worker('bao3d.js?h=7b52f3b0'),c=document.createElement('canvas');c.setAttribute('aria-hidden','true');let id=0,cb=null,on=0,md='',ok,no,rdy=0;
   const P=new Promise((a,b)=>{ok=a;no=b}),end=()=>{w.onmessage=w.onerror=null;w.terminate();c.remove();if(window.BAO3D===B)window.BAO3D=null;if(rdy)document.dispatchEvent(new Event('baolost'));else no()},
     /* put the canvas in its place. Coming from something else it shows when its first new picture is there; from question to question he just goes on */
     put=(el,cls,m,f)=>{on=1;if(md!=cls){md=c.className=cls;c.style.visibility='hidden';c.style.animation='none'}el.appendChild(c);cb=()=>{c.style.visibility=c.style.animation='';if(f)f()};w.postMessage(Object.assign(m,{id:++id}))},
@@ -6677,7 +6692,7 @@ function b3new(){const w=new Worker('bao3d.js?h=d5564407'),c=document.createElem
   document.addEventListener('visibilitychange',()=>{if(window.BAO3D===B)w.postMessage({hid:document.hidden})});
   const B={shows:['pop','drum','sky'],prep(){try{const o=c.transferControlToOffscreen();w.postMessage({cv:o,dpr:window.devicePixelRatio||1,k:outfitNow()},[o])}catch(e){end()}return P},
     tap(){if(!rdy)w.postMessage({tap:1})},state(s){w.postMessage({state:s})},look(x,y){w.postMessage({look:[x,y]})},
-    live(el,W,H,s,k,f){c.style.aspectRatio='';put(el,'blive',{live:{w:W,h:H},s,k},f)},
+    live(el,W,H,rest,s,k,f){c.style.aspectRatio='';put(el,'blive',{live:{w:W,h:H,rest},s,k},f)},
     play(el,v,k){md='';c.style.aspectRatio='1/1.02';put(el,'bao3d',{play:v,k,w:Math.max(200,el.clientWidth)})},into(el){el.appendChild(c)}};
   return B}
 document.addEventListener('pointerdown',()=>{if(B3==1&&window.BAO3D)BAO3D.tap()},{passive:true,capture:true}); /* while he is being built, every tap goes first */
@@ -6690,7 +6705,7 @@ let B3off=0;try{const q=JSON.parse(localStorage.getItem('b3slow')||'0');if(q&&q.
 document.addEventListener('baoslow',()=>{B3off=1;lbOff();try{const q=JSON.parse(localStorage.getItem('b3slow')||'0')||{},d=today();localStorage.setItem('b3slow',JSON.stringify({d,n:(q.d==d?q.n:0)+1}))}catch(e){}});
 /* an iPhone drops the 3D picture while you use another app: build it again quietly, not during your next tap */
 document.addEventListener('baolost',()=>{lbOff();{const f=sesEl.querySelector('.funw');if(f&&X){X.show3=0;f.outerHTML=`<div class="fixm">${bao('cheer','hop p-love',0,'joy3')}</div>`}}if(B3==2){B3=9;if(X)load3()}});
-function lbLive(){const el=LB.el;if(B3!=2||B3off||lbQuiet.matches||!el||!el.isConnected||X&&X.cheerNow)return;try{let w=el.parentNode;if(!w.classList.contains('blw')){const n=document.createElement('span');n.className='blw';w.insertBefore(n,el);n.appendChild(el);w=n}const c=getComputedStyle(el),W=Math.round((parseFloat(c.width)||120)*1.06),H=Math.round(W*112/120);BAO3D.live(w,W,H,el.dataset.s,outfitNow(),()=>{if(LB.el!==el||!el.isConnected)return;w.classList.add('on');BAO3D.state(el.dataset.s);lbPose()})}catch(e){B3off=1;lbOff()}}
+function lbLive(){const el=LB.el;if(B3!=2||B3off||lbQuiet.matches||!el||!el.isConnected||X&&X.cheerNow)return;try{let w=el.parentNode;if(!w.classList.contains('blw')){const n=document.createElement('span');n.className='blw';w.insertBefore(n,el);n.appendChild(el);w=n}const c=getComputedStyle(el),W=Math.round((parseFloat(c.width)||120)*1.06),H=Math.round(W*112/120);BAO3D.live(w,W,H,Math.max(120,WT.bao-(performance.now()-PGT)),el.dataset.s,outfitNow(),()=>{if(LB.el!==el||!el.isConnected)return;w.classList.add('on');BAO3D.state(el.dataset.s);lbPose()})}catch(e){B3off=1;lbOff()}}
 const lbIsLive=()=>B3==2&&!B3off&&LB.el&&LB.el.parentNode.classList.contains('on');
 
 /* a new page takes no tap in its first 0.3 seconds, so a quick second tap cannot skip it. The moment of the tap itself counts, also when a slow phone handles it late */
@@ -6988,11 +7003,11 @@ function renderSes(){
   if(PB.x!==X){PB.x=X;PB.w=0;PB.k=''}
   const pbOk=X.fb&&X.fb.ok,pbW=(()=>{const tot=Math.max(1,X.q.length),done=Math.min(tot,X.i+(X.fb&&!X.cheerNow?1:0)); /* on the cheer page X.i is already the next question */return X.pbw=Math.max(X.pbw||0,PB.x===X?PB.w:0,100*done/tot)})()/* never moves back: a retry added after a wrong answer must not shrink the bar */,pbK=X.i+'|'+(X.fb?(pbOk?1:0):'-'),pbNew=pbK!==PB.k,pbFrom=PB.w;
   const pbC=[X.streak>=5?'hot':'',pbW>=100?'done':'',pbNew&&pbW>pbFrom?'up':'',pbNew&&X.fb&&!pbOk?'bad':''].join(' ');PB.k=pbK;PB.w=pbW;
-  const pbS=w=>`width:${Math.max(3,w)}%;--gs:${(10000/Math.max(3,w)).toFixed(1)}%`;
+  const pbS=w=>`--pw:${Math.max(3.5,w).toFixed(2)}`;
   requestAnimationFrame(()=>{const i=sesEl.querySelector('.pbar i');if(i&&pbFrom!==pbW)i.setAttribute('style',pbS(pbW))});
   wpySet(X.cheerNow?null:X.q[X.i]);
   const nq=X.i>0&&!(SEEN.x===X&&SEEN.k===[X.i,!!X.cheerNow].join());if(!(SEEN.x===X&&SEEN.k===[X.i,!!X.cheerNow].join()))pgNow();seenOld();
-  sesEl.innerHTML=`<div class="ses${en}"><div class="wrap sh"><button class="x" data-act="quit" aria-label="Quit">${IC.cross}</button><div class="pbar ${pbC}"><i style="${pbS(pbFrom===pbW?pbW:pbFrom)}"><b class="ph"></b></i></div>${bkBtn()}<span class="cnt2">${cntTx(X.i)}</span>${X.streak>=5?`<span class="combo">×2</span>`:''}${timerPill()}${gearBtn()}</div><div class="sbody"><div class="wrap${nq?' qin':''}">${X.cheerNow?`<div class="fixv cheerv" data-act="cheergo"><div class="fixb">${esc(X.cheerNow)}</div>${X.show3?'<div class="funw"></div>':`<div class="fixm">${bao('cheer','hop p-love',0,'joy3')}</div>`}</div>`:X.q[X.i]&&X.q[X.i].retry?`<div class="pmk"><span>↻</span>Previous mistake</div>`:''}${X.cheerNow?'':exView(X.q[X.i])}</div></div>${X.cheerNow?`<div class="foot"><div class="wrap"><button class="go" data-act="cheergo">Continue</button></div></div>`:footer()}</div>`;WPY=null;
+  sesEl.innerHTML=`<div class="ses${en}"><div class="wrap sh"><button class="x" data-act="quit" aria-label="Quit">${IC.cross}</button><div class="pbar tw ${pbC}"><i style="${pbS(pbFrom===pbW?pbW:pbFrom)}"><u></u><b class="ph"></b></i></div>${bkBtn()}<span class="cnt2">${cntTx(X.i)}</span>${X.streak>=5?`<span class="combo">×2</span>`:''}${timerPill()}${gearBtn()}</div><div class="sbody"><div class="wrap${nq?' qin':''}">${X.cheerNow?`<div class="fixv cheerv" data-act="cheergo"><div class="fixb">${esc(X.cheerNow)}</div>${X.show3?'<div class="funw"></div>':`<div class="fixm">${bao('cheer','hop p-love',0,'joy3')}</div>`}</div>`:X.q[X.i]&&X.q[X.i].retry?`<div class="pmk"><span>↻</span>Previous mistake</div>`:''}${X.cheerNow?'':exView(X.q[X.i])}</div></div>${X.cheerNow?`<div class="foot"><div class="wrap"><button class="go" data-act="cheergo">Continue</button></div></div>`:footer()}</div>`;WPY=null;
   seenNew();if(X.fb)fbStay();if(X.cheerNow&&X.show3)show3();load3();
   if(S.txt){const q=X.q.find(q=>q.type=='read'&&STORY[q.k].text);if(q){const d=document.createElement('div');d.innerHTML=`<div class="dim" data-act="txtx" style="z-index:44"></div><div class="sheet txts"><div class="grab"></div><h3>${esc(STORY[q.k].t.split(': ')[1]||'Text')}</h3><div class="reading${ST.py?' rpy':''}">${rdBody(q.k)}</div><button class="go" data-act="txtx">Back to the question</button></div>`;sesEl.appendChild(d)}else S.txt=0}
 }
