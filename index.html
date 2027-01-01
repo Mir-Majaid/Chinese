@@ -6353,8 +6353,7 @@ document.addEventListener('pointermove',ev=>{if(!LB.el)return;lbAwake();lbLook(e
   const h=lbOver(ev.target);if(h!==LB.hov){LB.hov=h;lbTick()}
   const n=Date.now(),s=Math.sign(ev.movementX||0);if(s&&Math.abs(ev.movementX)>6&&s!==LB.dx){LB.dx=s;LB.sh.push(n);LB.sh=LB.sh.filter(t=>n-t<900);if(LB.sh.length>=7){LB.sh=[];lbHold('dizzy',1700)}}
 },{passive:true});
-document.addEventListener('click',()=>{if(LB.el&&lbIsLive())BAO3D.hold(320)},true);
-document.addEventListener('pointerdown',ev=>{if(!LB.el)return;if(lbIsLive())BAO3D.hold(300); /* a tap comes first, Bao draws on a moment later */lbAwake();lbLook(ev.clientX,ev.clientY);const t=ev.target;
+document.addEventListener('pointerdown',ev=>{if(!LB.el)return;lbAwake();lbLook(ev.clientX,ev.clientY);const t=ev.target;
   if(t.closest&&t.closest('.speak svg.bao'))lbHold('giggle',1100);else if(t.closest&&t.closest('.sbody .opt,.sbody .tile'))setTimeout(()=>lbHold('nod',900),0);
   if(ev.pointerType!='mouse'){clearTimeout(LB.bk);LB.bk=setTimeout(()=>{LB.tx=LB.ty=0;lbGo();setTimeout(()=>{LB.seen=0;lbPose()},500)},1800)}},{passive:true});
 document.addEventListener('keydown',()=>{if(LB.el)lbAwake()});
@@ -6528,7 +6527,7 @@ window.__sl=!!ST.book&&ST.book!='3';setLesson(ST.book=='0'?(ST.cl0||201):(ST.boo
 const S={tab:'learn',sc:(ST.book=='3'?'3':'1'),gv:'path',conv:null,view:'course',book:ST.book||'1'};
 let X=null;
 /* auto update: if the site has a newer build, reload to it (not during a lesson or on the login screen) */
-const BUILD='b265df17';let VCt=0;
+const BUILD='b3eb3050';let VCt=0;
 function vcheck(){if(!/github\.io$/.test(location.hostname)||Date.now()-VCt<60000)return;VCt=Date.now();
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b==BUILD)return;
     let tried='';try{tried=sessionStorage.getItem('vcb')||''}catch(e){}if(tried==j.b)return;
@@ -6664,17 +6663,34 @@ function check(){
 /* Bao cheers between questions for 3, 5, 8, 10 (then every 5) in a row */
 const CHEER_N={3:'3 in a row! You’re on a roll!',5:'5 in a row! Amazing!',8:'8 in a row! You really know this!',10:'10 in a row! You’re unstoppable!'};
 function cheerShow(t){X.cheerNow=t;try{fire('cheer')}catch(e){}setTimeout(()=>{try{confetti()}catch(e){}},150);X.show3=B3==2&&!lbQuiet.matches;X.shown=0}
-/* the live 3D Bao (bao3d.js, made with three.js) sits beside the question; a run of right answers gives him a show, another one each time. Loaded quietly when a lesson starts */
-/* getting him ready takes a moment, so it waits until nobody taps and no voice plays */
-function b3prep(k){k=+k||0;if(!X){B3=9;return}if(k<24&&(performance.now()-TAPT<800||AEL&&!AEL.paused&&!AEL.ended))return void setTimeout(b3prep,250,k+1);try{BAO3D.prep().then(()=>{B3=2;lbLive()},()=>{B3=3})}catch(e){B3=3}}
-let B3=0;function load3(){if(B3==9){B3=1;setTimeout(b3prep,900);return}if(B3||B3off)return;B3=1;const s=document.createElement('script');s.src='bao3d.js?h=c4563707';s.async=true;s.onload=()=>setTimeout(b3prep,900);s.onerror=()=>{B3=3;setTimeout(()=>{B3=0},30000);s.remove()};document.head.appendChild(s)}
+/* the live 3D Bao (bao3d.js, made with three.js) sits beside the question; a run of right answers gives him a show, another one each time. Made ready quietly when a lesson starts.
+   He lives in his own thread (a worker): building him takes a phone many seconds, and there it can never hold up a tap, a voice or a new page. Until he is ready, or on a phone that cannot draw in a worker, the normal pictures of Bao are shown */
+let B3=0,B3n=0;window.BAO3D=null; /* B3: 0 not started, 1 getting ready, 2 ready, 3 pictures only, 9 wait for the next lesson */
+const B3W=!!(window.Worker&&window.OffscreenCanvas&&HTMLCanvasElement.prototype.transferControlToOffscreen);
+function b3new(){const w=new Worker('bao3d.js?h=d5564407'),c=document.createElement('canvas');c.setAttribute('aria-hidden','true');let id=0,cb=null,on=0,md='',ok,no,rdy=0;
+  const P=new Promise((a,b)=>{ok=a;no=b}),end=()=>{w.onmessage=w.onerror=null;w.terminate();c.remove();if(window.BAO3D===B)window.BAO3D=null;if(rdy)document.dispatchEvent(new Event('baolost'));else no()},
+    /* put the canvas in its place. Coming from something else it shows when its first new picture is there; from question to question he just goes on */
+    put=(el,cls,m,f)=>{on=1;if(md!=cls){md=c.className=cls;c.style.visibility='hidden';c.style.animation='none'}el.appendChild(c);cb=()=>{c.style.visibility=c.style.animation='';if(f)f()};w.postMessage(Object.assign(m,{id:++id}))},
+    off=()=>{if(on&&!c.isConnected){on=0;cb=null;id++;w.postMessage({stop:1})}};
+  w.onmessage=e=>{const m=e.data;if(m=='ready'){rdy=1;ok()}else if(m=='slow')document.dispatchEvent(new Event('baoslow'));else if(m=='lost')end();else if(m.go===id&&cb&&c.isConnected){const f=cb;cb=null;f()}};w.onerror=end;
+  new MutationObserver(()=>setTimeout(off,60)).observe(sesEl,{childList:true});
+  document.addEventListener('visibilitychange',()=>{if(window.BAO3D===B)w.postMessage({hid:document.hidden})});
+  const B={shows:['pop','drum','sky'],prep(){try{const o=c.transferControlToOffscreen();w.postMessage({cv:o,dpr:window.devicePixelRatio||1,k:outfitNow()},[o])}catch(e){end()}return P},
+    tap(){if(!rdy)w.postMessage({tap:1})},state(s){w.postMessage({state:s})},look(x,y){w.postMessage({look:[x,y]})},
+    live(el,W,H,s,k,f){c.style.aspectRatio='';put(el,'blive',{live:{w:W,h:H},s,k},f)},
+    play(el,v,k){md='';c.style.aspectRatio='1/1.02';put(el,'bao3d',{play:v,k,w:Math.max(200,el.clientWidth)})},into(el){el.appendChild(c)}};
+  return B}
+document.addEventListener('pointerdown',()=>{if(B3==1&&window.BAO3D)BAO3D.tap()},{passive:true,capture:true}); /* while he is being built, every tap goes first */
+/* his start waits until nobody taps and no voice plays */
+function b3prep(k){k=+k||0;if(!X){B3=9;return}if(k<24&&(performance.now()-TAPT<800||AEL&&!AEL.paused&&!AEL.ended))return void setTimeout(b3prep,250,k+1);try{B3n++;window.BAO3D=b3new();BAO3D.prep().then(()=>{B3=2;lbLive()},()=>{B3=3;setTimeout(()=>{if(B3==3)B3=0},30000)})}catch(e){B3=3}}
+function load3(){if(B3&&B3!=9||B3off)return;if(!B3W||B3n>4){B3=3;return}B3=1;setTimeout(b3prep,900)}
 function show3(){const el=sesEl.querySelector('.funw');if(!el)return;try{if(X.shown)return void BAO3D.into(el);X.shown=1;let n=0;try{n=+localStorage.getItem('baoShow')||0;localStorage.setItem('baoShow',n+1)}catch(e){n=X.streak}BAO3D.play(el,BAO3D.shows[n%3],outfitNow())}catch(e){B3=3;X.show3=0;el.outerHTML=`<div class="fixm">${bao('cheer','hop p-love',0,'joy3')}</div>`}}
 /* a phone that is too slow, or lost the 3D picture, shows the normal pictures */
 let B3off=0;try{const q=JSON.parse(localStorage.getItem('b3slow')||'0');if(q&&q.d==today()&&q.n>1)B3off=1}catch(e){}const lbOff=()=>document.querySelectorAll('.blw.on').forEach(w=>w.classList.remove('on'));
 document.addEventListener('baoslow',()=>{B3off=1;lbOff();try{const q=JSON.parse(localStorage.getItem('b3slow')||'0')||{},d=today();localStorage.setItem('b3slow',JSON.stringify({d,n:(q.d==d?q.n:0)+1}))}catch(e){}});
 /* an iPhone drops the 3D picture while you use another app: build it again quietly, not during your next tap */
-document.addEventListener('baolost',()=>{lbOff();if(B3==2){B3=9;if(X)load3()}});
-function lbLive(){const el=LB.el;if(B3!=2||B3off||lbQuiet.matches||!el||!el.isConnected||X&&X.cheerNow)return;try{let w=el.parentNode;if(!w.classList.contains('blw')){const n=document.createElement('span');n.className='blw';w.insertBefore(n,el);n.appendChild(el);w=n}const c=getComputedStyle(el),W=Math.round((parseFloat(c.width)||120)*1.06),H=Math.round(W*112/120);BAO3D.live(w,W,H,el.dataset.s,outfitNow());w.classList.add('on')}catch(e){B3off=1;lbOff()}}
+document.addEventListener('baolost',()=>{lbOff();{const f=sesEl.querySelector('.funw');if(f&&X){X.show3=0;f.outerHTML=`<div class="fixm">${bao('cheer','hop p-love',0,'joy3')}</div>`}}if(B3==2){B3=9;if(X)load3()}});
+function lbLive(){const el=LB.el;if(B3!=2||B3off||lbQuiet.matches||!el||!el.isConnected||X&&X.cheerNow)return;try{let w=el.parentNode;if(!w.classList.contains('blw')){const n=document.createElement('span');n.className='blw';w.insertBefore(n,el);n.appendChild(el);w=n}const c=getComputedStyle(el),W=Math.round((parseFloat(c.width)||120)*1.06),H=Math.round(W*112/120);BAO3D.live(w,W,H,el.dataset.s,outfitNow(),()=>{if(LB.el!==el||!el.isConnected)return;w.classList.add('on');BAO3D.state(el.dataset.s);lbPose()})}catch(e){B3off=1;lbOff()}}
 const lbIsLive=()=>B3==2&&!B3off&&LB.el&&LB.el.parentNode.classList.contains('on');
 
 /* a new page takes no tap in its first 0.3 seconds, so a quick second tap cannot skip it. The moment of the tap itself counts, also when a slow phone handles it late */

@@ -7,11 +7,13 @@ const E={io:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,o:t=>1-Math.pow(1-t,3),i:t=>t
 function K(t,k){if(t<=k[0][0])return k[0][1];for(let i=1;i<k.length;i++)if(t<k[i][0]){const a=k[i-1],b=k[i];return mix(a[1],b[1],E[b[2]||'s']((t-a[0])/(b[0]-a[0])))}return k[k.length-1][1]}
 const SC=.74;
 class Show{
-  constructor(){
-    const r=this.r=renderer(Math.min(2.5,Math.max(2,window.devicePixelRatio||1)));this.cv=r.domElement;this.cv.className='bao3d';this.cv.setAttribute('aria-hidden','true');this.cv.addEventListener('webglcontextlost',()=>{this.stop();this.cv.remove();if(one===this)one=null;document.dispatchEvent(new Event('baolost'))});
-    const S=this.scene=new Scene();lights(r,S);this.cam=new PerspectiveCamera(24,1,.1,80);
-    this.root=new Group();S.add(this.root);this.jmp=new Group();this.root.add(this.jmp);this.spin=new Group();this.jmp.add(this.spin);const b=this.b=new Model();b.g.position.y=-.86;this.spin.add(b.g);this.root.scale.setScalar(SC);
-    this.steamer();this.drum();this.sky();
+  /* cv = the canvas of a page, drawn from a worker. Without it he makes his own canvas: only for making the pictures */
+  constructor(cv){for(const _ of this.build(cv));}
+  *build(cv){
+    const r=this.r=renderer(Math.min(2.5,Math.max(2,window.devicePixelRatio||1)),cv);this.cv=r.domElement;this.wk=!!cv;if(!cv){this.cv.className='bao3d';this.cv.setAttribute('aria-hidden','true')}this.cv.addEventListener('webglcontextlost',()=>{this.stop();if(!cv)this.cv.remove();if(one===this)one=null;document.dispatchEvent(new Event('baolost'))});
+    const S=this.scene=new Scene();lights(r,S);this.cam=new PerspectiveCamera(24,1,.1,80);yield;
+    this.root=new Group();S.add(this.root);this.jmp=new Group();this.root.add(this.jmp);this.spin=new Group();this.jmp.add(this.spin);const b=this.b=new Model();b.g.position.y=-.86;this.spin.add(b.g);this.root.scale.setScalar(SC);yield;
+    this.steamer();yield;this.drum();yield;this.sky();yield;
     this.shM=new MeshBasicMaterial({map:radial([[0,'rgba(60,42,24,.5)'],[.35,'rgba(60,42,24,.28)'],[.7,'rgba(60,42,24,.07)'],[1,'rgba(60,42,24,0)']],256),transparent:true,depthWrite:false});
     this.sh=[0,1].map(()=>{const m=new Mesh(new PlaneGeometry(2.5,2.1),this.shM.clone());m.rotation.x=-PI/2;m.position.y=.004;S.add(m);return m});
     const pt=radial([[0,'rgba(255,255,255,.9)'],[.45,'rgba(248,250,252,.5)'],[.8,'rgba(236,242,248,.1)'],[1,'rgba(230,238,246,0)']]),pd=radial([[0,'rgba(196,184,170,.75)'],[.45,'rgba(200,188,174,.4)'],[1,'rgba(205,195,182,0)']]);
@@ -67,7 +69,7 @@ class Show{
   liveCam(){const c=this.cam;c.fov=17;c.position.set(0,2.35,9.75);c.lookAt(0,1.24,0);c.updateProjectionMatrix()}
   live(on,host,state,outfit){this.stop();this.cv.className='blive';if(host&&this.cv.parentNode!==host)host.appendChild(this.cv);this.outfit(outfit);if(this.mode!='live'){this.mode='live';this.b.shape(1);this.reset('none');this.root.scale.setScalar(1);this.st.visible=this.lid.visible=this.dr.visible=this.sk.visible=this.glow.visible=false;this.sh[1].visible=false;this.P=null}
     this.size(on.w,on.h);this.liveCam();this.want(state);/* 30 pictures a second are enough for a small Bao, 9 while he sleeps; a phone that cannot follow gets the normal pictures */
-    let last=performance.now(),lr=0,fr=0,slow=0;this.step(0);this.hd=last+120;const go=n=>{if(!this.cv.isConnected||this.mode!='live'){this.raf=0;return}this.raf=requestAnimationFrame(go);if(document.hidden)return;const rg=lr?n-lr:0;lr=n;const gap=n-last;if(gap<(this.state=='sleep'?110:30)||n<(this.hd||0))return;last=n;const a=performance.now();this.step(Math.min(.05,Math.max(0,gap)/1000));if(rg&&rg<900&&!window.__keep){fr++;if(rg>52||performance.now()-a>14)slow++;if(fr>=36){if(slow>18){this.stop();document.dispatchEvent(new Event('baoslow'));return}fr=slow=0}}};this.raf=requestAnimationFrame(go)}
+    let last=performance.now(),lr=0,fr=0,slow=0;this.step(0);this.hd=last+120;const go=n=>{if(!this.wk&&!this.cv.isConnected||this.mode!='live'){this.raf=0;return}this.raf=requestAnimationFrame(go);if(document.hidden)return;const rg=lr?n-lr:0;lr=n;const gap=n-last;if(gap<(this.state=='sleep'?110:30)||n<(this.hd||0))return;last=n;const a=performance.now();this.step(Math.min(.05,Math.max(0,gap)/1000));if(rg&&rg<900&&!window.__keep){fr++;if(rg>52||performance.now()-a>14)slow++;if(fr>=36){if(slow>18){this.stop();document.dispatchEvent(new Event('baoslow'));return}fr=slow=0}}};this.raf=requestAnimationFrame(go)}
   want(s){if(this.state!==s){this.state=s;this.ts=0}}
   look(x,y){this.gx=x;this.gy=y}
   step(dt,dry){this.t+=dt;this.ts=(this.ts||0)+dt;this.lx=this.lx||0;this.ly=this.ly||0;this.gx=this.gx||0;this.gy=this.gy||0;const q=1-Math.exp(-dt*9);this.lx+=(this.gx-this.lx)*q;this.ly+=(this.gy-this.ly)*q;
@@ -80,13 +82,23 @@ class Show{
     const s0=this.sh[0];s0.visible=!this.nosh;s0.position.set(P.x,.006,.1);s0.scale.setScalar(1.12*(1-.4*air));s0.material.opacity=1-.6*air;if(!dry)this.r.render(this.scene,this.cam)}
   draw(dt){this.after=null;this.t+=dt;this.pose(this.t,dt);this.scene.updateMatrixWorld(true);if(this.after){this.after()}this.r.render(this.scene,this.cam)}
   stop(){cancelAnimationFrame(this.raf);this.raf=0}
+  /* in the worker: everything he needs is made ready bit by bit, on a small canvas that nobody sees. A phone needs seconds to get all his materials ready, and hair and outfit have their own */
+  *warm(k){this.size(320,326);this.outfit(k);yield;this.mode='show';this.r.setPixelRatio(1);this.r.setSize(64,64,false);this.pr=this.w=0;
+    const M=new Set(),all=[],ms=[];this.scene.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(m=>{if(!M.has(m)){M.add(m);ms.push(o)}})});
+    for(const o of new Set(ms)){try{this.r.compile(o,this.cam,this.scene)}catch(e){}yield}
+    for(const m of M)for(const t of [m.map,m.emissiveMap])if(t&&t.image){try{this.r.initTexture(t)}catch(e){}yield}
+    this.b.shape(1);this.reset('none');this.scene.traverse(o=>{all.push([o,o.visible]);o.visible=!o.isMesh});const L=all.filter(a=>a[0].isMesh).map(a=>a[0]);this.liveCam();this.scene.updateMatrixWorld(true);
+    for(let i=0;i<L.length;i+=3){const a=L.slice(i,i+3);a.forEach(o=>{o.visible=true});this.r.render(this.scene,this.cam);a.forEach(o=>{o.visible=false});yield}
+    all.forEach(([o,v])=>{o.visible=v});this.b.shape(0);this.cam.fov=24;this.cam.updateProjectionMatrix();
+    for(const v of this.names()){this.reset(v);this.draw(0);yield;this.stop();for(let i=0;i<8;i++)this.draw(.2);yield}
+    this.pr=this.w=0;this.size(126,118);this.live({w:126,h:118},null,'happy',k);this.stop();this.mode='';yield}
   /* gets everything ready without stopping the page: the graphics chip works beside it */
   prep(){const T=new Set();this.scene.traverse(o=>{const m=o.material;if(m)[].concat(m).forEach(q=>{if(q.map&&q.map.image)T.add(q.map)})});const L=[...T];
     const up=()=>new Promise(r=>{const f=()=>{const x=L.pop();if(!x)return r();try{this.r.initTexture(x)}catch(e){}setTimeout(f,24)};f()});
     /* one small hidden picture of the live Bao now, or the first question would have to wait for it */
     const first=()=>new Promise(r=>setTimeout(()=>{try{if(!this.raf&&this.mode!='live'&&!this.cv.isConnected){this.live({w:126,h:118},null,'happy',this.b.ok||'none');this.stop()}}catch(e){}r()},40));
     return(this.r.compileAsync?this.r.compileAsync(this.scene,this.cam):Promise.resolve()).then(up).then(first)}
-  play(el,v,k){this.stop();this.mode='show';this.b.shape(0);this.cv.className='bao3d';this.cam.fov=24;this.cam.updateProjectionMatrix();el.appendChild(this.cv);const w=Math.max(200,el.clientWidth);this.size(w,Math.round(w*1.02));this.outfit(k);this.reset(v);let last=0;const go=n=>{if(!this.cv.isConnected){this.raf=0;return}const d=last?Math.min(.05,(n-last)/1000):0;last=n;this.draw(d);this.raf=requestAnimationFrame(go)};this.draw(0);this.raf=requestAnimationFrame(go)}
+  play(el,v,k,ww){this.stop();this.mode='show';this.b.shape(0);this.cv.className='bao3d';this.cam.fov=24;this.cam.updateProjectionMatrix();if(el)el.appendChild(this.cv);const w=Math.max(200,el?el.clientWidth:ww);this.size(w,Math.round(w*1.02));this.outfit(k);this.reset(v);let last=0;const go=n=>{if(!this.wk&&!this.cv.isConnected){this.raf=0;return}const d=last?Math.min(.05,(n-last)/1000):0;last=n;this.draw(d);this.raf=requestAnimationFrame(go)};this.draw(0);this.raf=requestAnimationFrame(go)}
 }
 Show.prototype.sky=function(o){return function(...a){return typeof a[0]=='number'?this.sky_(...a):o.call(this)}}(Show.prototype.sky);
 Show.prototype.drum=function(o){return function(...a){return typeof a[0]=='number'?this.dance(...a):o.call(this)}}(Show.prototype.drum);
@@ -98,8 +110,8 @@ Show.prototype.dance=function(t){const top=1.05,J=[[.0,.55,2.3,0],[.55,.5,.75,0]
   return{y,yaw,flip,sq,ground:top,roll:g>1?.07*Math.sin(t*7):0,arms:t<.55?1:g<0?(flip?.35:.95):K(g,[[0,.4],[.3,.2],[.6,1.05,'back']]),wv:g>0?1:.5,eye:g>.4&&g<1.7?1:g>0?undefined:flip?1:0,wide:t<.55?1.18:1.03,mh:air?1.2:1.06,prop:[0,1],cam:[K(t,[[0,3.1],[1.6,3.0],[2.1,3.35],[2.9,2.95]]),K(t,[[0,1.95],[1.6,1.95],[2.1,2.2],[2.9,1.75]]),K(t,[[1.6,14.4],[2.1,15.2],[3,13]])],
     ev:[[.55,()=>this.burst(1.08,5,false,1.2)],[1.05,()=>this.burst(1.08,5,false,1.2)],[1.67,()=>this.burst(1.08,6,false,1.4)],[2.53,()=>this.burst(1.08,8,false,1.6)]]}};
 let one=null;
-const get=()=>one=one||new Show();
-window.BAO3D={shows:['pop','drum','sky'],prep(){return get().prep()},hold(ms){if(one)one.hd=performance.now()+ms},warm(){const o=get();for(const v of o.names()){o.mode='show';o.reset(v);o.draw(0)}},play(el,v,k){get().play(el,v,k||'none')},into(el){if(one&&one.cv){el.appendChild(one.cv);return true}return false},stop(){if(one)one.stop()},
+export {Show};const get=()=>one=one||new Show();
+if(typeof document!='undefined')window.BAO3D={shows:['pop','drum','sky'],prep(){return get().prep()},hold(ms){if(one)one.hd=performance.now()+ms},warm(){const o=get();for(const v of o.names()){o.mode='show';o.reset(v);o.draw(0)}},play(el,v,k){get().play(el,v,k||'none')},into(el){if(one&&one.cv){el.appendChild(one.cv);return true}return false},stop(){if(one)one.stop()},
   live(host,w,h,state,k){get().live({w,h},host,state,k||'none')},state(s){if(one&&one.mode=='live')one.want(s)},look(x,y){if(one)one.look(x,y)},isLive(){return!!(one&&one.mode=='live'&&one.cv.isConnected)},
   at(v,t,k,w=390){const o=get();o.mode='show';o.cam.fov=24;o.cam.updateProjectionMatrix();o.size(w,Math.round(w*1.02));o.outfit(k||'none');o.reset(v);const n=Math.round(t*60);for(let i=0;i<n;i++){o.t+=1/60;o.after=null;o.pose(o.t,1/60)}o.draw(0);return o.cv.toDataURL('image/png')},
   still(state,t,k,w,h,sh,lx=0,ly=0){const o=get();o.stop();o.mode='';o.nosh=!sh;o.t=1;o.live({w,h},null,state,k||'none');o.stop();o.ts=0;o.state=state;o.gx=o.lx=lx;o.gy=o.ly=ly;const n=Math.round(t*60);for(let i=0;i<n;i++)o.step(1/60,1);o.step(1/600);return o.cv.toDataURL('image/png')},film(s){const o=get();o.want(s);o.step(1/60,1);o.step(1/60);return o.cv.toDataURL('image/png')},ground(){const o=get();o.liveCam();o.cam.updateMatrixWorld();return V(0,0,.1).project(o.cam).y}};
